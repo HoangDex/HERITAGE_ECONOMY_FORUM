@@ -14,14 +14,82 @@ import type {
 } from "../types/home.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
+import { MOCK_NEWS_ARTICLES } from "@/features/news/data/news-fallback.data";
+import { formatDateTimeVN } from "@/lib/format-date";
 import { fallbackHomePageData } from "../data/home-fallback.data";
 
+const LATEST_NEWS_COUNT = 6;
+
+function uniqueArticles(articles: NewsArticle[], excluded: NewsArticle[]): NewsArticle[] {
+  const seen = new Set(excluded.map(({ slug }) => slug.trim().toLowerCase()));
+  return articles.filter(({ slug }) => {
+    const key = slug.trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+const fallbackNews = uniqueArticles(
+  [
+    ...fallbackHomePageData.latestNews,
+    ...MOCK_NEWS_ARTICLES.map((article) => ({
+      id: article.id,
+      title: article.title,
+      slug: article.slug,
+      category: article.categoryName,
+      publishedAt: formatDateTimeVN(article.publishedAt),
+      author: article.author.name,
+      summary: article.sapo,
+      thumbnailUrl: article.coverImage,
+    })),
+  ],
+  fallbackHomePageData.featuredNews
+);
+
+const fallbackHome: HomePageData = {
+  ...fallbackHomePageData,
+  latestNews: fallbackNews.slice(0, LATEST_NEWS_COUNT),
+};
+
 export class HomeRepository implements IHomeRepository {
+  private async resolvePartners(section?: UniversalSectionProps): Promise<HomePartner[]> {
+    const groupIds = Array.isArray(section?.groups)
+      ? section.groups.flatMap((group) => (Array.isArray(group?.ids) ? group.ids : []))
+      : [];
+    const ids = groupIds.length > 0 ? groupIds : Array.isArray(section?.ids) ? section.ids : [];
+    const organizations = ids.length ? await masterDataRepository.getOrganizationsByIds(ids) : [];
+
+    if (organizations.length === 0) return fallbackHomePageData.partners;
+
+    return organizations.map((organization, index) => ({
+      id: organization.id,
+      name: organization.name,
+      shortName: organization.shortName || organization.name,
+      category: organization.category as HomePartner["category"],
+      categoryLabel: organization.categoryLabel,
+      logoUrl: organization.logoUrl,
+      websiteUrl: organization.websiteUrl || "",
+      order: index + 1,
+    }));
+  }
+
+  async getPartners(): Promise<HomePartner[]> {
+    try {
+      const page = await pageRepository.findBySlug("home");
+      return await this.resolvePartners(page?.props?.partners);
+    } catch (error) {
+      console.warn("[HomeRepository] Fallback to in-memory partners:", error);
+      return fallbackHomePageData.partners;
+    }
+  }
+
   async getHomePageData(): Promise<HomePageData> {
     try {
       const page = await pageRepository.findBySlug("home");
       if (!page || !page.props) {
-        return fallbackHomePageData;
+        return fallbackHome;
       }
 
       const props = page.props;
@@ -30,7 +98,6 @@ export class HomeRepository implements IHomeRepository {
       const eventSec = props.event || {};
       const showcaseSec = props.showcase || {};
       const newsSec = props.news || {};
-      const partnersSec = props.partners || {};
       const ctaSec = props.cta || {};
 
       // 1. Giải tham chiếu `ids` cho Dự án tiêu biểu (showcase.groups[1].ids hoặc showcase.ids)
@@ -47,23 +114,12 @@ export class HomeRepository implements IHomeRepository {
       // 2. Giải tham chiếu `ids` cho Tin tức (news.ids: phần tử đầu là tiêu điểm, các phần tử sau là bài mới)
       const newsIds = (Array.isArray(newsSec.ids) ? newsSec.ids : []) as string[];
 
-      // 3. Giải tham chiếu `ids` cho Đối tác (partners.groups[].ids hoặc partners.ids)
-      const partnerGroupIds = Array.isArray(partnersSec.groups)
-        ? partnersSec.groups.flatMap((g) => (Array.isArray(g.ids) ? g.ids : []))
-        : [];
-      const partnerIds =
-        partnerGroupIds.length > 0
-          ? partnerGroupIds
-          : Array.isArray(partnersSec.ids)
-          ? partnersSec.ids
-          : [];
-
-      const [resolvedMasterProjects, resolvedMasterNews, resolvedMasterOrgs] = await Promise.all([
-        projectIds.length > 0 ? masterDataRepository.getProjectsByIds(projectIds) : Promise.resolve([]),
-        newsIds.length > 0 ? masterDataRepository.getNewsByIds(newsIds) : Promise.resolve([]),
-        partnerIds.length > 0
-          ? masterDataRepository.getOrganizationsByIds(partnerIds)
+      const [resolvedMasterProjects, newsFeed, partners] = await Promise.all([
+        projectIds.length > 0
+          ? masterDataRepository.getProjectsByIds(projectIds)
           : Promise.resolve([]),
+        masterDataRepository.getPublishedNewsFeed(newsIds, LATEST_NEWS_COUNT + 1),
+        this.resolvePartners(props.partners),
       ]);
 
       // Map Projects từ danh mục theo mảng `ids`
@@ -90,7 +146,7 @@ export class HomeRepository implements IHomeRepository {
           : fallbackHomePageData.featuredProjects;
 
       // Map News từ danh mục theo mảng `ids`
-      const mappedNews: NewsArticle[] = resolvedMasterNews.map((n, index) => ({
+      const mappedNews: NewsArticle[] = newsFeed.items.map((n) => ({
         id: n.id,
         title: n.title,
         slug: n.slug,
@@ -101,32 +157,18 @@ export class HomeRepository implements IHomeRepository {
         thumbnailUrl:
           n.coverImageUrl ||
           "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&h=500&q=80",
-        isFeatured: index === 0,
       }));
 
-      const featuredNews: NewsArticle[] =
-        mappedNews.length > 0 ? [mappedNews[0]] : fallbackHomePageData.featuredNews;
-      const latestNews: NewsArticle[] =
-        mappedNews.length > 1
-          ? mappedNews.slice(1)
-          : mappedNews.length === 1
-          ? fallbackHomePageData.latestNews
-          : fallbackHomePageData.latestNews;
-
-      // Map Partners từ danh mục theo mảng `ids`
-      const partners: HomePartner[] =
-        resolvedMasterOrgs.length > 0
-          ? resolvedMasterOrgs.map((org, idx) => ({
-              id: org.id,
-              name: org.name,
-              shortName: org.shortName || org.name,
-              category: org.category as HomePartner["category"],
-              categoryLabel: org.categoryLabel,
-              logoUrl: org.logoUrl,
-              websiteUrl: org.websiteUrl || "",
-              order: idx + 1,
-            }))
-          : fallbackHomePageData.partners;
+      const defaultFeatured = fallbackHome.featuredNews[0];
+      const featured =
+        (newsIds.length === 0 && mappedNews.find(({ slug }) => slug === defaultFeatured.slug)) ||
+        mappedNews[0] ||
+        defaultFeatured;
+      const featuredNews = [{ ...featured, isFeatured: true }];
+      const latestNews = uniqueArticles(
+        newsFeed.isFallback ? [...mappedNews, ...fallbackNews] : mappedNews,
+        featuredNews
+      ).slice(0, Math.max(LATEST_NEWS_COUNT, mappedNews.length - 1));
 
       // Map Hero universal props -> HomePageData.hero
       const heroActions = Array.isArray(heroSec.actions) ? heroSec.actions : [];
@@ -302,7 +344,7 @@ export class HomeRepository implements IHomeRepository {
       };
     } catch (error) {
       console.warn("[HomeRepository] Fallback to in-memory home data:", error);
-      return fallbackHomePageData;
+      return fallbackHome;
     }
   }
 

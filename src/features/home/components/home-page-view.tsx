@@ -14,42 +14,42 @@ import { FeaturedProjectsSection } from "./featured-projects-section";
 import { NewsFeedSection } from "./news-feed-section";
 import { PartnersSliderSection } from "./partners-slider-section";
 import { ConversionCtaSection } from "./conversion-cta-section";
+import type { AwardCategory } from "@/features/awards";
 import type { HomePageData } from "../types/home.types";
 
 interface HomePageViewProps {
   initialData: HomePageData;
+  awardCategories: AwardCategory[];
 }
 
-export function HomePageView({ initialData }: HomePageViewProps) {
+export function HomePageView({ initialData, awardCategories }: HomePageViewProps) {
   return (
     <div className="w-full flex flex-col">
       {/* 1. HERO 2 CỘT (DESKTOP) / XẾP DỌC (MOBILE) */}
       <HomeHero hero={initialData.hero} />
 
-      {/* 2. GIỚI THIỆU NHANH (40%) + 05 TRỤ CỘT (60%) */}
+      {/* 2. GIỚI THIỆU NHANH, VIDEO VÀ 05 TRỤ CỘT */}
       <IntroPillarsSection intro={initialData.quickIntro} pillars={initialData.pillars} />
 
       {/* 3. KỲ DIỄN ĐÀN NỔI BẬT (BANNER RỘNG + CÁC PHIÊN + CTA) */}
       <EventHighlightSection event={initialData.activeEvent} />
 
-      {/* 4. GIẢI THƯỞNG / DỰ ÁN (2 CỘT CARD NỔI BẬT) */}
-      <section className="py-14 sm:py-20 bg-muted/40 border-b border-border">
-        <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Cột Trái: Banner riêng Giải thưởng */}
-            <div className="lg:col-span-6 flex">
-              <AwardsShowcaseSection award={initialData.award} />
-            </div>
-
-            {/* Cột Phải: Danh mục 3 dự án điển hình đã được duyệt */}
-            <div className="lg:col-span-6 flex flex-col justify-between">
-              <FeaturedProjectsSection projects={initialData.featuredProjects} />
-            </div>
-          </div>
+      <section
+        id="giai-thuong-noi-bat"
+        className="border-b border-border bg-muted/40 py-14 sm:py-20"
+      >
+        <div className="mx-auto w-full max-w-[1840px] px-4 sm:px-8 lg:px-12 xl:px-16 2xl:max-w-[1920px] 2xl:px-24">
+          <AwardsShowcaseSection award={initialData.award} categories={awardCategories} />
         </div>
       </section>
 
-      {/* 5. TIN TỨC & GÓC CHUYÊN GIA (1 BÀI NỔI BẬT + 3 BÀI MỚI) */}
+      <section id="du-an-noi-bat" className="border-b border-border bg-background py-14 sm:py-20">
+        <div className="mx-auto w-full max-w-[1840px] px-4 sm:px-8 lg:px-12 xl:px-16 2xl:max-w-[1920px] 2xl:px-24">
+          <FeaturedProjectsSection projects={initialData.featuredProjects} />
+        </div>
+      </section>
+
+      {/* 5. TIN TỨC & GÓC CHUYÊN GIA */}
       <NewsFeedSection
         featuredNews={initialData.featuredNews}
         latestNews={initialData.latestNews}

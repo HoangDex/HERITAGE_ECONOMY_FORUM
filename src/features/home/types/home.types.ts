@@ -171,6 +171,7 @@ export interface HomePageData {
 
 export interface IHomeRepository {
   getHomePageData(): Promise<HomePageData>;
+  getPartners(): Promise<HomePartner[]>;
   getActiveEvent(): Promise<EventHighlight>;
   getFeaturedProjects(): Promise<FeaturedProject[]>;
   getNewsFeed(): Promise<{ featured: NewsArticle; latest: NewsArticle[] }>;
@@ -178,6 +179,7 @@ export interface IHomeRepository {
 
 export interface IHomeService {
   getHomePageData(): Promise<HomePageData>;
+  getPartners(): Promise<HomePartner[]>;
   subscribeNewsletter(
     email: string,
     fullName?: string

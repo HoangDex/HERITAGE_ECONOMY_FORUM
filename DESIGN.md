@@ -105,7 +105,7 @@ className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-1
   ```
 
 ### 5.2. Hero Section với Video Nền & 4 Góc Vignette Tròn (Concentric Circular Vignettes)
-- Video nền tốc độ cao, muted, loop vô tận: `public/videos/heritage-bg.mp4`.
+- Video nền tự phát, tắt tiếng và lặp liên tục.
 - **Lớp phủ 4 góc tròn:** Sử dụng `radial-gradient(circle at ...)` tại 4 góc thay vì linear-gradient 45° (để không tạo góc chéo hình học thô cứng):
   ```tsx
   // Lớp phủ 4 góc mờ tự nhiên:

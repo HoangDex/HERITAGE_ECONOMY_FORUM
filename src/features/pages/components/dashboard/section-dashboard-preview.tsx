@@ -381,19 +381,13 @@ function SectionDashboardPreviewComponent({
         } as typeof fallbackHomePageData.award;
 
         return (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
-            <div className="lg:col-span-5">
-              <AwardsShowcaseSection award={awardData} />
-            </div>
-            <div className="lg:col-span-7">
-              <FeaturedProjectsSection
-                projects={
-                  matchedProjects.length > 0
-                    ? matchedProjects
-                    : fallbackHomePageData.featuredProjects
-                }
-              />
-            </div>
+          <div className="space-y-10 p-6">
+            <AwardsShowcaseSection award={awardData} categories={MOCK_AWARDS_DATA.categories} />
+            <FeaturedProjectsSection
+              projects={
+                matchedProjects.length > 0 ? matchedProjects : fallbackHomePageData.featuredProjects
+              }
+            />
           </div>
         );
       }

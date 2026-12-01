@@ -5,11 +5,15 @@
 
 import { homeRepository } from "../repositories/home.repository";
 import { newsletterSubscriptionSchema } from "../schemas/home.schema";
-import type { IHomeService, HomePageData } from "../types/home.types";
+import type { IHomeService, HomePageData, HomePartner } from "../types/home.types";
 
 export class HomeService implements IHomeService {
   async getHomePageData(): Promise<HomePageData> {
     return homeRepository.getHomePageData();
+  }
+
+  async getPartners(): Promise<HomePartner[]> {
+    return homeRepository.getPartners();
   }
 
   async subscribeNewsletter(

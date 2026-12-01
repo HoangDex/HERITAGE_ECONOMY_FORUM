@@ -1,17 +1,10 @@
-/**
- * COMPONENT: DỰ ÁN & MÔ HÌNH ĐIỂN HÌNH (3-6 DỰ ÁN ĐÃ DUYỆT CÔNG BỐ)
- * Chỉ số: Doanh thu hàng năm, việc làm tạo ra, tỷ lệ trích nộp quỹ bảo tồn
- */
+﻿"use client";
 
-"use client";
-
-import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, TrendingUp, Users, ShieldCheck, Landmark } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { HefIcon } from "@/components/icons";
+import { InteractiveCard, StaggerContainer, StaggerItem } from "@/components/animations";
+import { TranslatedText, UiText } from "@/features/i18n/client";
 import type { FeaturedProject } from "../types/home.types";
 
 interface FeaturedProjectsSectionProps {
@@ -20,91 +13,87 @@ interface FeaturedProjectsSectionProps {
 
 export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionProps) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#C29B57] flex items-center gap-1.5">
-            <Landmark className="w-3.5 h-3.5" /> Mô Hình Thực Tiễn
+    <div className="space-y-7 sm:space-y-9">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#8C6D32] uppercase dark:text-[#C29B57]">
+            <HefIcon name="Landmark" size="xs" aria-hidden="true" />
+            <UiText>Mô Hình Thực Tiễn</UiText>
           </span>
-          <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#0D4838] dark:text-[#F5EFE5] mt-1">
-            Dự Án Kinh Tế Di Sản Tiêu Biểu
-          </h3>
+          <h2 className="font-serif text-2xl font-bold text-[#0D4838] sm:text-3xl dark:text-[#F5EFE5]">
+            <UiText>Dự Án Kinh Tế Di Sản Tiêu Biểu</UiText>
+          </h2>
         </div>
-
-        <Link href="/du-an">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-xs text-[#0D4838] dark:text-[#C29B57] hover:underline gap-1 cursor-pointer"
-          >
-            <span>Khám phá dự án</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Button>
+        <Link
+          href="/projects"
+          className="inline-flex items-center gap-2 rounded-full border border-[#0D4838]/25 px-4 py-2 text-sm font-semibold text-[#0D4838] transition-colors hover:bg-[#0D4838]/10 dark:border-[#C29B57]/40 dark:text-[#C29B57]"
+        >
+          <UiText>Khám phá dự án</UiText>
+          <HefIcon name="ArrowRight" size="xs" aria-hidden="true" />
         </Link>
       </div>
 
-      <StaggerContainer className="grid grid-cols-1 gap-4">
+      <StaggerContainer className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {projects.map((project) => (
-          <StaggerItem key={project.id}>
-            <InteractiveCard className="group bg-card rounded-xl border border-border hover:border-[#C29B57] p-4 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-              {/* Ảnh thumbnail dự án */}
-              <div className="relative w-full sm:w-40 aspect-[16/10] sm:aspect-square rounded-lg overflow-hidden bg-muted shrink-0 border border-border">
-                <Image
-                  src={project.thumbnailUrl}
-                  alt={project.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 160px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute top-2 left-2">
-                  <Badge className="bg-[#0D4838] text-white text-[10px] px-2 py-0.5 border border-[#C29B57]/40">
-                    <MapPin className="w-2.5 h-2.5 mr-1" />
-                    {project.location}
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Thông tin & Chỉ số tác động */}
-              <div className="flex-1 space-y-2 overflow-hidden">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-[#C29B57] uppercase block">
-                    {project.category}
-                  </span>
-                  <h4 className="text-base font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors line-clamp-1">
-                    {project.name}
-                  </h4>
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* Bảng chỉ số kinh tế di sản */}
-                <div className="flex flex-wrap items-center gap-3 text-xs pt-1 border-t border-border/60">
-                  <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    {project.annualRevenue}
-                  </span>
-                  <span className="text-muted-foreground">•</span>
-                  <span className="flex items-center gap-1 text-muted-foreground">
-                    <Users className="w-3.5 h-3.5 text-primary" />
-                    {project.jobsCreated} việc làm
-                  </span>
-                  <span className="text-muted-foreground hidden lg:inline">•</span>
-                  <span className="hidden lg:flex items-center gap-1 text-[11px] text-[#C29B57]">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    {project.conservationShare}
+          <StaggerItem key={project.id} className="min-w-0">
+            <InteractiveCard className="h-full">
+              <Link
+                href={`/projects/${project.slug}`}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-shadow hover:border-[#C29B57] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0D4838]"
+              >
+                <div className="relative aspect-video overflow-hidden bg-muted">
+                  <Image
+                    src={project.thumbnailUrl}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1920px) 560px, (min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-[#0D4838] px-3 py-1 text-xs font-semibold text-white">
+                    <HefIcon name="MapPin" size="xs" className="shrink-0" aria-hidden="true" />
+                    <TranslatedText>{project.location}</TranslatedText>
                   </span>
                 </div>
-              </div>
 
-              <Link href={`/projects/${project.slug}`} className="self-end sm:self-center shrink-0">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="border-border hover:border-[#C29B57] cursor-pointer"
-                >
-                  Chi tiết
-                </Button>
+                <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-semibold tracking-wide text-[#8C6D32] uppercase dark:text-[#C29B57]">
+                      <TranslatedText>{project.category}</TranslatedText>
+                    </span>
+                    <h3 className="font-serif text-xl font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57]">
+                      <TranslatedText>{project.name}</TranslatedText>
+                    </h3>
+                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                      <TranslatedText>{project.description}</TranslatedText>
+                    </p>
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#0D4838] dark:text-[#C29B57]">
+                      <HefIcon name="TrendingUp" size="xs" aria-hidden="true" />
+                      <TranslatedText>{project.annualRevenue}</TranslatedText>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      <HefIcon name="Users" size="xs" aria-hidden="true" />
+                      {project.jobsCreated}
+                      <UiText>việc làm</UiText>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      <HefIcon name="ShieldCheck" size="xs" aria-hidden="true" />
+                      <TranslatedText>{project.conservationShare}</TranslatedText>
+                    </span>
+                  </div>
+
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[#0D4838] dark:text-[#C29B57]">
+                    <UiText>Chi tiết</UiText>
+                    <HefIcon
+                      name="ArrowRight"
+                      size="xs"
+                      className="transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
               </Link>
             </InteractiveCard>
           </StaggerItem>

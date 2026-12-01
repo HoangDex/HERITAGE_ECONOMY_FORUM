@@ -130,7 +130,7 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
             <Input
               value={String(propsData.videoUrl || "")}
               onChange={(e) => onChange("videoUrl", e.target.value)}
-              placeholder="/videos/heritage-bg.mp4"
+              placeholder="URL hoặc đường dẫn video nền"
               className="h-9 text-xs bg-white"
             />
           </div>

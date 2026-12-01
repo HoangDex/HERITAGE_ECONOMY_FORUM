@@ -8,22 +8,48 @@
 
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { FadeIn } from "@/components/animations";
-import { PartnerLogoCard } from "@/components/common/partner-logo-card";
+import { PartnerLogoCard, type PartnerLogoItem } from "@/components/common/partner-logo-card";
 import type { HomePartner } from "../types/home.types";
+import { UiText } from "@/features/i18n/client";
 
 interface PartnersSliderSectionProps {
   partners: HomePartner[];
 }
 
-export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) {
-  // 1. Phân nhóm Ban Tổ Chức & Cơ quan Chủ trì (BTC) - 8 đơn vị
-  const btcCategories = ["STEERING", "HOSTING", "ORGANIZING", "COMPANION"];
-  const btcPartners = partners.filter((p) => btcCategories.includes(p.category));
+const organizerCategories = new Set(["STEERING", "HOSTING", "ORGANIZING", "COMPANION"]);
 
+interface HomeOrganizerLogosProps {
+  partners: readonly (PartnerLogoItem & { category: string; isApproved?: boolean })[];
+}
+
+export function HomeOrganizerLogos({ partners }: HomeOrganizerLogosProps) {
+  const organizers = partners.filter(
+    ({ category, isApproved }) => organizerCategories.has(category) && isApproved !== false
+  );
+  if (organizers.length === 0) return null;
+
+  return (
+    <FadeIn direction="up" className="space-y-4 text-center">
+      <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
+        <UiText>Ban Tổ Chức &amp; Cơ Quan Chủ Trì</UiText>
+      </h3>
+
+      <div className="flex flex-wrap items-center justify-center gap-y-4 pt-1 sm:gap-y-6">
+        {organizers.map((partner) => (
+          <div
+            key={partner.id}
+            className="flex w-1/2 justify-center px-2 sm:w-1/4 sm:px-3 lg:w-1/8"
+          >
+            <PartnerLogoCard partner={partner} />
+          </div>
+        ))}
+      </div>
+    </FadeIn>
+  );
+}
+
+export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) {
   // 2. Phân nhóm Đơn Vị Tài Trợ & Đồng Hành Chiến Lược - 5 đơn vị
   const sponsorCategories = ["STRATEGIC", "MEDIA"];
   const sponsorPartners = partners.filter((p) => sponsorCategories.includes(p.category));
@@ -31,27 +57,16 @@ export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) 
   return (
     <section className="py-12 sm:py-16 bg-white border-b border-[#E8DFD1]/60">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
-        {/* LINE 1: BAN TỔ CHỨC & CƠ QUAN CHỦ TRÌ */}
-        {btcPartners.length > 0 && (
-          <FadeIn direction="up" className="space-y-4 text-center">
-            <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
-              Ban Tổ Chức &amp; Cơ Quan Chủ Trì
-            </h3>
-
-            {/* Lưới 8 đơn vị: Cố định 8 cột trên desktop, 4 cột trên tablet, 2 cột trên mobile -> Luôn chẵn dòng, không bao giờ rớt 1 logo lẻ */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 items-center justify-items-center gap-4 sm:gap-6 lg:gap-6 pt-1">
-              {btcPartners.map((partner) => (
-                <PartnerLogoCard key={partner.id} partner={partner} />
-              ))}
-            </div>
-          </FadeIn>
-        )}
+        <HomeOrganizerLogos partners={partners} />
 
         {/* LINE 2: ĐƠN VỊ TÀI TRỢ & ĐỒNG HÀNH CHIẾN LƯỢC */}
         {sponsorPartners.length > 0 && (
-          <FadeIn direction="up" className="space-y-4 text-center pt-8 border-t border-[#E8DFD1]/50">
+          <FadeIn
+            direction="up"
+            className="space-y-4 text-center pt-8 border-t border-[#E8DFD1]/50"
+          >
             <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
-              Đơn Vị Tài Trợ &amp; Đồng Hành
+              <UiText>Đơn Vị Tài Trợ &amp; Đồng Hành</UiText>
             </h3>
 
             {/* Lưới 5 đơn vị: 1 hàng 5 cột đối xứng trên tablet/desktop (sm:grid-cols-5); trên mobile là 3 + 2 -> Không bao giờ rớt 1 logo lẻ */}
@@ -69,7 +84,6 @@ export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) 
             </div>
           </FadeIn>
         )}
-
       </div>
     </section>
   );

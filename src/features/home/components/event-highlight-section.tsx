@@ -34,12 +34,22 @@ import { Badge } from "@/components/ui/badge";
 import { HefIcon } from "@/components/icons";
 import { FadeIn, StaggerContainer, StaggerItem, AnimatedCounter } from "@/components/animations";
 import type { EventHighlight, EventSession, EventSpeaker } from "../types/home.types";
+import {
+  UiText,
+  TranslatedText,
+  useLanguage,
+  usePersonNames,
+  ContributorList,
+} from "@/features/i18n/client";
 
 interface EventHighlightSectionProps {
   event: EventHighlight;
 }
 
 export function EventHighlightSection({ event }: EventHighlightSectionProps) {
+  const { personName, portraitAlt } = usePersonNames();
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   // State quản lý xem thông tin chi tiết diễn giả (Modal)
   const [selectedSpeaker, setSelectedSpeaker] = useState<EventSpeaker | null>(null);
 
@@ -56,20 +66,24 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D4838]/10 text-[#0D4838] text-xs font-bold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#C29B57]" />
-              <span>{event.edition}</span>
+              <span>
+                <TranslatedText>{event.edition}</TranslatedText>
+              </span>
             </div>
             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#0D4838] leading-tight">
-              {event.heading || "Kỳ Diễn Đàn Đang Diễn Ra"}
+              <TranslatedText>{event.heading || "Kỳ Diễn Đàn Đang Diễn Ra"}</TranslatedText>
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#4A5E57] max-w-3xl leading-relaxed">
-              {event.subHeading ||
-                "Không gian học thuật và đối thoại đa chiều lớn nhất trong năm về chính sách, nguồn vốn và giải pháp chuyển hóa di sản thành tài sản phát triển kinh tế bền vững."}
+              <TranslatedText>
+                {event.subHeading ||
+                  "Không gian học thuật và đối thoại đa chiều lớn nhất trong năm về chính sách, nguồn vốn và giải pháp chuyển hóa di sản thành tài sản phát triển kinh tế bền vững."}
+              </TranslatedText>
             </p>
           </div>
 
           <Badge className="bg-[#0D4838] text-white px-4 py-2 text-xs sm:text-sm font-bold self-start md:self-auto border border-[#C29B57]/50 shadow-xs">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mr-2 animate-pulse" />
-            {event.statusBadge}
+            <TranslatedText>{event.statusBadge}</TranslatedText>
           </Badge>
         </FadeIn>
 
@@ -103,10 +117,14 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               <div className="absolute bottom-5 left-5 right-5 text-white">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D4838]/90 text-[#C29B57] text-[11px] font-bold uppercase tracking-widest mb-2 border border-[#C29B57]/40 shadow-xs">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>{event.edition || "Kỳ Diễn Đàn 2026"}</span>
+                  <span>
+                    <TranslatedText>{event.edition || "Kỳ Diễn Đàn 2026"}</TranslatedText>
+                  </span>
                 </span>
                 <p className="text-xs sm:text-sm font-serif font-bold text-white/95 leading-snug drop-shadow-sm">
-                  {event.theme || "Kinh tế di sản trong kỷ nguyên số"}
+                  <TranslatedText>
+                    {event.theme || "Kinh tế di sản trong kỷ nguyên số"}
+                  </TranslatedText>
                 </p>
               </div>
             </div>
@@ -116,13 +134,13 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               {/* Tên & Mô tả chủ đề */}
               <div className="space-y-3">
                 <div className="inline-block px-3 py-1 rounded-md bg-[#F5EEDB] text-[#8C6D32] text-xs font-bold uppercase tracking-wider">
-                  Chủ đề nghị sự toàn thể
+                  <UiText>Chủ đề nghị sự toàn thể</UiText>
                 </div>
                 <h3 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-[#0D4838] leading-tight sm:leading-snug">
-                  {event.title}
+                  <TranslatedText>{event.title}</TranslatedText>
                 </h3>
                 <p className="text-xs sm:text-sm text-[#2E433C] leading-relaxed">
-                  {event.description}
+                  <TranslatedText>{event.description}</TranslatedText>
                 </p>
               </div>
 
@@ -132,7 +150,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <Calendar className="w-5 h-5 text-[#C29B57] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] text-[#5C6E67] font-semibold uppercase tracking-wider block">
-                      Thời gian diễn ra:
+                      <UiText>Thời gian diễn ra:</UiText>
                     </span>
                     <span className="font-bold text-[#0D4838] text-xs sm:text-sm mt-0.5 block break-words">
                       {event.dates}
@@ -144,13 +162,13 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <MapPin className="w-5 h-5 text-[#0D4838] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] text-[#5C6E67] font-semibold uppercase tracking-wider block">
-                      Địa điểm tổ chức:
+                      <UiText>Địa điểm tổ chức:</UiText>
                     </span>
                     <span
                       className="font-bold text-[#0D4838] text-xs sm:text-sm mt-0.5 block break-words line-clamp-2"
                       title={event.location}
                     >
-                      {event.location}
+                      <TranslatedText>{event.location}</TranslatedText>
                     </span>
                   </div>
                 </div>
@@ -159,7 +177,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <Users className="w-5 h-5 text-[#C29B57] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] text-[#5C6E67] font-semibold uppercase tracking-wider block">
-                      Quy mô đại biểu:
+                      <UiText>Quy mô đại biểu:</UiText>
                     </span>
                     <span className="font-bold text-[#0D4838] text-xs sm:text-sm mt-0.5 block break-words">
                       <AnimatedCounter to={event.attendeesExpected} suffix="+ Đại biểu" />
@@ -171,10 +189,11 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <Clock className="w-5 h-5 text-[#0D4838] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] text-[#5C6E67] font-semibold uppercase tracking-wider block">
-                      Hạn chót đăng ký:
+                      <UiText>Hạn chót đăng ký:</UiText>
                     </span>
                     <span className="font-bold text-[#0D4838] text-xs sm:text-sm mt-0.5 block break-words">
-                      Trước ngày {event.registrationDeadline}
+                      <UiText>Trước ngày </UiText>
+                      <TranslatedText>{event.registrationDeadline}</TranslatedText>
                     </span>
                   </div>
                 </div>
@@ -189,15 +208,23 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               <div>
                 <h4 className="text-xl sm:text-2xl font-serif font-bold text-[#0D4838] flex items-center gap-2">
                   <HefIcon name="Layers" size="sm" variant="gold" />
-                  <span>Chương Trình Các Phiên Nghị Sự</span>
+                  <span>
+                    <UiText>Chương Trình Các Phiên Nghị Sự</UiText>
+                  </span>
                 </h4>
                 <p className="text-xs sm:text-sm text-[#4A5E57] mt-1">
-                  Lịch trình đối thoại khoa học, thảo luận chính sách và danh sách diễn giả tham luận chính thức.
+                  <TranslatedText>
+                    Lịch trình đối thoại khoa học, thảo luận chính sách và danh sách diễn giả tham
+                    luận chính thức.
+                  </TranslatedText>
                 </p>
               </div>
 
-              <Badge variant="outline" className="border-[#0D4838]/30 text-[#0D4838] bg-[#F7F5EE] text-xs font-semibold px-3 py-1.5 self-start sm:self-auto shadow-2xs">
-                04 Phiên Chuyên Đề Chính Thức
+              <Badge
+                variant="outline"
+                className="border-[#0D4838]/30 text-[#0D4838] bg-[#F7F5EE] text-xs font-semibold px-3 py-1.5 self-start sm:self-auto shadow-2xs"
+              >
+                <UiText>04 Phiên Chuyên Đề Chính Thức</UiText>
               </Badge>
             </div>
 
@@ -209,7 +236,8 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Badge className="bg-[#0D4838] text-white font-bold text-xs px-2.5 py-0.5">
-                        Phiên {session.order || idx + 1}
+                        <UiText>Phiên </UiText>
+                        {session.order || idx + 1}
                       </Badge>
                       <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0D4838]">
                         <Clock className="w-4 h-4 text-[#C29B57]" />
@@ -222,7 +250,9 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                     {session.room && (
                       <div className="inline-flex items-center gap-1.5 text-xs text-[#4A5E57] font-medium bg-[#F7F5EE] px-3 py-1 rounded-full border border-[#DFD8C8]">
                         <MapPin className="w-3.5 h-3.5 text-[#C29B57]" />
-                        <span>{session.room}</span>
+                        <span>
+                          <TranslatedText>{session.room}</TranslatedText>
+                        </span>
                       </div>
                     )}
                   </div>
@@ -231,23 +261,26 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <div className="space-y-1.5">
                     {session.subTitle && (
                       <span className="text-xs font-bold uppercase tracking-wider text-[#C29B57] block">
-                        {session.subTitle}
+                        <TranslatedText>{session.subTitle}</TranslatedText>
                       </span>
                     )}
 
                     <h5 className="text-base sm:text-lg lg:text-xl font-serif font-bold text-[#0D4838] leading-snug">
-                      {session.title}
+                      <TranslatedText>{session.title}</TranslatedText>
                     </h5>
 
                     {session.description && (
                       <p className="text-xs sm:text-sm text-[#3E524B] leading-relaxed">
-                        {session.description}
+                        <TranslatedText>{session.description}</TranslatedText>
                       </p>
                     )}
 
                     {session.chairperson && (
                       <p className="text-xs font-semibold text-[#0D4838] pt-0.5">
-                        <span className="text-[#8C6D32]">Chủ trì phiên:</span> {session.chairperson}
+                        <span className="text-[#8C6D32]">
+                          <UiText>Chủ trì phiên:</UiText>
+                        </span>{" "}
+                        <ContributorList>{session.chairperson}</ContributorList>
                       </p>
                     )}
                   </div>
@@ -256,7 +289,8 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   {session.speakers && session.speakers.length > 0 && (
                     <div className="pt-2 flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-bold text-[#5C6E67] uppercase tracking-wider flex items-center gap-1 mr-1 shrink-0">
-                        <Users className="w-3.5 h-3.5 text-[#C29B57]" /> Diễn giả:
+                        <Users className="w-3.5 h-3.5 text-[#C29B57]" />
+                        <UiText> Diễn giả:</UiText>
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {session.speakers.map((sp) => (
@@ -269,7 +303,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                             <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden shrink-0 border border-[#C29B57]/40 bg-muted">
                               <Image
                                 src={sp.avatarUrl}
-                                alt={sp.name}
+                                alt={portraitAlt(sp.name, sp.name)}
                                 fill
                                 sizes="32px"
                                 className="object-cover transition-transform group-hover:scale-105"
@@ -277,10 +311,10 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                             </div>
                             <div className="min-w-0">
                               <span className="text-xs font-bold text-[#0D4838] group-hover:text-[#073327] block truncate">
-                                {sp.name}
+                                {personName(sp.name)}
                               </span>
                               <span className="text-[10px] text-[#5C6E67] block truncate max-w-[140px] sm:max-w-[180px]">
-                                {sp.organization || sp.title}
+                                <TranslatedText>{sp.organization || sp.title}</TranslatedText>
                               </span>
                             </div>
                             <ArrowRight className="w-3 h-3 text-[#C29B57] group-hover:translate-x-0.5 transition-transform shrink-0 ml-0.5" />
@@ -299,17 +333,25 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
             <div className="flex items-center gap-2 text-xs sm:text-sm text-[#4A5E57]">
               <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                Miễn phí tham dự phiên toàn thể cho các nhà khoa học, đại diện hiệp hội & sinh viên.
+                <TranslatedText>
+                  Miễn phí tham dự phiên toàn thể cho các nhà khoa học, đại diện hiệp hội & sinh
+                  viên.
+                </TranslatedText>
               </span>
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <Link href={event.registrationUrl || "/lien-he?loai=tham-du#contact-form"} className="w-full sm:w-auto">
+              <Link
+                href={event.registrationUrl || "/lien-he?loai=tham-du#contact-form"}
+                className="w-full sm:w-auto"
+              >
                 <Button
                   size="lg"
                   className="w-full sm:w-auto bg-[#0D4838] hover:bg-[#073327] text-white font-bold border border-[#C29B57]/50 shadow-md cursor-pointer px-7 h-11 text-xs sm:text-sm"
                 >
-                  <span>Đăng ký tham dự đại biểu</span>
+                  <span>
+                    <UiText>Đăng ký tham dự đại biểu</UiText>
+                  </span>
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -320,7 +362,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   size="lg"
                   className="w-full sm:w-auto bg-white hover:bg-[#F7F5EE] text-[#0D4838] border border-[#DFD8C8] font-bold cursor-pointer px-6 h-11 text-xs sm:text-sm"
                 >
-                  Xem kỷ yếu chi tiết
+                  <UiText>Xem kỷ yếu chi tiết</UiText>
                 </Button>
               </Link>
             </div>
@@ -348,7 +390,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               type="button"
               onClick={() => setSelectedSpeaker(null)}
               className="absolute top-4 right-4 p-2 rounded-full text-[#4A5E57] hover:text-[#0D4838] hover:bg-black/5 transition-colors cursor-pointer"
-              aria-label="Đóng cửa sổ"
+              aria-label={translateLabel("Đóng cửa sổ")}
             >
               <X className="w-5 h-5" />
             </button>
@@ -360,7 +402,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                 <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden border-2 border-[#C29B57] shadow-md bg-muted">
                   <Image
                     src={selectedSpeaker.avatarUrl}
-                    alt={selectedSpeaker.name}
+                    alt={portraitAlt(selectedSpeaker.name, selectedSpeaker.name)}
                     fill
                     sizes="(max-width: 640px) 100vw, 240px"
                     className="object-cover"
@@ -369,7 +411,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   {selectedSpeaker.degree && (
                     <div className="absolute top-2 left-2">
                       <Badge className="bg-[#0D4838] text-white border border-[#C29B57]/50 font-bold">
-                        {selectedSpeaker.degree}
+                        <TranslatedText>{selectedSpeaker.degree}</TranslatedText>
                       </Badge>
                     </div>
                   )}
@@ -377,9 +419,12 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
 
                 <div className="w-full mt-3 flex items-center justify-between text-xs text-[#4A5E57] px-1">
                   <span className="flex items-center gap-1 text-[#C29B57] font-semibold">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Diễn giả chính thức
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <UiText> Diễn giả chính thức</UiText>
                   </span>
-                  <span>Kỳ 2026</span>
+                  <span>
+                    <UiText>Kỳ 2026</UiText>
+                  </span>
                 </div>
               </div>
 
@@ -387,20 +432,22 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               <div className="sm:col-span-7 space-y-4">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#C29B57] block">
-                    {selectedSpeaker.sessionTitle || "Phiên Nghị Sự Diễn Đàn"}
+                    <TranslatedText>
+                      {selectedSpeaker.sessionTitle || "Phiên Nghị Sự Diễn Đàn"}
+                    </TranslatedText>
                   </span>
                   <h3
                     id="speaker-modal-title"
                     className="text-xl sm:text-2xl font-serif font-bold text-[#0D4838] mt-1"
                   >
-                    {selectedSpeaker.name}
+                    {personName(selectedSpeaker.name)}
                   </h3>
                   <p className="text-xs sm:text-sm font-semibold text-[#132A24] mt-0.5">
-                    {selectedSpeaker.title}
+                    <TranslatedText>{selectedSpeaker.title}</TranslatedText>
                   </p>
                   <p className="text-xs text-[#4A5E57] flex items-center gap-1.5 mt-1">
                     <Building2 className="w-3.5 h-3.5 text-[#C29B57] shrink-0" />
-                    {selectedSpeaker.organization}
+                    <TranslatedText>{selectedSpeaker.organization}</TranslatedText>
                   </p>
                 </div>
 
@@ -409,10 +456,10 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                   <div className="p-3.5 rounded-xl bg-[#F7F5EE] border border-[#DFD8C8] space-y-1">
                     <span className="text-[11px] font-bold uppercase text-[#0D4838] flex items-center gap-1">
                       <BookOpen className="w-3 h-3 text-[#C29B57]" />
-                      Chủ đề tham luận:
+                      <UiText>Chủ đề tham luận:</UiText>
                     </span>
                     <p className="text-xs font-semibold text-[#132A24] italic leading-relaxed">
-                      &ldquo;{selectedSpeaker.topicSummary}&rdquo;
+                      &ldquo;<TranslatedText>{selectedSpeaker.topicSummary}</TranslatedText>&rdquo;
                     </p>
                   </div>
                 )}
@@ -421,10 +468,10 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                 {selectedSpeaker.bio && (
                   <div className="space-y-1">
                     <span className="text-xs font-bold text-[#0D4838] uppercase tracking-wider block">
-                      Tiểu sử & Kinh nghiệm:
+                      <UiText>Tiểu sử & Kinh nghiệm:</UiText>
                     </span>
                     <p className="text-xs sm:text-sm text-[#2E433C] leading-relaxed">
-                      {selectedSpeaker.bio}
+                      <TranslatedText>{selectedSpeaker.bio}</TranslatedText>
                     </p>
                   </div>
                 )}
@@ -436,7 +483,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                       size="sm"
                       className="w-full bg-[#0D4838] hover:bg-[#073327] text-white font-bold border border-[#C29B57]/40 text-xs"
                     >
-                      Đăng ký nghe tham luận
+                      <UiText>Đăng ký nghe tham luận</UiText>
                     </Button>
                   </Link>
                   <Button
@@ -445,7 +492,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
                     onClick={() => setSelectedSpeaker(null)}
                     className="border-[#DFD8C8] text-xs font-semibold"
                   >
-                    Đóng
+                    <UiText>Đóng</UiText>
                   </Button>
                 </div>
               </div>

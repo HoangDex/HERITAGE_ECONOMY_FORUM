@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { awardsService } from "@/features/awards";
 import { homeService, HomePageView } from "@/features/home";
 
 // Tối ưu hóa hiệu năng render: Kích hoạt Incremental Static Regeneration (ISR) mỗi 60s
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const data = await homeService.getHomePageData();
+  const [data, awards] = await Promise.all([
+    homeService.getHomePageData(),
+    awardsService.getAwardsPageData(),
+  ]);
 
-  return <HomePageView initialData={data} />;
+  return <HomePageView initialData={data} awardCategories={awards.categories} />;
 }

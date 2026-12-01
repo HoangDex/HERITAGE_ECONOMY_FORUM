@@ -11,12 +11,15 @@ import { Calendar, Award, Handshake, ArrowRight, Sparkles, Mail, Send } from "lu
 import { Button } from "@/components/ui/button";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
 import type { HomeConversionCta } from "../types/home.types";
+import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
 interface ConversionCtaSectionProps {
   cta?: HomeConversionCta;
 }
 
 export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   const title = cta?.title || "Cùng Kiến Tạo Giá Trị Di Sản";
   const subtitle =
     cta?.subtitle ||
@@ -68,8 +71,8 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
             i === 0
               ? "bg-[#C29B57] hover:bg-[#a98342] text-[#292929]"
               : i === 1
-              ? "bg-[#0D4838] hover:bg-[#073327] text-white border border-[#C29B57]"
-              : "bg-white/15 hover:bg-white/25 text-white border border-white/30",
+                ? "bg-[#0D4838] hover:bg-[#073327] text-white border border-[#C29B57]"
+                : "bg-white/15 hover:bg-white/25 text-white border border-white/30",
         }))
       : defaultCards;
 
@@ -82,14 +85,18 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
         <FadeIn direction="up" className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C29B57]/20 border border-[#C29B57]/50 text-[#C29B57] text-xs font-bold uppercase tracking-widest mb-4">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Tham Gia Cùng Diễn Đàn</span>
+            <span>
+              <UiText>Tham Gia Cùng Diễn Đàn</UiText>
+            </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-serif font-bold text-[#F7F5EE] leading-tight">
-            {title}
+            <TranslatedText>{title}</TranslatedText>
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed">{subtitle}</p>
+          <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed">
+            <TranslatedText>{subtitle}</TranslatedText>
+          </p>
         </FadeIn>
 
         {/* 3 TUYẾN CHUYỂN ĐỔI CHÍNH */}
@@ -104,18 +111,22 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className="text-xs font-bold text-[#C29B57] uppercase tracking-wider block">
-                      {card.tag}
+                      <TranslatedText>{card.tag}</TranslatedText>
                     </span>
-                    <h3 className="text-xl font-serif font-bold text-[#F7F5EE]">{card.title}</h3>
+                    <h3 className="text-xl font-serif font-bold text-[#F7F5EE]">
+                      <TranslatedText>{card.title}</TranslatedText>
+                    </h3>
                     <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                      {card.description}
+                      <TranslatedText>{card.description}</TranslatedText>
                     </p>
                   </div>
 
                   <div className="pt-6 mt-4 border-t border-white/15">
                     <Link href={card.ctaLink}>
                       <Button className={`w-full font-bold cursor-pointer ${card.btnClass}`}>
-                        <span>{card.ctaText}</span>
+                        <span>
+                          <TranslatedText>{card.ctaText}</TranslatedText>
+                        </span>
                         <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                     </Link>
@@ -131,13 +142,17 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
           <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-[#C29B57]/40 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center md:text-left">
               <span className="text-xs font-bold uppercase tracking-widest text-[#C29B57] flex items-center justify-center md:justify-start gap-1.5">
-                <Mail className="w-3.5 h-3.5" /> Bản Tin Diễn Đàn &amp; Kỷ Yếu Khoa Học
+                <Mail className="w-3.5 h-3.5" />
+                <UiText> Bản Tin Diễn Đàn &amp; Kỷ Yếu Khoa Học</UiText>
               </span>
               <h3 className="text-lg sm:text-xl font-serif font-bold text-[#F7F5EE]">
-                Đăng Ký Nhận Báo Cáo Nghiên Cứu Định Kỳ
+                <UiText>Đăng Ký Nhận Báo Cáo Nghiên Cứu Định Kỳ</UiText>
               </h3>
               <p className="text-xs sm:text-sm text-white/80 max-w-lg">
-                Cập nhật sớm nhất tài liệu diễn đàn, kết quả thẩm định giải thưởng và cơ hội hợp tác kinh tế di sản.
+                <TranslatedText>
+                  Cập nhật sớm nhất tài liệu diễn đàn, kết quả thẩm định giải thưởng và cơ hội hợp
+                  tác kinh tế di sản.
+                </TranslatedText>
               </p>
             </div>
 
@@ -151,14 +166,16 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
               <input
                 type="email"
                 required
-                placeholder="Nhập địa chỉ email của bạn..."
+                placeholder={translateLabel("Nhập địa chỉ email của bạn...")}
                 className="h-11 px-4 rounded-xl bg-white/15 border border-white/30 text-white placeholder:text-white/60 text-xs sm:text-sm focus:outline-none focus:border-[#C29B57] flex-1 min-w-[200px]"
               />
               <Button
                 type="submit"
                 className="h-11 px-5 rounded-xl bg-[#C29B57] hover:bg-[#a98342] text-[#292929] font-bold text-xs sm:text-sm shrink-0 cursor-pointer shadow-md"
               >
-                <span>Nhận tin</span>
+                <span>
+                  <UiText>Nhận tin</UiText>
+                </span>
                 <Send className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </form>

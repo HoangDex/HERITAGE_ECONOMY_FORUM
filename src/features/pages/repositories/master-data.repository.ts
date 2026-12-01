@@ -976,6 +976,24 @@ export class MasterDataRepository implements IMasterDataRepository {
     return resolved.length > 0 ? resolved : all.slice(0, ids.length);
   }
 
+  async getPublishedNewsFeed(ids: Array<string | number>, minimumSize: number) {
+    const catalog = await this.getNews();
+    const published = catalog.filter(({ status }) => status === "PUBLISHED");
+    const pinned = this.orderByIds(published, ids);
+    const seen = new Set<string>();
+    const items = [...pinned, ...published].filter(({ slug }) => {
+      const key = slug.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    return {
+      items: items.slice(0, Math.max(minimumSize, pinned.length)),
+      isFallback: catalog === this.inMemoryNews,
+    };
+  }
+
   async getNewsPaginated(params?: {
     page?: number;
     limit?: number;
