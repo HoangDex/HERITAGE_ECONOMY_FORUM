@@ -75,6 +75,9 @@ import { ForumResourcesSection } from "@/features/forum/components/forum-resourc
 import { ForumPartnersSection } from "@/features/forum/components/forum-partners-section";
 import { ForumFaqSection } from "@/features/forum/components/forum-faq-section";
 import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
+import { buildForumProgram, toForumSpeaker } from "@/features/forum/data/forum-program";
+import type { Speaker } from "@/features/forum/types/forum-edition.types";
+import type { MasterDataOverview } from "../../types/master-data.types";
 
 // 6. IMPORT CÁC COMPONENT GIAO DIỆN THẬT CỦA TRANG TIN TỨC (NEWS)
 import { NewsTopStory } from "@/features/news/components/news-top-story";
@@ -196,6 +199,24 @@ function SectionDashboardPreviewComponent({
   const meta = getSectionMeta(section.type, title);
   const [viewMode, setViewMode] = useState<"desktop" | "mobile">("desktop");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [forumSpeakers, setForumSpeakers] = useState<Speaker[]>([]);
+  const isForumSessions = section.type === "sessions" || section.type === "FORUM_SESSIONS";
+
+  useEffect(() => {
+    if (!isForumSessions) return;
+    const controller = new AbortController();
+
+    fetch("/api/catalog", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result: { data?: MasterDataOverview } | null) => {
+        if (result?.data && !controller.signal.aborted) {
+          setForumSpeakers(result.data.speakers.map(toForumSpeaker));
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [isForumSessions]);
 
   /**
    * RENDER GIAO DIỆN CHUẨN XÁC DỰA TRÊN COMPONENT THỰC TẾ CỦA TỪNG TRANG
@@ -672,10 +693,9 @@ function SectionDashboardPreviewComponent({
         return <ForumHero edition={edition} />;
       }
 
+      case "sessions":
       case "FORUM_SESSIONS": {
-        const sessions = (Array.isArray(propsData.sessions) && propsData.sessions.length > 0
-          ? propsData.sessions
-          : HEF_2026_EDITION.sessions) as typeof HEF_2026_EDITION.sessions;
+        const { sessions } = buildForumProgram(propsData, forumSpeakers, []);
         return <ForumSessionsSection sessions={sessions} />;
       }
 
@@ -705,7 +725,7 @@ function SectionDashboardPreviewComponent({
         const resources = (Array.isArray(propsData.resources) && propsData.resources.length > 0
           ? propsData.resources
           : HEF_2026_EDITION.resources) as typeof HEF_2026_EDITION.resources;
-        return <ForumResourcesSection resources={resources} gallery={propsData.gallery as typeof HEF_2026_EDITION.gallery} />;
+        return <ForumResourcesSection resources={resources} />;
       }
 
       case "FORUM_PARTNERS": {

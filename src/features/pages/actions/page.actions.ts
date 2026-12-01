@@ -34,6 +34,9 @@ function revalidatePageAndPublic(slug: string, pageId?: string) {
     if (slug === "home" || slug === "trang-chu") {
       revalidatePath("/");
     }
+    if (slug === "forum") {
+      revalidatePath("/forum/[slug]", "page");
+    }
   } catch (err) {
     console.warn("[revalidatePageAndPublic] warning:", err);
   }

@@ -10,6 +10,7 @@
 import React from "react";
 import { FadeIn } from "@/components/animations";
 import { PartnerLogoCard, type PartnerLogoItem } from "@/components/common/partner-logo-card";
+import { UiText } from "@/features/i18n/client";
 
 const SPONSOR_PARTNERS: PartnerLogoItem[] = [
   {
@@ -57,7 +58,7 @@ export function ForumPartnersSection() {
         {SPONSOR_PARTNERS.length > 0 && (
           <FadeIn direction="up" className="space-y-6 text-center">
             <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
-              Đơn Vị Tài Trợ &amp; Đồng Hành
+              <UiText>Đơn Vị Tài Trợ &amp; Đồng Hành</UiText>
             </h3>
 
             {/* Lưới 5 đơn vị: 1 hàng 5 cột đối xứng trên tablet/desktop (sm:grid-cols-5); trên mobile là 3 + 2 */}

@@ -1,111 +1,129 @@
-/**
- * COMPONENT: FORUM SPEAKERS SECTION (DIỄN GIẢ TIÊU BIỂU - TINH GỌN THEO ĐÚNG WIREFRAME)
- * Bố cục lưới 3-4 cột (Desktop) và 2 cột (Mobile), bấm vào thẻ để mở hồ sơ chi tiết
- */
-
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import { Sparkles, MessageSquareQuote, Eye } from "lucide-react";
-import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { HefIcon } from "@/components/icons";
+import { UiText, TranslatedText, usePersonNames } from "@/features/i18n/client";
 import { SpeakerDetailDialog } from "./speaker-detail-dialog";
-import type { Speaker } from "../types/forum-edition.types";
+import { ForumSessionLink, forumSessionTitle } from "./forum-session-link";
+import type { ForumSession, Speaker } from "../types/forum-edition.types";
 
 interface ForumSpeakersSectionProps {
   speakers: Speaker[];
+  sessions?: ForumSession[];
 }
 
-export function ForumSpeakersSection({ speakers }: ForumSpeakersSectionProps) {
+export function ForumSpeakersSection({ speakers, sessions = [] }: ForumSpeakersSectionProps) {
+  const { personName } = usePersonNames();
   const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
+  const sessionsBySpeaker = new Map<string, ForumSession[]>();
+
+  for (const session of sessions) {
+    for (const { id } of session.speakers) {
+      const assigned = sessionsBySpeaker.get(id);
+      if (assigned) assigned.push(session);
+      else sessionsBySpeaker.set(id, [session]);
+    }
+  }
 
   return (
-    <section id="dien-gia" className="py-12 sm:py-16 scroll-mt-28">
-      <div className="container mx-auto px-4 sm:px-8 max-w-6xl space-y-8">
-        {/* Tiêu đề ngắn gọn */}
-        <FadeIn direction="up" className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0D4838]/10 text-[#0D4838]">
-            <Sparkles className="w-3.5 h-3.5 text-[#C29B57]" />
-            <span>Chuyên Gia & Diễn Giả</span>
+    <section id="dien-gia" className="scroll-mt-28 py-12 sm:py-16">
+      <div className="container mx-auto max-w-6xl space-y-6 px-4 sm:px-8">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#0D4838]/10 px-3 py-1 text-xs font-semibold tracking-wider text-[#0D4838] uppercase">
+            <HefIcon name="Sparkles" size="xs" variant="gold" aria-hidden="true" />
+            <UiText>Chuyên Gia & Diễn Giả</UiText>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#132A24] tracking-tight">
-            Diễn Giả Tiêu Biểu
+          <h2 className="font-serif text-2xl font-bold tracking-tight text-[#132A24] sm:text-4xl">
+            <UiText>Diễn Giả Tiêu Biểu</UiText>
           </h2>
-          <p className="text-sm text-[#5c554b] max-w-2xl">
-            Các chuyên gia đầu ngành, học giả quốc tế và nhà hoạch định chính sách kinh tế di sản.
+          <p className="max-w-2xl text-sm text-[#5c554b]">
+            <TranslatedText>
+              Các chuyên gia đầu ngành, học giả quốc tế và nhà hoạch định chính sách kinh tế di sản.
+            </TranslatedText>
           </p>
-        </FadeIn>
+        </div>
 
-        {/* Lưới chân dung 3–4 cột (Desktop) và 2 cột (Mobile) theo Wireframe PRD */}
-        <StaggerContainer className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-          {speakers.map((sp) => (
-            <StaggerItem key={sp.id}>
-              <InteractiveCard className="h-full">
-                <div
-                  onClick={() => setSelectedSpeaker(sp)}
-                  className="bg-white rounded-2xl border border-[#dfd7c8] hover:border-[#C29B57] overflow-hidden shadow-2xs hover:shadow-md transition-all group flex flex-col justify-between h-full cursor-pointer"
-                  title={`Xem hồ sơ chi tiết: ${sp.name}`}
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {speakers.map((speaker) => {
+            const assigned = sessionsBySpeaker.get(speaker.id) ?? [];
+
+            return (
+              <li
+                key={speaker.id}
+                className="flex min-w-0 flex-col rounded-xl border border-[#dfd7c8] bg-white"
+              >
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setSelectedSpeaker(speaker)}
+                  className="flex w-full flex-1 cursor-pointer items-center gap-3 rounded-t-xl p-3 text-left transition-colors hover:bg-[#FDFBF7] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0D4838]"
                 >
-                  <div>
-                    {/* Ảnh chân dung tỉ lệ 4/5 chuẩn hồ sơ */}
-                    <div className="relative aspect-[4/5] w-full bg-[#dfd7c8]/30 overflow-hidden">
+                  <span className="relative flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0D4838]/10">
+                    {speaker.avatarUrl ? (
                       <Image
-                        src={sp.avatarUrl}
-                        alt={`Chân dung ${sp.name}`}
+                        src={speaker.avatarUrl}
+                        alt=""
                         fill
-                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        sizes="56px"
+                        className="object-cover object-top"
                       />
-                      {sp.degree && (
-                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5">
-                          <Badge className="bg-[#0D4838] text-white font-bold text-[10px] sm:text-xs shadow-xs px-2 py-0.5">
-                            {sp.degree}
-                          </Badge>
-                        </div>
-                      )}
-                      {/* Overlay hover */}
-                      <div className="absolute inset-0 bg-[#041D16]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-[#0D4838]/80 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/20">
-                          <Eye className="w-3 h-3 text-[#C29B57]" />
-                          <span>Hồ sơ</span>
-                        </span>
-                      </div>
-                    </div>
+                    ) : (
+                      <HefIcon name="UserRound" size="sm" variant="jade" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className="block text-sm font-bold wrap-break-word text-[#0D4838]">
+                      {personName(speaker.name)}
+                    </span>
+                    <span className="line-clamp-1 text-xs text-[#132A24]">
+                      <TranslatedText>{speaker.title}</TranslatedText>
+                    </span>
+                    <span className="line-clamp-1 text-xs text-[#5c554b]">
+                      <TranslatedText>{speaker.organization}</TranslatedText>
+                    </span>
+                  </span>
+                  <HefIcon name="ChevronRight" size="xs" variant="jade" aria-hidden="true" />
+                </button>
 
-                    {/* Thông tin diễn giả: Tên & Đơn vị */}
-                    <div className="p-3 sm:p-4 space-y-0.5">
-                      <h3 className="text-sm sm:text-base font-serif font-bold text-[#132A24] group-hover:text-[#0D4838] transition-colors truncate">
-                        {sp.name}
-                      </h3>
-                      <p className="text-[11px] sm:text-xs font-semibold text-[#0D4838] truncate">
-                        {sp.title}
-                      </p>
-                      <p className="text-[10px] sm:text-[11px] text-[#5c554b] truncate">
-                        {sp.organization}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Chủ đề tham luận súc tích (1-2 dòng) */}
-                  <div className="p-3 sm:p-4 pt-2 border-t border-[#dfd7c8]/60 bg-[#FDFBF7]">
-                    <div className="flex items-start gap-1 text-xs text-[#0D4838] font-medium">
-                      <MessageSquareQuote className="w-3 h-3 text-[#C29B57] shrink-0 mt-0.5" />
-                      <p className="italic line-clamp-2 text-[10px] sm:text-[11px] leading-tight text-[#4A5E57]">
-                        “{sp.topicSummary}”
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </InteractiveCard>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+                {assigned.length > 0 ? (
+                  <ul className="space-y-2 rounded-b-xl border-t border-[#dfd7c8]/65 bg-[#FDFBF7] px-3 py-2">
+                    {assigned.map((session) => (
+                      <li key={session.id}>
+                        <ForumSessionLink
+                          sessionId={session.id}
+                          className="flex items-center justify-between gap-2 rounded text-xs text-[#0D4838] hover:underline focus-visible:ring-2 focus-visible:ring-[#0D4838]"
+                        >
+                          <span className="line-clamp-2 min-w-0 wrap-break-word">
+                            <strong>
+                              <UiText>Phiên </UiText>
+                              {session.order}
+                            </strong>
+                            {" · "}
+                            <TranslatedText>{forumSessionTitle(session.title)}</TranslatedText>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-1 font-semibold">
+                            <UiText>Xem phiên</UiText>
+                            <HefIcon name="ArrowUpRight" size="xs" aria-hidden="true" />
+                          </span>
+                        </ForumSessionLink>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-b-xl border-t border-[#dfd7c8]/65 bg-[#FDFBF7] px-3 py-2 text-xs text-[#5c554b]">
+                    <UiText>Chưa được phân công phiên</UiText>
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      {/* Dialog xem chi tiết hồ sơ diễn giả */}
       <SpeakerDetailDialog
         speaker={selectedSpeaker}
+        sessions={selectedSpeaker ? sessionsBySpeaker.get(selectedSpeaker.id) : undefined}
         isOpen={!!selectedSpeaker}
         onClose={() => setSelectedSpeaker(null)}
       />

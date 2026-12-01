@@ -178,6 +178,7 @@ export interface UniversalSectionProps {
   steps?: ProcessStepItem[];
   awards?: unknown[];
   members?: unknown[];
+  speakerIdsBySession?: Record<string, Array<string | number>>;
   [key: string]: unknown;
 }
 

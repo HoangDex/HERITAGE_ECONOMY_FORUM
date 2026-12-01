@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Comment } from "../types/post";
 import { addCommentAction } from "../actions/post-actions";
+import { PersonName } from "@/features/i18n/client";
 
 interface CommentSectionProps {
   postId: string;
@@ -85,7 +86,9 @@ export function CommentSection({ postId, initialComments = [] }: CommentSectionP
                 </div>
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs text-foreground">{cmt.author.name}</span>
+                    <span className="font-semibold text-xs text-foreground">
+                      <PersonName>{cmt.author.name}</PersonName>
+                    </span>
                     <span className="text-[11px] text-muted-foreground">
                       {new Date(cmt.createdAt).toLocaleDateString("vi-VN")}
                     </span>

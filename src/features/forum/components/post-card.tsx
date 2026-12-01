@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Post } from "../types/post";
 import { upvotePostAction } from "../actions/post-actions";
+import { PersonName } from "@/features/i18n/client";
 
 interface PostCardProps {
   post: Post;
@@ -77,7 +78,9 @@ export function PostCard({ post }: PostCardProps) {
       </CardContent>
       <CardFooter className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span className="font-medium text-foreground">{post.author.name}</span>
+          <span className="font-medium text-foreground">
+            <PersonName>{post.author.name}</PersonName>
+          </span>
           {post.author.organization && (
             <span className="hidden sm:inline-flex items-center gap-1 text-muted-foreground">
               <Building className="w-3 h-3" /> {post.author.organization}

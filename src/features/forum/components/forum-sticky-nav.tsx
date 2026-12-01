@@ -9,14 +9,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Compass,
-  Layers,
-  Clock,
-  Users,
-  FolderDown,
-  Award,
-} from "lucide-react";
+import { Compass, Layers, Clock, Users, FolderDown, Award } from "lucide-react";
+import { UiText, useLanguage } from "@/features/i18n/client";
 
 interface NavLinkItem {
   id: string;
@@ -35,6 +29,8 @@ const FORUM_NAV_LINKS: NavLinkItem[] = [
 ];
 
 export function ForumStickyNav() {
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   const [activeId, setActiveId] = useState("tong-quan");
 
   useEffect(() => {
@@ -72,7 +68,7 @@ export function ForumStickyNav() {
 
   return (
     <nav
-      aria-label="Mục lục nội trang Kỳ Diễn đàn"
+      aria-label={translateLabel("Mục lục nội trang Kỳ Diễn đàn")}
       className="sticky top-16 sm:top-[72px] z-30 w-full bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#dfd7c8] shadow-xs"
     >
       <div className="container mx-auto px-4 sm:px-8 max-w-6xl">
@@ -93,7 +89,9 @@ export function ForumStickyNav() {
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#C29B57]" : "text-[#7D7063]"}`} />
-                <span>{link.label}</span>
+                <span>
+                  <UiText>{link.label}</UiText>
+                </span>
               </a>
             );
           })}

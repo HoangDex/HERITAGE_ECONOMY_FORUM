@@ -172,6 +172,7 @@ export const universalSectionPropsSchema = z
     steps: z.array(processStepItemSchema).optional(),
     awards: z.array(z.unknown()).optional(),
     members: z.array(z.unknown()).optional(),
+    speakerIdsBySession: z.record(z.string(), z.array(stringOrNumberIdSchema)).optional(),
   })
   .passthrough();
 

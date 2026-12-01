@@ -20,8 +20,10 @@ import type {
   StatItem,
   CardItem,
   GroupItem,
+  UniversalSectionProps,
 } from "../../../types/page.types";
 import type { MasterDataOverview } from "../../../types/master-data.types";
+import { ForumSessionAssignmentsForm } from "./forum-session-assignments-form";
 
 interface GenericSectionFormProps {
   sectionKey?: string;
@@ -162,6 +164,13 @@ export function GenericSectionForm({
 
   return (
     <div className="space-y-4">
+      {(sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS") && (
+        <ForumSessionAssignmentsForm
+          section={propsData as UniversalSectionProps}
+          catalog={catalog?.speakers ?? []}
+          onChange={onChange}
+        />
+      )}
       {/* 1. NHÓM TRƯỜNG VĂN BẢN CHUNG (UNIVERSAL SCALAR PROPS) */}
       <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b border-[#DFD8C8] text-xs font-bold text-[#0D4838] uppercase tracking-wider">

@@ -8,6 +8,7 @@
 import { Award, FileCheck2, CheckCircle2, TrendingUp, Handshake } from "lucide-react";
 import { FadeIn, InteractiveCard } from "@/components/animations";
 import type { ForumEdition } from "../types/forum-edition.types";
+import { UiText, TranslatedText } from "@/features/i18n/client";
 
 interface ForumOutcomesSectionProps {
   edition: ForumEdition;
@@ -25,15 +26,22 @@ export function ForumOutcomesSection({ edition }: ForumOutcomesSectionProps) {
         <FadeIn direction="up" className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0D4838]/10 text-[#0D4838]">
             <Award className="w-3.5 h-3.5 text-[#C29B57]" />
-            <span>Dấu Ấn & Kết Quả • Kỳ {edition.year}</span>
+            <span>
+              <UiText>Dấu Ấn & Kết Quả • Kỳ </UiText>
+              {edition.year}
+            </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#132A24] tracking-tight">
-            {isConcluded ? "Kết Quả & Tuyên Bố Chung Đạt Được" : "Mục Tiêu & Kỳ Vọng Đầu Ra"}
+            <UiText>
+              {isConcluded ? "Kết Quả & Tuyên Bố Chung Đạt Được" : "Mục Tiêu & Kỳ Vọng Đầu Ra"}
+            </UiText>
           </h2>
           <p className="text-sm text-[#5c554b] max-w-2xl">
-            {isConcluded
-              ? "Tổng hợp các dấu ấn thành tựu, tuyên bố chính sách và biên bản ghi nhớ hợp tác đã được thông qua."
-              : "Các cam kết định hướng, nghị quyết hành động và tuyên ngôn chung dự kiến công bố tại lễ bế mạc."}
+            <TranslatedText>
+              {isConcluded
+                ? "Tổng hợp các dấu ấn thành tựu, tuyên bố chính sách và biên bản ghi nhớ hợp tác đã được thông qua."
+                : "Các cam kết định hướng, nghị quyết hành động và tuyên ngôn chung dự kiến công bố tại lễ bế mạc."}
+            </TranslatedText>
           </p>
         </FadeIn>
 
@@ -44,32 +52,40 @@ export function ForumOutcomesSection({ edition }: ForumOutcomesSectionProps) {
               <div className="flex items-center gap-2.5 text-[#0D4838]">
                 <FileCheck2 className="w-5 h-5 text-[#C29B57]" />
                 <h3 className="text-base sm:text-lg font-serif font-bold">
-                  {isConcluded ? "Tuyên Bố Chung & Cam Kết Hành Động" : "Định Hướng Đầu Ra Nghị Sự"}
+                  <UiText>
+                    {isConcluded
+                      ? "Tuyên Bố Chung & Cam Kết Hành Động"
+                      : "Định Hướng Đầu Ra Nghị Sự"}
+                  </UiText>
                 </h3>
               </div>
               <p className="text-sm sm:text-base text-[#132A24] leading-relaxed font-serif">
-                {edition.outcomesSummary}
+                <TranslatedText>{edition.outcomesSummary}</TranslatedText>
               </p>
 
               {/* 3 Chỉ số ấn tượng của kỳ diễn đàn */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#dfd7c8]">
                 <div className="p-4 bg-[#F7F5EE] rounded-xl text-center space-y-1">
                   <span className="text-2xl sm:text-3xl font-serif font-bold text-[#0D4838]">
-                    {isConcluded ? "12" : "15+"}
+                    <UiText>{isConcluded ? "12" : "15+"}</UiText>
                   </span>
                   <p className="text-xs text-[#5c554b] font-medium flex items-center justify-center gap-1">
                     <Handshake className="w-3.5 h-3.5 text-[#C29B57]" />
-                    <span>MOU Hợp tác Ký kết</span>
+                    <span>
+                      <UiText>MOU Hợp tác Ký kết</UiText>
+                    </span>
                   </p>
                 </div>
 
                 <div className="p-4 bg-[#F7F5EE] rounded-xl text-center space-y-1">
                   <span className="text-2xl sm:text-3xl font-serif font-bold text-[#0D4838]">
-                    {isConcluded ? "450 Tỷ" : "500+ Tỷ"}
+                    <TranslatedText>{isConcluded ? "450 Tỷ" : "500+ Tỷ"}</TranslatedText>
                   </span>
                   <p className="text-xs text-[#5c554b] font-medium flex items-center justify-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5 text-[#C29B57]" />
-                    <span>Quy mô Cam kết Đầu tư</span>
+                    <span>
+                      <UiText>Quy mô Cam kết Đầu tư</UiText>
+                    </span>
                   </p>
                 </div>
 
@@ -79,7 +95,9 @@ export function ForumOutcomesSection({ edition }: ForumOutcomesSectionProps) {
                   </span>
                   <p className="text-xs text-[#5c554b] font-medium flex items-center justify-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#C29B57]" />
-                    <span>Đại biểu Đồng thuận</span>
+                    <span>
+                      <UiText>Đại biểu Đồng thuận</UiText>
+                    </span>
                   </p>
                 </div>
               </div>

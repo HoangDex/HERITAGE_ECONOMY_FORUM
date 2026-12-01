@@ -11,6 +11,7 @@ import { HelpCircle, ChevronDown, MessageSquare, ArrowRight } from "lucide-react
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/animations";
+import { UiText, TranslatedText } from "@/features/i18n/client";
 
 interface FaqItem {
   id: string;
@@ -81,10 +82,12 @@ export function ForumFaqSection() {
         <FadeIn direction="up" className="space-y-1.5 text-center">
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0D4838]/10 text-[#0D4838]">
             <HelpCircle className="w-3.5 h-3.5 text-[#C29B57]" />
-            <span>Hỏi Đáp Nhanh</span>
+            <span>
+              <UiText>Hỏi Đáp Nhanh</UiText>
+            </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#132A24] tracking-tight">
-            Giải Đáp Thắc Mắc Thường Gặp
+            <UiText>Giải Đáp Thắc Mắc Thường Gặp</UiText>
           </h2>
         </FadeIn>
 
@@ -109,10 +112,10 @@ export function ForumFaqSection() {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#C29B57] bg-[#FDFBF7] px-2 py-0.5 rounded border border-[#dfd7c8] shrink-0">
-                        {faq.category}
+                        <TranslatedText>{faq.category}</TranslatedText>
                       </span>
                       <h3 className="text-xs sm:text-sm font-serif font-bold text-[#132A24] truncate">
-                        {faq.question}
+                        <TranslatedText>{faq.question}</TranslatedText>
                       </h3>
                     </div>
                     <div
@@ -126,7 +129,7 @@ export function ForumFaqSection() {
 
                   {isOpen && (
                     <div className="px-4 pb-4 sm:px-4.5 sm:pb-4 text-xs text-[#4A5E57] leading-relaxed border-t border-[#dfd7c8]/50 bg-white">
-                      {faq.answer}
+                      <TranslatedText>{faq.answer}</TranslatedText>
                     </div>
                   )}
                 </div>
@@ -137,12 +140,16 @@ export function ForumFaqSection() {
 
         {/* Nút liên hệ tinh gọn 1 dòng */}
         <div className="pt-2 text-center text-xs text-[#5c554b]">
-          <span>Bạn có thắc mắc khác? </span>
+          <span>
+            <UiText>Bạn có thắc mắc khác? </UiText>
+          </span>
           <Link
             href="/contact?loai=khac#contact-form"
             className="text-[#0D4838] font-bold hover:underline inline-flex items-center gap-1"
           >
-            <span>Gửi câu hỏi tới Ban Thư ký</span>
+            <span>
+              <UiText>Gửi câu hỏi tới Ban Thư ký</UiText>
+            </span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>

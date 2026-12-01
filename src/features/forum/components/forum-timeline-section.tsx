@@ -5,6 +5,7 @@
 
 import { Clock, MapPin, CalendarDays, User, Sparkles } from "lucide-react";
 import type { ForumTimelineSlot } from "../types/forum-edition.types";
+import { UiText, TranslatedText, ContributorName } from "@/features/i18n/client";
 
 interface ForumTimelineSectionProps {
   timeline: ForumTimelineSlot[];
@@ -24,13 +25,17 @@ export function ForumTimelineSection({ timeline }: ForumTimelineSectionProps) {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#C29B57]/15 text-[#0D4838]">
             <Sparkles className="w-3.5 h-3.5 text-[#C29B57]" />
-            <span>Khung Giờ Hoạt Động</span>
+            <span>
+              <UiText>Khung Giờ Hoạt Động</UiText>
+            </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#132A24] tracking-tight">
-            Lịch Trình Chi Tiết
+            <UiText>Lịch Trình Chi Tiết</UiText>
           </h2>
           <p className="text-sm text-[#5c554b] max-w-2xl">
-            Các mốc thời gian làm việc chính thức trong ngày 18/11/2026.
+            <TranslatedText>
+              Các mốc thời gian làm việc chính thức trong ngày 18/11/2026.
+            </TranslatedText>
           </p>
         </div>
 
@@ -40,7 +45,9 @@ export function ForumTimelineSection({ timeline }: ForumTimelineSectionProps) {
           <div className="space-y-3.5">
             <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#0D4838] text-[#0D4838] font-bold text-base font-serif">
               <CalendarDays className="w-4 h-4 text-[#0D4838]" />
-              <span>Phiên Buổi Sáng (08:00 – 12:00)</span>
+              <span>
+                <UiText>Phiên Buổi Sáng (08:00 – 12:00)</UiText>
+              </span>
             </div>
 
             <div className="relative pl-5 space-y-3 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#dfd7c8]">
@@ -55,18 +62,18 @@ export function ForumTimelineSection({ timeline }: ForumTimelineSectionProps) {
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px] text-[#5c554b] bg-[#F7F5EE] px-2 py-0.5 rounded">
                         <MapPin className="w-3 h-3 text-[#C29B57]" />
-                        {slot.room}
+                        <TranslatedText>{slot.room}</TranslatedText>
                       </span>
                     </div>
 
                     <h3 className="font-serif font-bold text-[#132A24] text-sm leading-snug">
-                      {slot.title}
+                      <TranslatedText>{slot.title}</TranslatedText>
                     </h3>
 
                     <div className="flex items-center gap-1.5 text-xs text-[#5c554b]">
                       <User className="w-3 h-3 text-[#C29B57] shrink-0" />
                       <span className="font-medium text-[#132A24] truncate">
-                        {slot.speakerOrChair}
+                        <ContributorName>{slot.speakerOrChair}</ContributorName>
                       </span>
                     </div>
                   </div>
@@ -79,7 +86,9 @@ export function ForumTimelineSection({ timeline }: ForumTimelineSectionProps) {
           <div className="space-y-3.5">
             <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#C29B57] text-[#0D4838] font-bold text-base font-serif">
               <CalendarDays className="w-4 h-4 text-[#C29B57]" />
-              <span>Phiên Buổi Chiều (13:30 – 17:30)</span>
+              <span>
+                <UiText>Phiên Buổi Chiều (13:30 – 17:30)</UiText>
+              </span>
             </div>
 
             <div className="relative pl-5 space-y-3 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#dfd7c8]">
@@ -94,18 +103,18 @@ export function ForumTimelineSection({ timeline }: ForumTimelineSectionProps) {
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px] text-[#5c554b] bg-[#F7F5EE] px-2 py-0.5 rounded">
                         <MapPin className="w-3 h-3 text-[#C29B57]" />
-                        {slot.room}
+                        <TranslatedText>{slot.room}</TranslatedText>
                       </span>
                     </div>
 
                     <h3 className="font-serif font-bold text-[#132A24] text-sm leading-snug">
-                      {slot.title}
+                      <TranslatedText>{slot.title}</TranslatedText>
                     </h3>
 
                     <div className="flex items-center gap-1.5 text-xs text-[#5c554b]">
                       <User className="w-3 h-3 text-[#C29B57] shrink-0" />
                       <span className="font-medium text-[#132A24] truncate">
-                        {slot.speakerOrChair}
+                        <ContributorName>{slot.speakerOrChair}</ContributorName>
                       </span>
                     </div>
                   </div>
