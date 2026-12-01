@@ -51,6 +51,13 @@ Chào mừng bạn đến với bộ tài liệu kỹ thuật của **Heritage E
 
 ---
 
+### Ngôn ngữ VI/EN trên website công khai
+
+- Nút VI/EN lưu lựa chọn trong cookie `hef_locale`. Các trang dùng ISR vẫn phục vụ HTML tiếng Việt ban đầu và khôi phục lựa chọn sau khi tải giao diện.
+- Cập nhật nhãn và CTA cố định trong [từ điển](../src/features/i18n/data/dictionary.data.ts). Thêm thuật ngữ và tên chính thức vào [glossary](../src/features/i18n/data/glossary.data.ts).
+- Chế độ EN hiển thị tên người Việt không dấu theo thứ tự họ tên gốc, ví dụ `GS.TS. Trần Quốc Vượng` thành `Prof. Tran Quoc Vuong`. Tên tiếng Anh đã xác nhận của địa danh và tổ chức được ưu tiên từ glossary.
+- Thành phần hiển thị gửi các đoạn nội dung công khai cần dịch theo lô đến `POST /api/translate`. Server dùng endpoint Google Translate hiện có, gộp yêu cầu trùng và lưu bản dịch thành công trong bộ nhớ tối đa 24 giờ. Trình duyệt dùng lại bản dịch trong phiên điều hướng. Nội dung gốc tiếp tục hiển thị cho đoạn dịch lỗi.
+
 ### 🤖 Bộ Quy Tắc AI Cho Mọi Trợ Lý (Universal AI Coding Rules)
 
 Dự án cung cấp bộ quy tắc AI mở, dùng chung cho **MỌI công cụ AI** thay vì chỉ phụ thuộc vào một phần mềm cố định:

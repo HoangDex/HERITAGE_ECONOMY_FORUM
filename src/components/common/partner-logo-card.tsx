@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { Landmark, Building2, Sparkles, ShieldCheck } from "lucide-react";
+import { TranslatedText, useOrganizationName } from "@/features/i18n/client";
 
 export interface PartnerLogoItem {
   id: string;
@@ -50,18 +51,20 @@ interface PartnerLogoCardProps {
  * - Click mở website chính thức của đơn vị
  */
 export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProps) {
+  const name = useOrganizationName(partner.name);
+  const shortName = useOrganizationName(partner.shortName ?? partner.name);
   const [imgError, setImgError] = useState(false);
   const FallbackIcon = getPartnerIcon(partner.name, partner.roleLabel || partner.categoryLabel);
 
   const cardContent = (
     <div
       className={`group relative flex items-center justify-center w-full h-10 sm:h-12 md:h-14 lg:h-16 transition-transform duration-300 hover:scale-108 cursor-pointer ${className}`}
-      title={partner.name}
+      title={name}
     >
       {!imgError && partner.logoUrl ? (
         <Image
           src={partner.logoUrl}
-          alt={partner.name}
+          alt={name}
           width={180}
           height={64}
           className="h-9 sm:h-11 md:h-13 lg:h-15 w-auto max-w-[90px] sm:max-w-[120px] md:max-w-[140px] lg:max-w-[160px] object-contain transition-all duration-300 filter group-hover:brightness-105"
@@ -71,7 +74,7 @@ export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProp
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/5 hover:bg-black/10 transition-colors">
           <FallbackIcon className="w-4 h-4 text-[#C29B57]" />
           <span className="text-[10px] sm:text-xs font-bold text-[#0D4838] tracking-tight">
-            {partner.shortName || partner.name}
+            {shortName || name}
           </span>
         </div>
       )}
@@ -85,8 +88,8 @@ export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProp
         target="_blank"
         rel="noopener noreferrer"
         className="w-full inline-flex items-center justify-center p-1 opacity-90 hover:opacity-100 transition-opacity"
-        title={partner.name}
-        aria-label={`Website ${partner.name}`}
+        title={name}
+        aria-label={`Website ${name}`}
       >
         {cardContent}
       </a>
@@ -105,17 +108,13 @@ export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProp
  * Dành cho các trang cần gom nhóm chi tiết (About / Forum):
  * Giữ nguyên tính tương thích ngược cho toàn bộ codebase
  */
-export function PartnerRoleGroup({
-  role,
-  partners,
-  className = "",
-}: PartnerRoleGroupProps) {
+export function PartnerRoleGroup({ role, partners, className = "" }: PartnerRoleGroupProps) {
   if (!partners || partners.length === 0) return null;
 
   return (
     <div className={`space-y-4 text-center ${className}`}>
       <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
-        {role}
+        <TranslatedText>{role}</TranslatedText>
       </h4>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 items-center justify-items-center gap-4 sm:gap-6">
         {partners.map((partner) => (

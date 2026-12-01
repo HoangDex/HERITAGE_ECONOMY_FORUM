@@ -3,16 +3,23 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search, Globe, ArrowRight } from "lucide-react";
+import { Menu, X, Search, Globe, ArrowRight, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { BrandLogo } from "@/components/icons";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { useLanguage, useTranslationPending } from "@/features/i18n/client";
 
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lang, setLang] = useState<"VI" | "EN">("VI");
+  const language = useLanguage();
+  const locale = language?.locale ?? "vi";
+  const toggleLocale = language?.toggleLocale;
+  const t = (text: string) => language?.t(text) ?? text;
+  const isTranslating = useTranslationPending();
+  const langLabel = locale === "vi" ? "VI" : "EN";
+  const languageActionLabel = locale === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt";
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -57,7 +64,7 @@ export function Header() {
                       : "text-[#4A5E57] hover:text-[#0D4838]"
                   }`}
                 >
-                  {item.title}
+                  {t(item.title)}
                 </Link>
               );
             })}
@@ -69,7 +76,7 @@ export function Header() {
           {/* Search Trigger */}
           <Link
             href="/news"
-            aria-label="Tìm kiếm bài viết"
+            aria-label={t("Tìm kiếm bài viết")}
             className="p-2 text-[#4A5E57] hover:text-[#0D4838] hover:bg-black/5 rounded-full transition-colors"
           >
             <Search className="w-4 h-4" />
@@ -78,11 +85,16 @@ export function Header() {
           {/* VI / EN Toggle */}
           <button
             type="button"
-            onClick={() => setLang(lang === "VI" ? "EN" : "VI")}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A5E57] hover:text-[#0D4838] border border-[#E2DDCF] bg-white transition-colors cursor-pointer shadow-2xs"
+            onClick={toggleLocale}
+            aria-label={languageActionLabel}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A5E57] hover:text-[#0D4838] border border-[#E2DDCF] bg-white transition-colors cursor-pointer shadow-2xs"
           >
-            <Globe className="w-3.5 h-3.5 text-[#C29B57]" />
-            <span>{lang}</span>
+            {isTranslating ? (
+              <Loader2 className="w-3.5 h-3.5 text-[#C29B57] animate-spin" />
+            ) : (
+              <Globe className="w-3.5 h-3.5 text-[#C29B57]" />
+            )}
+            <span>{langLabel}</span>
           </button>
 
           {/* CTA Đăng ký tham dự */}
@@ -93,19 +105,24 @@ export function Header() {
               "bg-[#0D4838] hover:bg-[#073327] text-white font-medium shadow-xs text-xs px-4"
             )}
           >
-            Đăng ký tham dự
+            {t("Đăng ký tham dự")}
           </Link>
         </div>
 
         {/* Mobile Hamburger Button */}
         <div className="flex items-center gap-2 lg:hidden">
-          <Link href="/news" className="p-2 text-[#4A5E57] hover:text-[#0D4838]">
+          <Link
+            href="/news"
+            aria-label={t("Tìm kiếm bài viết")}
+            className="p-2 text-[#4A5E57] hover:text-[#0D4838]"
+          >
             <Search className="w-5 h-5" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Mở menu"
+            aria-label={t(mobileMenuOpen ? "Đóng menu" : "Mở menu")}
+            aria-expanded={mobileMenuOpen}
             className="p-2 text-[#132A24] hover:text-[#0D4838]"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -131,7 +148,7 @@ export function Header() {
                       : "text-[#132A24] hover:bg-black/5 hover:text-[#0D4838]"
                   }`}
                 >
-                  <span>{item.title}</span>
+                  <span>{t(item.title)}</span>
                   {isActive && <ArrowRight className="w-4 h-4 text-[#C29B57]" />}
                 </Link>
               );
@@ -140,18 +157,23 @@ export function Header() {
           <div className="pt-3 border-t border-[#E2DDCF] flex items-center justify-between">
             <button
               type="button"
-              onClick={() => setLang(lang === "VI" ? "EN" : "VI")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#132A24] border border-[#E2DDCF] bg-white"
+              onClick={toggleLocale}
+              aria-label={languageActionLabel}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#132A24] border border-[#E2DDCF] bg-white cursor-pointer"
             >
-              <Globe className="w-4 h-4 text-[#C29B57]" />
-              <span>Ngôn ngữ: {lang === "VI" ? "Tiếng Việt" : "English"}</span>
+              {isTranslating ? (
+                <Loader2 className="w-4 h-4 text-[#C29B57] animate-spin" />
+              ) : (
+                <Globe className="w-4 h-4 text-[#C29B57]" />
+              )}
+              <span>{locale === "vi" ? "Ngôn ngữ: Tiếng Việt" : "Language: English"}</span>
             </button>
             <Link
               href="/contact?loai=tham-du#contact-form"
               onClick={() => setMobileMenuOpen(false)}
               className={cn(buttonVariants({ size: "sm" }), "bg-[#0D4838] text-white text-xs")}
             >
-              Đăng ký ngay
+              {t("Đăng ký ngay")}
             </Link>
           </div>
         </div>

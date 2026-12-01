@@ -4,6 +4,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./header";
 import { Footer } from "./footer";
+import { LanguageProvider } from "@/features/i18n/client";
 import { ScrollProgressBar } from "@/components/animations";
 
 interface PublicLayoutShellProps {
@@ -27,11 +28,11 @@ export function PublicLayoutShell({ children }: PublicLayoutShellProps) {
   }
 
   return (
-    <>
+    <LanguageProvider>
       <ScrollProgressBar />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-    </>
+    </LanguageProvider>
   );
 }

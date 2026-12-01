@@ -5,6 +5,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { UiText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
 
 export interface BrandLogoProps {
@@ -91,11 +92,15 @@ export function BrandLogo({
                 variant === "sidebar"
                   ? "text-[#C29B57] font-bold tracking-widest text-[9px]"
                   : isDarkBg
-                  ? "text-[#E6D7C3]"
-                  : "text-[#5c554b] dark:text-[#a69c8f]"
+                    ? "text-[#E6D7C3]"
+                    : "text-[#5c554b] dark:text-[#a69c8f]"
               )}
             >
-              {variant === "sidebar" ? "KHU VỰC QUẢN TRỊ" : "Diễn đàn Kinh tế Di sản"}
+              {variant === "sidebar" ? (
+                "KHU VỰC QUẢN TRỊ"
+              ) : (
+                <UiText>Diễn đàn Kinh tế Di sản</UiText>
+              )}
             </span>
           )}
         </div>
