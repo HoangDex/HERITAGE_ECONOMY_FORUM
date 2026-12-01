@@ -5,7 +5,9 @@ import { ContactForm } from "./contact-form";
 import { ContactInfoSection } from "./contact-info-section";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/animations";
+import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import type { ContactPageData, ContactFormConfig } from "../types/contact.types";
+import { TranslatedText } from "@/features/i18n/client";
 
 interface ContactPageViewProps {
   data: ContactPageData;
@@ -44,7 +46,8 @@ export function ContactPageView({ data: initialData }: ContactPageViewProps) {
             workingHours: info.workingHours || prev.info.workingHours,
           },
           faqTitle: faq.title || prev.faqTitle,
-          faqs: Array.isArray(faq.questions) && faq.questions.length > 0 ? faq.questions : prev.faqs,
+          faqs:
+            Array.isArray(faq.questions) && faq.questions.length > 0 ? faq.questions : prev.faqs,
           form: {
             title: form.title || prev.form.title,
             description: form.description || prev.form.description,
@@ -78,18 +81,25 @@ export function ContactPageView({ data: initialData }: ContactPageViewProps) {
   }, []);
 
   return (
-    <div className="py-10 sm:py-16 space-y-12">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-10">
-        {/* Hero */}
-        <FadeIn direction="up" className="space-y-3 max-w-3xl">
-          {data.badge && <Badge className="bg-[#0D4838] text-white">{data.badge}</Badge>}
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#292929] tracking-tight">
-            {data.title}
-          </h1>
-          <p className="text-lg sm:text-xl font-semibold text-[#0D4838]">{data.slogan}</p>
-          <p className="text-sm sm:text-base text-[#5c554b] leading-relaxed">{data.description}</p>
-        </FadeIn>
+    <div>
+      <PageHero contentClassName="space-y-4">
+        {data.badge && (
+          <Badge className="bg-[#0D4838] text-white">
+            <TranslatedText>{data.badge}</TranslatedText>
+          </Badge>
+        )}
+        <h1 className={pageHeroTitle}>
+          <TranslatedText>{data.title}</TranslatedText>
+        </h1>
+        <p className="text-lg font-semibold text-[#F5E3BC] sm:text-xl">
+          <TranslatedText>{data.slogan}</TranslatedText>
+        </p>
+        <p className={pageHeroDescription}>
+          <TranslatedText>{data.description}</TranslatedText>
+        </p>
+      </PageHero>
 
+      <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-16">
         {/* 2-Column Grid (Desktop 12 cols: Left 5 cols, Right 7 cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <FadeIn direction="right" className="lg:col-span-5 order-2 lg:order-1">

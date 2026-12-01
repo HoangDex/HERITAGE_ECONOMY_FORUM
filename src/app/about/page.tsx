@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { aboutService, AboutPageView } from "@/features/about";
+import { homeService } from "@/features/home";
 
 // Tối ưu hóa hiệu năng render: Kích hoạt Incremental Static Regeneration (ISR) mỗi 60s
 export const revalidate = 60;
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const data = await aboutService.getAboutPageData();
+  const [data, homePartners] = await Promise.all([
+    aboutService.getAboutPageData(),
+    homeService.getPartners(),
+  ]);
 
-  return <AboutPageView initialData={data} />;
+  return <AboutPageView initialData={data} homePartners={homePartners} />;
 }

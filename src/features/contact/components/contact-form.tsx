@@ -6,6 +6,7 @@ import { Send, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ContactFormConfig } from "../types/contact.types";
+import { UiText, TranslatedText, useLanguage, useTranslation } from "@/features/i18n/client";
 
 const DEFAULT_CONTACT_FORM_CONFIG: ContactFormConfig = {
   title: "Biểu Mẫu Tiếp Nhận Chính Thức",
@@ -39,8 +40,7 @@ const DEFAULT_CONTACT_FORM_CONFIG: ContactFormConfig = {
     email: { label: "Email công vụ / cá nhân *", placeholder: "email@example.com" },
     message: {
       label: "Nội dung yêu cầu / Ghi chú trao đổi *",
-      placeholder:
-        "Mô tả tóm tắt nội dung Quý vị muốn trao đổi cùng Ban Thư ký Diễn đàn...",
+      placeholder: "Mô tả tóm tắt nội dung Quý vị muốn trao đổi cùng Ban Thư ký Diễn đàn...",
     },
   },
 };
@@ -50,6 +50,11 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: ContactFormProps) {
+  const { fields } = formConfig;
+  const language = useLanguage();
+  const organizationPlaceholder = useTranslation(fields.organization.placeholder);
+  const positionPlaceholder = useTranslation(fields.position.placeholder);
+  const messagePlaceholder = useTranslation(fields.message.placeholder);
   const searchParams = useSearchParams();
   const queryLoai = searchParams.get("loai");
   const options = formConfig.fields.type.options || [];
@@ -83,7 +88,8 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!consent) {
-      alert("Quý vị vui lòng đồng ý với chính sách dữ liệu cá nhân.");
+      const prompt = "Quý vị vui lòng đồng ý với chính sách dữ liệu cá nhân.";
+      alert(language?.t(prompt) ?? prompt);
       return;
     }
 
@@ -105,13 +111,18 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         <div className="w-16 h-16 rounded-full bg-[#0D4838]/10 text-[#0D4838] flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h3 className="text-2xl font-bold text-[#292929]">Gửi Yêu Cầu Thành Công!</h3>
+        <h3 className="text-2xl font-bold text-[#292929]">
+          <UiText>Gửi Yêu Cầu Thành Công!</UiText>
+        </h3>
         <div className="inline-block p-3 bg-[#F5EFE5] rounded-xl border border-[#dfd7c8] text-sm font-mono text-[#0D4838]">
-          Mã số tiếp nhận: <strong>{result.trackingCode}</strong>
+          <UiText>Mã số tiếp nhận: </UiText>
+          <strong>{result.trackingCode}</strong>
         </div>
         <p className="text-sm text-[#5c554b] max-w-md mx-auto leading-relaxed">
-          {result.message} Ban Thư ký sẽ phản hồi chi tiết tới địa chỉ email{" "}
-          <strong>{email}</strong> hoặc hotline của Quý đơn vị.
+          <UiText>{result.message ?? ""}</UiText>
+          <TranslatedText> Ban Thư ký sẽ phản hồi chi tiết tới địa chỉ email</TranslatedText>{" "}
+          <strong>{email}</strong>
+          <TranslatedText> hoặc hotline của Quý đơn vị.</TranslatedText>
         </p>
         <div className="pt-3">
           <Button
@@ -122,14 +133,12 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
               setMessage("");
             }}
           >
-            Gửi thêm yêu cầu khác
+            <UiText>Gửi thêm yêu cầu khác</UiText>
           </Button>
         </div>
       </div>
     );
   }
-
-  const { fields } = formConfig;
 
   return (
     <div id="form" className="scroll-mt-28">
@@ -139,13 +148,19 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         className="scroll-mt-28 p-6 sm:p-8 bg-white rounded-3xl border border-[#dfd7c8] shadow-xs space-y-5"
       >
         <div className="space-y-1">
-          <h3 className="text-xl font-bold text-[#292929]">{formConfig.title}</h3>
-          <p className="text-xs text-[#5c554b]">{formConfig.description}</p>
+          <h3 className="text-xl font-bold text-[#292929]">
+            <TranslatedText>{formConfig.title}</TranslatedText>
+          </h3>
+          <p className="text-xs text-[#5c554b]">
+            <TranslatedText>{formConfig.description}</TranslatedText>
+          </p>
         </div>
 
         {/* Nhóm yêu cầu */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[#292929]">{fields.type.label}</label>
+          <label className="text-xs font-semibold text-[#292929]">
+            <TranslatedText>{fields.type.label}</TranslatedText>
+          </label>
           <select
             className="w-full text-xs h-10 px-3 rounded-lg border border-[#dfd7c8] bg-white text-[#292929] focus:outline-[#0D4838]"
             value={requestType}
@@ -153,7 +168,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
           >
             {options.map((opt) => (
               <option key={opt} value={opt}>
-                {opt}
+                <TranslatedText>{opt}</TranslatedText>
               </option>
             ))}
           </select>
@@ -162,7 +177,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-[#292929]">
-              {fields.fullName.label}
+              <TranslatedText>{fields.fullName.label}</TranslatedText>
             </label>
             <Input
               required
@@ -175,11 +190,11 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-[#292929]">
-              {fields.organization.label}
+              <TranslatedText>{fields.organization.label}</TranslatedText>
             </label>
             <Input
               required
-              placeholder={fields.organization.placeholder}
+              placeholder={organizationPlaceholder}
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
               className="border-[#dfd7c8] text-xs h-9.5"
@@ -188,10 +203,10 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-[#292929]">
-              {fields.position.label}
+              <TranslatedText>{fields.position.label}</TranslatedText>
             </label>
             <Input
-              placeholder={fields.position.placeholder}
+              placeholder={positionPlaceholder}
               value={position}
               onChange={(e) => setPosition(e.target.value)}
               className="border-[#dfd7c8] text-xs h-9.5"
@@ -199,7 +214,9 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#292929]">{fields.phone.label}</label>
+            <label className="text-xs font-semibold text-[#292929]">
+              <TranslatedText>{fields.phone.label}</TranslatedText>
+            </label>
             <Input
               required
               placeholder={fields.phone.placeholder}
@@ -211,7 +228,9 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[#292929]">{fields.email.label}</label>
+          <label className="text-xs font-semibold text-[#292929]">
+            <TranslatedText>{fields.email.label}</TranslatedText>
+          </label>
           <Input
             type="email"
             required
@@ -223,11 +242,13 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[#292929]">{fields.message.label}</label>
+          <label className="text-xs font-semibold text-[#292929]">
+            <TranslatedText>{fields.message.label}</TranslatedText>
+          </label>
           <textarea
             required
             rows={4}
-            placeholder={fields.message.placeholder}
+            placeholder={messagePlaceholder}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className="w-full text-xs p-3 rounded-lg border border-[#dfd7c8] bg-white text-[#292929] focus:outline-[#0D4838]"
@@ -243,7 +264,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
             className="mt-0.5 rounded text-[#0D4838] focus:ring-[#0D4838]"
           />
           <label htmlFor="consent" className="cursor-pointer leading-relaxed">
-            {formConfig.consentText}
+            <TranslatedText>{formConfig.consentText}</TranslatedText>
           </label>
         </div>
 
@@ -254,7 +275,9 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
           className="w-full bg-[#0D4838] hover:bg-[#0D4838]/90 text-white gap-2 font-medium shadow-sm cursor-pointer"
         >
           <Send className="w-4 h-4" />
-          {isSubmitting ? "Đang xử lý tiếp nhận..." : formConfig.submitLabel}
+          <TranslatedText>
+            {isSubmitting ? "Đang xử lý tiếp nhận..." : formConfig.submitLabel}
+          </TranslatedText>
         </Button>
       </form>
     </div>

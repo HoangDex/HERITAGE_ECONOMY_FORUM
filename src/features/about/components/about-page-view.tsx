@@ -14,12 +14,14 @@ import { PartnersSection } from "./partners-section";
 import { PersonDetailDialog } from "./person-detail-dialog";
 import { useAbout } from "../hooks/use-about";
 import type { AboutPageData } from "../types/about.types";
+import type { HomePartner } from "@/features/home";
 
 interface AboutPageViewProps {
   initialData: AboutPageData;
+  homePartners: HomePartner[];
 }
 
-export function AboutPageView({ initialData }: AboutPageViewProps) {
+export function AboutPageView({ initialData, homePartners }: AboutPageViewProps) {
   const { selectedPerson, isModalOpen, openPersonModal, closePersonModal } = useAbout();
 
   return (
@@ -52,7 +54,7 @@ export function AboutPageView({ initialData }: AboutPageViewProps) {
         />
 
         {/* 5. MỤC 6.4: MẠNG LƯỚI ĐỐI TÁC ĐỒNG HÀNH & CTA */}
-        <PartnersSection partners={initialData.partners} />
+        <PartnersSection partners={homePartners} />
       </main>
 
       {/* MODAL CHI TIẾT HỒ SƠ NHÂN SỰ CHUẨN 4:5 */}

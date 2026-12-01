@@ -1,8 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
+import { HefIcon } from "@/components/icons";
 import { aboutService } from "@/features/about";
 import { ExecutiveDedicatedView } from "./executive-dedicated-view";
+import { UiText, TranslatedText } from "@/features/i18n/client";
 
 export const metadata: Metadata = {
   title: "Ban Điều hành – Diễn đàn Kinh tế Di sản (HEF)",
@@ -16,24 +18,26 @@ export default async function ExecutivePage() {
   return (
     <div className="w-full">
       {/* Banner tiêu đề */}
-      <div className="bg-radial-[at_top] from-[#0D4838] via-[#073327] to-[#292929] text-white py-12 px-4 sm:px-8 border-b-4 border-[#C29B57]">
-        <div className="container mx-auto max-w-6xl">
-          <Link
-            href="/about"
-            className="inline-flex items-center gap-1.5 text-xs text-[#C29B57] hover:underline mb-4 font-semibold"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Quay lại Trang Giới thiệu</span>
-          </Link>
-          <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#F5EFE5]">
-            Ban Điều Hành Diễn Đàn Kinh Tế Di Sản
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
+      <PageHero contentClassName="space-y-4">
+        <Link
+          href="/about"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5E3BC] hover:underline"
+        >
+          <HefIcon name="ArrowLeft" size="xs" aria-hidden="true" />
+          <span>
+            <UiText>Quay lại Trang Giới thiệu</UiText>
+          </span>
+        </Link>
+        <h1 className={pageHeroTitle}>
+          <UiText>Ban Điều Hành Diễn Đàn Kinh Tế Di Sản</UiText>
+        </h1>
+        <p className={pageHeroDescription}>
+          <TranslatedText>
             Bộ máy chuyên trách điều phối, triển khai các hoạt động nghiên cứu, vận hành sự kiện,
             truyền thông và xúc tiến các dự án kinh tế di sản.
-          </p>
-        </div>
-      </div>
+          </TranslatedText>
+        </p>
+      </PageHero>
 
       {/* Nội dung danh sách tương tác */}
       <ExecutiveDedicatedView

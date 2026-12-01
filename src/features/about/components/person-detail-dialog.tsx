@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HefIcon } from "@/components/icons";
 import type { Person } from "../types/about.types";
+import { UiText, TranslatedText, useLanguage, usePersonNames } from "@/features/i18n/client";
 
 interface PersonDetailDialogProps {
   person: Person | null;
@@ -29,6 +30,9 @@ interface PersonDetailDialogProps {
 }
 
 export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDialogProps) {
+  const { personName, portraitAlt } = usePersonNames();
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   if (!isOpen || !person) return null;
 
   return (
@@ -46,7 +50,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          aria-label="Đóng cửa sổ"
+          aria-label={translateLabel("Đóng cửa sổ")}
         >
           <X className="w-5 h-5" />
         </button>
@@ -57,7 +61,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             <div className="relative w-full aspect-[4/5] rounded-lg overflow-hidden border-2 border-[#C29B57]/50 shadow-md bg-muted">
               <Image
                 src={person.avatarUrl}
-                alt={person.altText || person.fullName}
+                alt={portraitAlt(person.fullName, person.altText || person.fullName)}
                 fill
                 sizes="(max-width: 768px) 100vw, 300px"
                 className="object-cover"
@@ -65,17 +69,20 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
               />
               <div className="absolute top-2 left-2">
                 <Badge className="bg-[#0D4838] text-white border border-[#C29B57]/40">
-                  {person.academicTitle}
+                  <TranslatedText>{person.academicTitle}</TranslatedText>
                 </Badge>
               </div>
             </div>
 
             <div className="w-full mt-3 flex items-center justify-between text-xs text-muted-foreground px-1">
               <span className="flex items-center gap-1 text-[#C29B57]">
-                <ShieldCheck className="w-3.5 h-3.5" /> Hồ sơ đã xác nhận
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <UiText> Hồ sơ đã xác nhận</UiText>
               </span>
               <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Cập nhật: {person.updatedAt}
+                <Calendar className="w-3 h-3" />
+                <UiText> Cập nhật: </UiText>
+                {person.updatedAt}
               </span>
             </div>
           </div>
@@ -86,17 +93,17 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
               <div className="flex items-center gap-2 mb-1">
                 <HefIcon name="Award" size="sm" variant="gold" />
                 <span className="text-xs font-semibold tracking-wider uppercase text-[#C29B57]">
-                  {person.councilRole ? "Hội đồng Diễn đàn" : "Ban Điều hành HEF"}
+                  <UiText>{person.councilRole ? "Hội đồng Diễn đàn" : "Ban Điều hành HEF"}</UiText>
                 </span>
               </div>
               <h2
                 id="person-dialog-title"
                 className="text-2xl sm:text-3xl font-bold font-serif text-[#0D4838] dark:text-[#F5EFE5] leading-tight"
               >
-                {person.fullName}
+                {personName(person.fullName)}
               </h2>
               <p className="text-sm font-semibold text-foreground/90 mt-1">
-                {person.positionTitle}
+                <TranslatedText>{person.positionTitle}</TranslatedText>
               </p>
             </div>
 
@@ -105,17 +112,23 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
               <div className="flex items-start gap-2.5">
                 <Building2 className="w-4 h-4 text-[#C29B57] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-xs text-muted-foreground block">Đơn vị công tác:</span>
-                  <span className="font-medium">{person.organization}</span>
+                  <span className="text-xs text-muted-foreground block">
+                    <UiText>Đơn vị công tác:</UiText>
+                  </span>
+                  <span className="font-medium">
+                    <TranslatedText>{person.organization}</TranslatedText>
+                  </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
                 <Briefcase className="w-4 h-4 text-[#C29B57] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-xs text-muted-foreground block">Lĩnh vực chuyên môn:</span>
+                  <span className="text-xs text-muted-foreground block">
+                    <UiText>Lĩnh vực chuyên môn:</UiText>
+                  </span>
                   <span className="font-medium text-[#0D4838] dark:text-[#C29B57]">
-                    {person.expertiseField}
+                    <TranslatedText>{person.expertiseField}</TranslatedText>
                   </span>
                 </div>
               </div>
@@ -143,10 +156,10 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             {/* Tiểu sử */}
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                Tiểu sử & Đóng góp
+                <UiText>Tiểu sử & Đóng góp</UiText>
               </h3>
               <p className="text-sm text-foreground/80 leading-relaxed text-justify">
-                {person.bio}
+                <TranslatedText>{person.bio}</TranslatedText>
               </p>
             </div>
 
@@ -154,7 +167,8 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             {person.papers && person.papers.length > 0 && (
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#0D4838] dark:text-[#C29B57] flex items-center gap-1.5 mb-2">
-                  <BookOpen className="w-4 h-4" /> Tham luận & Đề tài liên quan (
+                  <BookOpen className="w-4 h-4" />
+                  <UiText> Tham luận & Đề tài liên quan (</UiText>
                   {person.papers.length})
                 </h3>
                 <ul className="space-y-1.5">
@@ -166,7 +180,9 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
                       <span className="w-4 h-4 rounded-full bg-[#C29B57]/20 text-[#C29B57] flex items-center justify-center shrink-0 font-bold text-[10px]">
                         {idx + 1}
                       </span>
-                      <span className="leading-tight italic text-foreground/90">{paper}</span>
+                      <span className="leading-tight italic text-foreground/90">
+                        <TranslatedText>{paper}</TranslatedText>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -178,7 +194,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
         {/* Nút đóng ở dưới cùng */}
         <div className="mt-6 pt-4 border-t border-border flex justify-end">
           <Button variant="outline" size="sm" onClick={onClose}>
-            Đóng cửa sổ
+            <UiText>Đóng cửa sổ</UiText>
           </Button>
         </div>
       </div>

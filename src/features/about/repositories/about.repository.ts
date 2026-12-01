@@ -6,6 +6,7 @@
 
 import type {
   IAboutRepository,
+  CouncilRole,
   VisionMission,
   Person,
   ExecutiveDepartment,
@@ -20,6 +21,24 @@ import {
   fallbackDepartments,
   fallbackPartners,
 } from "../data/about-fallback.data";
+
+function getCouncilRole(title: string, index: number): CouncilRole {
+  if (index === 0) return "PRESIDENT";
+
+  const normalizedTitle = title.normalize("NFC").toLowerCase();
+  if (/phó chủ tịch hội đồng|council vice chair|vice chair of the council/.test(normalizedTitle)) {
+    return "VICE_PRESIDENT";
+  }
+  if (/cố vấn (?:khoa học|chủ tịch|hội đồng)|(?:scientific|council) advis[eo]r/.test(normalizedTitle)) {
+    return "SCIENTIFIC_ADVISOR";
+  }
+  if (/ủy viên hội đồng|thành viên hội đồng|council member/.test(normalizedTitle)) {
+    return "COUNCIL_MEMBER";
+  }
+
+  // Older CMS lists encode roles by position when the title is an external job title.
+  return index <= 2 ? "VICE_PRESIDENT" : "COUNCIL_MEMBER";
+}
 
 export class AboutRepository implements IAboutRepository {
   async getVisionMission(): Promise<VisionMission> {
@@ -70,12 +89,7 @@ export class AboutRepository implements IAboutRepository {
           id: sp.id,
           fullName: sp.name,
           academicTitle: sp.degree || "",
-          councilRole:
-            idx === 0
-              ? "PRESIDENT"
-              : idx <= 2
-              ? "VICE_PRESIDENT"
-              : "COUNCIL_MEMBER",
+          councilRole: getCouncilRole(sp.title, idx),
           positionTitle: sp.title,
           organization: sp.organization,
           expertiseField: "Kinh tế Di sản & Phát triển Bền vững",
