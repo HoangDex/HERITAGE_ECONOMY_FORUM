@@ -96,6 +96,7 @@ export const DEFAULT_SECTION_TYPE_OPTIONS: SectionTypeOption[] = [
 interface SectionAddModalProps {
   isOpen: boolean;
   pageName: string;
+  pageSlug: string;
   newType: SectionType;
   setNewType: (val: SectionType) => void;
   newTitle: string;
@@ -110,6 +111,7 @@ interface SectionAddModalProps {
 export function SectionAddModal({
   isOpen,
   pageName,
+  pageSlug,
   newType,
   setNewType,
   newTitle,
@@ -121,6 +123,19 @@ export function SectionAddModal({
   onAdd,
 }: SectionAddModalProps) {
   if (!isOpen) return null;
+
+  const options: SectionTypeOption[] =
+    pageSlug === "awards"
+      ? [
+          ...DEFAULT_SECTION_TYPE_OPTIONS,
+          {
+            type: "nominees",
+            label: "Tập thể và cá nhân được đề cử",
+            desc: "Ảnh, tên, giới thiệu và hạng mục đề cử",
+            icon: "Award",
+          },
+        ]
+      : DEFAULT_SECTION_TYPE_OPTIONS;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -147,7 +162,7 @@ export function SectionAddModal({
               Chọn Loại Khối Section
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1 border rounded-xl border-[#dfd7c8] bg-[#FDFBF7]">
-              {DEFAULT_SECTION_TYPE_OPTIONS.map((opt) => (
+              {options.map((opt) => (
                 <button
                   key={opt.type}
                   type="button"

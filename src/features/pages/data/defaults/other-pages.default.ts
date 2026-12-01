@@ -10,6 +10,10 @@ import {
   type PagePropsMap,
   type PageSection,
 } from "../../types/page.types";
+import {
+  AWARDS_RULES_SUMMARY_URL,
+  DEFAULT_AWARDS_NOMINEES,
+} from "@/features/awards/data/awards-content.data";
 
 // ========================================================
 // 1. TRANG DIỄN ĐÀN (FORUM - /forum)
@@ -189,8 +193,8 @@ export const DEFAULT_AWARDS_PROPS: PagePropsMap = {
     description:
       "Bộ tiêu chí 4 trụ cột với tỷ trọng đánh giá minh bạch, được Hội đồng Khoa học phê duyệt.",
     action: {
-      label: "Tải Toàn Văn Quy chế ban hành kèm Quyết định số 18/QĐ-HEF/2026 của Hội đồng Diễn đàn",
-      href: "/awards/the-le-giai-thuong-2026.pdf",
+      label: "Tải bản tóm tắt (PDF)",
+      href: AWARDS_RULES_SUMMARY_URL,
     },
     items: [
       {
@@ -282,6 +286,10 @@ export const DEFAULT_AWARDS_PROPS: PagePropsMap = {
     description:
       "Hội đồng giám khảo độc lập quy tụ các nhà khoa học, chuyên gia bảo tồn hàng đầu và đại diện tổ chức quốc tế uy tín, bảo đảm tính khách quan, khoa học và minh bạch cao nhất.",
     members: [],
+  },
+  nominees: {
+    ...DEFAULT_AWARDS_NOMINEES,
+    cards: [...DEFAULT_AWARDS_NOMINEES.cards],
   },
 };
 

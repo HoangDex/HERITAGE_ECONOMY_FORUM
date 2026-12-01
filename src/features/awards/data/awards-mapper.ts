@@ -7,6 +7,8 @@ import type {
   AwardActionLink,
 } from "../types/awards.types";
 import { MOCK_AWARDS_DATA } from "../data/awards-fallback.data";
+import { LEGACY_AWARDS_RULES_URL } from "./awards-content.data";
+import { AwardsNomineesSectionSchema } from "@/features/pages/schemas/contracts/awards.contract";
 
 export function mapAwardsPropsToPageData(
   props: Record<string, unknown> | null | undefined
@@ -17,6 +19,7 @@ export function mapAwardsPropsToPageData(
   const criteriaSec = (safeProps.criteria || {}) as Record<string, unknown>;
   const processSec = (safeProps.process || {}) as Record<string, unknown>;
   const councilSec = (safeProps.council || {}) as Record<string, unknown>;
+  const parsedNominees = AwardsNomineesSectionSchema.safeParse(safeProps.nominees);
 
   const heroActions = Array.isArray(heroSec.actions)
     ? (heroSec.actions as AwardActionLink[])
@@ -50,8 +53,7 @@ export function mapAwardsPropsToPageData(
   const criteriaList: AwardCriteria[] =
     rawCriteria.length > 0
       ? rawCriteria.map((item, idx) => {
-          const fallback =
-            MOCK_AWARDS_DATA.criteriaList[idx] || MOCK_AWARDS_DATA.criteriaList[0];
+          const fallback = MOCK_AWARDS_DATA.criteriaList[idx] || MOCK_AWARDS_DATA.criteriaList[0];
           const weightStr = String(item.weight ?? item.badge ?? "");
           const weightNum = parseInt(weightStr, 10) || fallback.weightPercent;
           const evidences = Array.isArray(item.evidences)
@@ -72,14 +74,19 @@ export function mapAwardsPropsToPageData(
         })
       : MOCK_AWARDS_DATA.criteriaList;
 
-  const rawCriteriaAction = criteriaSec.action as AwardActionLink | undefined;
-  const criteriaAction: AwardActionLink =
-    rawCriteriaAction && rawCriteriaAction.label
-      ? rawCriteriaAction
-      : {
-          label: `Tải Toàn Văn ${String(criteriaSec.note || MOCK_AWARDS_DATA.rulesVersion)}`,
-          href: "/awards/the-le-giai-thuong-2026.pdf",
-        };
+  const rawCriteriaAction = criteriaSec.action as Partial<AwardActionLink> | undefined;
+  const rulesHref =
+    typeof rawCriteriaAction?.href === "string" ? rawCriteriaAction.href.trim() : "";
+  const criteriaAction =
+    rulesHref && rulesHref !== LEGACY_AWARDS_RULES_URL
+      ? {
+          label:
+            typeof rawCriteriaAction?.label === "string" && rawCriteriaAction.label.trim()
+              ? rawCriteriaAction.label
+              : "Tải quy chế (PDF)",
+          href: rulesHref,
+        }
+      : MOCK_AWARDS_DATA.criteriaAction;
 
   const rawSteps = Array.isArray(processSec.steps)
     ? (processSec.steps as Array<Record<string, unknown>>)
@@ -90,8 +97,7 @@ export function mapAwardsPropsToPageData(
   const processSteps: AwardProcessStep[] =
     rawSteps.length > 0
       ? rawSteps.map((step, idx) => {
-          const fallback =
-            MOCK_AWARDS_DATA.processSteps[idx] || MOCK_AWARDS_DATA.processSteps[0];
+          const fallback = MOCK_AWARDS_DATA.processSteps[idx] || MOCK_AWARDS_DATA.processSteps[0];
           return {
             step: idx + 1,
             title: String(step.title || fallback.title),
@@ -118,6 +124,7 @@ export function mapAwardsPropsToPageData(
               "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&h=300&q=80"
           ),
           role: String(m.role || "Thành viên Thường trực"),
+          bio: typeof m.bio === "string" ? m.bio.trim() : undefined,
         }))
       : MOCK_AWARDS_DATA.judges;
 
@@ -153,5 +160,10 @@ export function mapAwardsPropsToPageData(
         "Hội đồng giám khảo độc lập quy tụ các nhà khoa học, chuyên gia bảo tồn hàng đầu và đại diện tổ chức quốc tế uy tín, bảo đảm tính khách quan, khoa học và minh bạch cao nhất."
     ),
     judges,
+    nominees: parsedNominees.success
+      ? parsedNominees.data.isVisible === false
+        ? undefined
+        : parsedNominees.data
+      : MOCK_AWARDS_DATA.nominees,
   };
 }

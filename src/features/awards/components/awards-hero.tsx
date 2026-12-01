@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Award, ArrowRight, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { FadeIn } from "@/components/animations";
+import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
+import { HefIcon } from "@/components/icons";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import type { AwardActionLink } from "../types/awards.types";
+import { TranslatedText } from "@/features/i18n/client";
 
 interface AwardsHeroProps {
   title: string;
@@ -15,13 +17,7 @@ interface AwardsHeroProps {
   actions?: AwardActionLink[];
 }
 
-export function AwardsHero({
-  title,
-  englishTitle,
-  slogan,
-  philosophy,
-  actions,
-}: AwardsHeroProps) {
+export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }: AwardsHeroProps) {
   const primaryAction = actions?.[0] || {
     label: "Nộp Hồ Sơ Đề Cử Trực Tuyến",
     href: "/contact?loai=giai-thuong#contact-form",
@@ -32,49 +28,46 @@ export function AwardsHero({
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#0D4838]/12 via-[#F5EFE5] to-[#F5EFE5] border-b border-[#dfd7c8] py-14 sm:py-20">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
-        <FadeIn direction="up" className="max-w-4xl space-y-6">
-          <div className="space-y-2">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-[#292929] tracking-tight leading-tight">
-              {title}
-            </h1>
-            <p className="text-lg sm:text-xl font-medium text-[#0D4838] tracking-wide">
-              {englishTitle}
-            </p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/80 border border-[#dfd7c8] shadow-xs space-y-2">
-            <p className="text-2xl sm:text-3xl font-serif font-extrabold text-[#0D4838] italic">
-              “{slogan}”
-            </p>
-            <p className="text-sm sm:text-base text-[#5c554b] leading-relaxed pt-1">{philosophy}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link href={primaryAction.href}>
-              <Button
-                size="lg"
-                className="bg-[#0D4838] hover:bg-[#0D4838]/90 text-white gap-2 shadow-md font-medium cursor-pointer"
-              >
-                <Award className="w-4 h-4" />
-                {primaryAction.label}
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-            <a href={secondaryAction.href}>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-[#0D4838] text-[#0D4838] hover:bg-[#0D4838]/10 gap-2 font-medium cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                {secondaryAction.label}
-              </Button>
-            </a>
-          </div>
-        </FadeIn>
+    <PageHero contentClassName="space-y-6">
+      <div className="space-y-2">
+        <h1 className={pageHeroTitle}>
+          <TranslatedText>{title}</TranslatedText>
+        </h1>
+        <p className="text-lg font-medium tracking-wide text-white/90 sm:text-xl">{englishTitle}</p>
       </div>
-    </section>
+
+      <div className="space-y-2">
+        <p className="font-serif text-xl font-bold text-[#F5E3BC] italic sm:text-2xl">
+          &ldquo;<TranslatedText>{slogan}</TranslatedText>&rdquo;
+        </p>
+        <p className={pageHeroDescription}>
+          <TranslatedText>{philosophy}</TranslatedText>
+        </p>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <Link
+          href={primaryAction.href}
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "h-auto min-h-10 max-w-full gap-2 bg-[#F5EFE5] px-4 py-2 whitespace-normal text-[#0D4838] hover:bg-white"
+          )}
+        >
+          <HefIcon name="Award" size="sm" aria-hidden="true" />
+          <TranslatedText>{primaryAction.label}</TranslatedText>
+          <HefIcon name="ArrowRight" size="sm" aria-hidden="true" />
+        </Link>
+        <a
+          href={secondaryAction.href}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-white/10 px-4 py-2 whitespace-normal text-white hover:bg-white/20 hover:text-white"
+          )}
+        >
+          <HefIcon name="Download" size="sm" aria-hidden="true" />
+          <TranslatedText>{secondaryAction.label}</TranslatedText>
+        </a>
+      </div>
+    </PageHero>
   );
 }

@@ -164,6 +164,22 @@ export function GenericSectionForm({
 
   return (
     <div className="space-y-4">
+      {(sectionKey === "criteria" || sectionKey === "AWARDS_CRITERIA" || sectionKey === "AWARDS_RULES") && (
+        <div className="space-y-2 rounded-xl border border-border p-4">
+          <label className="block space-y-1 text-sm">
+            <span>Đường dẫn PDF quy chế</span>
+            <Input
+              value={(propsData.action as ActionItem | undefined)?.href || ""}
+              onChange={(event) =>
+                onChange("action", {
+                  href: event.target.value,
+                  label: "Tải quy chế (PDF)",
+                })
+              }
+            />
+          </label>
+        </div>
+      )}
       {(sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS") && (
         <ForumSessionAssignmentsForm
           section={propsData as UniversalSectionProps}

@@ -205,6 +205,14 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         accent: "border-emerald-600 text-emerald-900 bg-emerald-50",
         badge: "criteria",
       };
+    case "nominees":
+      return {
+        label: title || "Tập thể và cá nhân được đề cử",
+        shortName: "Đề cử",
+        icon: Award,
+        accent: "border-amber-600 text-amber-900 bg-amber-50",
+        badge: "nominees",
+      };
     case "process":
       return {
         label: title || "Quy Trình Xét Chọn (process)",

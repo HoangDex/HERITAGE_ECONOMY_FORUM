@@ -40,7 +40,23 @@ export interface AwardJudge {
   title: string;
   organization: string;
   avatarUrl: string;
+  bio?: string;
   role: "Chủ tịch Hội đồng" | "Phó Chủ tịch" | "Thành viên Thường trực" | "Chuyên gia Thẩm định" | string;
+}
+
+export interface AwardNominee {
+  badge: "Cá nhân" | "Tập thể";
+  title: string;
+  description: string;
+  subtitle: string;
+  imageUrl: string;
+}
+
+export interface AwardsNominees {
+  title: string;
+  description?: string;
+  isIllustrative?: boolean;
+  cards: readonly AwardNominee[];
 }
 
 export interface AwardsPageData {
@@ -63,6 +79,7 @@ export interface AwardsPageData {
   councilTitle?: string;
   councilDescription?: string;
   judges: AwardJudge[];
+  nominees?: AwardsNominees;
 }
 
 export interface IAwardsRepository {

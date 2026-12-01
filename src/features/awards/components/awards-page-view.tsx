@@ -6,6 +6,7 @@ import { AwardsCategoriesSection } from "./awards-categories-section";
 import { AwardsCriteriaRulesSection } from "./awards-criteria-rules-section";
 import { AwardsProcessSection } from "./awards-process-section";
 import { AwardsCouncilSection } from "./awards-council-section";
+import { AwardsNomineesSection } from "./awards-nominees-section";
 import { mapAwardsPropsToPageData } from "../data/awards-mapper";
 import type { AwardsPageData } from "../types/awards.types";
 
@@ -56,7 +57,6 @@ export function AwardsPageView({ data: initialData }: AwardsPageViewProps) {
         description={data.criteriaDescription}
         action={data.criteriaAction}
         criteriaList={data.criteriaList}
-        rulesVersion={data.rulesVersion}
       />
       <AwardsProcessSection
         title={data.processTitle}
@@ -68,6 +68,7 @@ export function AwardsPageView({ data: initialData }: AwardsPageViewProps) {
         description={data.councilDescription}
         judges={data.judges}
       />
+      {data.nominees && <AwardsNomineesSection {...data.nominees} />}
     </div>
   );
 }

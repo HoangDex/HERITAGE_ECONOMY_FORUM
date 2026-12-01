@@ -11,6 +11,7 @@ import { PartnersSectionForm } from "./partners-section-form";
 import { CtaSectionForm } from "./cta-section-form";
 import { AboutSectionsForm } from "./about-sections-form";
 import { GenericSectionForm } from "./generic-section-form";
+import { AwardsNomineesForm } from "./awards-nominees-form";
 
 interface SectionFormDispatcherProps {
   type: string;
@@ -43,6 +44,8 @@ export function SectionFormDispatcher({ type, propsData, onChange }: SectionForm
     case "ABOUT_EXECUTIVE":
     case "ABOUT_PARTNERS":
       return <AboutSectionsForm type={type} propsData={propsData} onChange={onChange} />;
+    case "nominees":
+      return <AwardsNomineesForm propsData={propsData} onChange={onChange} />;
 
     // Universal short section keys (hero, pillars, event, showcase, news, partners, cta, banner, vision, council, executive, ...)
     default:

@@ -25,6 +25,7 @@ export const SECTION_TYPES_ENUM = [
   "faq",
   "categories",
   "criteria",
+  "nominees",
   "process",
   "directory",
   "feed",

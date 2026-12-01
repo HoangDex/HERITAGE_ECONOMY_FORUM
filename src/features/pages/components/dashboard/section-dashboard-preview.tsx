@@ -16,7 +16,6 @@ import {
   Maximize2,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import type { PageSection } from "../../types/page.types";
 import { getSectionMeta } from "./section-meta";
 
@@ -59,7 +58,9 @@ import { AwardsCategoriesSection } from "@/features/awards/components/awards-cat
 import { AwardsCriteriaRulesSection } from "@/features/awards/components/awards-criteria-rules-section";
 import { AwardsProcessSection } from "@/features/awards/components/awards-process-section";
 import { AwardsCouncilSection } from "@/features/awards/components/awards-council-section";
+import { AwardsNomineesSection } from "@/features/awards/components/awards-nominees-section";
 import { MOCK_AWARDS_DATA } from "@/features/awards/data/awards-fallback.data";
+import { mapAwardsPropsToPageData } from "@/features/awards/data/awards-mapper";
 
 // 4. IMPORT CÁC COMPONENT GIAO DIỆN THẬT CỦA TRANG LIÊN HỆ (CONTACT)
 import { ContactInfoSection } from "@/features/contact/components/contact-info-section";
@@ -583,33 +584,56 @@ function SectionDashboardPreviewComponent({
         );
       }
 
+      case "categories":
       case "AWARDS_CATEGORIES": {
+        const data = mapAwardsPropsToPageData({ categories: propsData });
         const categories = (Array.isArray(propsData.categories) && propsData.categories.length > 0
           ? propsData.categories
-          : MOCK_AWARDS_DATA.categories) as typeof MOCK_AWARDS_DATA.categories;
-        return <AwardsCategoriesSection categories={categories} />;
-      }
-
-      case "AWARDS_CRITERIA":
-      case "AWARDS_RULES": {
-        const criteriaList = (Array.isArray(propsData.criteriaList) && propsData.criteriaList.length > 0
-          ? propsData.criteriaList
-          : MOCK_AWARDS_DATA.criteriaList) as typeof MOCK_AWARDS_DATA.criteriaList;
+          : data.categories) as typeof MOCK_AWARDS_DATA.categories;
         return (
-          <AwardsCriteriaRulesSection
-            criteriaList={criteriaList}
-            rulesVersion={String(propsData.rulesVersion || MOCK_AWARDS_DATA.rulesVersion)}
+          <AwardsCategoriesSection
+            title={data.categoriesTitle}
+            description={data.categoriesDescription}
+            categories={categories}
           />
         );
       }
 
+      case "criteria":
+      case "AWARDS_CRITERIA":
+      case "AWARDS_RULES": {
+        const data = mapAwardsPropsToPageData({ criteria: propsData });
+        const criteriaList = (Array.isArray(propsData.criteriaList) && propsData.criteriaList.length > 0
+          ? propsData.criteriaList
+          : data.criteriaList) as typeof MOCK_AWARDS_DATA.criteriaList;
+        return (
+          <AwardsCriteriaRulesSection
+            title={data.criteriaTitle}
+            description={data.criteriaDescription}
+            action={data.criteriaAction}
+            criteriaList={criteriaList}
+          />
+        );
+      }
+
+      case "nominees": {
+        const { nominees } = mapAwardsPropsToPageData({ nominees: propsData });
+        return nominees ? <AwardsNomineesSection {...nominees} /> : null;
+      }
+
+      case "process":
       case "AWARDS_PROCESS": {
+        const data = mapAwardsPropsToPageData({ process: propsData });
         const steps = (Array.isArray(propsData.processSteps) && propsData.processSteps.length > 0
           ? propsData.processSteps
-          : Array.isArray(propsData.steps) && propsData.steps.length > 0
-          ? propsData.steps
-          : MOCK_AWARDS_DATA.processSteps) as typeof MOCK_AWARDS_DATA.processSteps;
-        return <AwardsProcessSection steps={steps} />;
+          : data.processSteps) as typeof MOCK_AWARDS_DATA.processSteps;
+        return (
+          <AwardsProcessSection
+            title={data.processTitle}
+            description={data.processDescription}
+            steps={steps}
+          />
+        );
       }
 
       case "AWARDS_COUNCIL": {
@@ -756,7 +780,8 @@ function SectionDashboardPreviewComponent({
       }
 
       case "NEWS_TOP_STORY": {
-        const featured = ((propsData.featuredArticle as any) || MOCK_NEWS_ARTICLES[0]) as typeof MOCK_NEWS_ARTICLES[0];
+        const featured =
+          (propsData.featuredArticle as (typeof MOCK_NEWS_ARTICLES)[number]) || MOCK_NEWS_ARTICLES[0];
         const topSide = (Array.isArray(propsData.topSideArticles) && propsData.topSideArticles.length > 0
           ? propsData.topSideArticles
           : MOCK_NEWS_ARTICLES.slice(1, 5)) as typeof MOCK_NEWS_ARTICLES;

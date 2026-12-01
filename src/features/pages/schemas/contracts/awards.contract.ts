@@ -67,6 +67,24 @@ export const AwardsCouncilSectionSchema = z
   })
   .strict();
 
+export const AwardsNomineeSchema = z.object({
+  title: z.string().trim().min(1),
+  badge: z.enum(["Cá nhân", "Tập thể"]),
+  description: z.string().trim().min(1),
+  subtitle: z.string().trim().min(1),
+  imageUrl: z.string().trim().regex(/^(?:\/(?!\/)|https?:\/\/)/),
+});
+
+export const AwardsNomineesSectionSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    description: z.string().optional(),
+    isIllustrative: z.boolean().optional(),
+    isVisible: z.boolean().optional(),
+    cards: z.array(AwardsNomineeSchema),
+  })
+  .strict();
+
 export const AwardsPagePropsRequestSchema = z
   .object({
     hero: AwardsHeroSectionSchema,
@@ -74,6 +92,7 @@ export const AwardsPagePropsRequestSchema = z
     criteria: AwardsCriteriaSectionSchema,
     process: AwardsProcessSectionSchema,
     council: AwardsCouncilSectionSchema,
+    nominees: AwardsNomineesSectionSchema.optional(),
   })
   .strict();
 
@@ -95,4 +114,5 @@ export const AWARDS_SECTION_SCHEMAS = {
   criteria: AwardsCriteriaSectionSchema,
   process: AwardsProcessSectionSchema,
   council: AwardsCouncilSectionSchema,
+  nominees: AwardsNomineesSectionSchema,
 } as const;

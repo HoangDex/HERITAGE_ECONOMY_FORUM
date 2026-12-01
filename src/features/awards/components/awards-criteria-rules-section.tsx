@@ -1,14 +1,14 @@
-import { CheckCircle2, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { HefIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import type { AwardCriteria, AwardActionLink } from "../types/awards.types";
+import { UiText, TranslatedText } from "@/features/i18n/client";
+import { AWARDS_RULES_SUMMARY_URL } from "../data/awards-content.data";
 
 interface AwardsCriteriaRulesSectionProps {
   title?: string;
   description?: string;
   action?: AwardActionLink;
   criteriaList: AwardCriteria[];
-  rulesVersion: string;
 }
 
 export function AwardsCriteriaRulesSection({
@@ -17,28 +17,55 @@ export function AwardsCriteriaRulesSection({
   action,
   criteriaList,
 }: AwardsCriteriaRulesSectionProps) {
+  const isSummary = action?.href === AWARDS_RULES_SUMMARY_URL;
+  const isLocal = action?.href.startsWith("/");
+
   return (
     <section id="quy-che" className="py-14 bg-white/70 border-y border-[#dfd7c8] scroll-mt-20">
       <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#292929] tracking-tight">
-              {title || ""}
-            </h2>
-            <p className="text-[#5c554b] max-w-2xl text-base">{description || ""}</p>
-          </div>
-
-          {action && (
-            <div className="shrink-0">
-              <a href={action.href}>
-                <Button className="bg-[#0D4838] hover:bg-[#0D4838]/90 text-white gap-2 font-medium cursor-pointer">
-                  <Download className="w-4 h-4" />
-                  {action.label}
-                </Button>
-              </a>
-            </div>
-          )}
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#292929] tracking-tight">
+            <TranslatedText>{title || ""}</TranslatedText>
+          </h2>
+          <p className="text-[#5c554b] max-w-2xl text-base">
+            <TranslatedText>{description || ""}</TranslatedText>
+          </p>
         </div>
+
+        {action && (
+          <div
+            id="tai-quy-che"
+            className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-[#C29B57]/50 bg-[#0D4838] p-5 text-white shadow-sm sm:p-6 md:flex-row md:items-center md:justify-between"
+          >
+            <div className="flex items-start gap-3 sm:items-center">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E4C788]/15">
+                <HefIcon name="FileText" size="md" variant="gold" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-lg font-bold">
+                  <UiText>Quy chế xét chọn</UiText>
+                </h3>
+                <p className="max-w-xl text-sm leading-relaxed text-white/85">
+                  {isSummary ? (
+                    <UiText>Bản tham khảo về tiêu chí và minh chứng cần chuẩn bị.</UiText>
+                  ) : (
+                    <TranslatedText>{action.label}</TranslatedText>
+                  )}
+                </p>
+              </div>
+            </div>
+            <a
+              href={action.href}
+              download={isLocal || undefined}
+              target={isLocal ? undefined : "_blank"}
+              rel={isLocal ? undefined : "noopener noreferrer"}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#E4C788] px-5 py-3 text-center text-base font-bold text-[#132A24] transition-colors hover:bg-[#F5E3BC] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:w-auto md:shrink-0"
+            >
+              <HefIcon name="Download" size="sm" aria-hidden="true" />
+              <UiText>{isSummary ? "Tải bản tóm tắt (PDF)" : "Tải quy chế (PDF)"}</UiText>
+            </a>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {criteriaList.map((crit) => (
@@ -47,23 +74,35 @@ export function AwardsCriteriaRulesSection({
               className="p-5 sm:p-6 bg-white rounded-2xl border border-[#dfd7c8] shadow-xs space-y-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-bold text-[#292929] leading-snug">{crit.title}</h3>
+                <h3 className="text-lg font-bold text-[#292929] leading-snug">
+                  <TranslatedText>{crit.title}</TranslatedText>
+                </h3>
                 <Badge className="bg-[#0D4838] text-white font-bold text-sm px-3 py-1">
                   {crit.weightPercent ?? 25}%
                 </Badge>
               </div>
 
-              <p className="text-sm text-[#5c554b] leading-relaxed">{crit.description}</p>
+              <p className="text-sm text-[#5c554b] leading-relaxed">
+                <TranslatedText>{crit.description}</TranslatedText>
+              </p>
 
               <div className="pt-3 border-t border-[#dfd7c8]/60 space-y-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#0D4838] block">
-                  Yêu cầu hồ sơ minh chứng:
+                  <UiText>Yêu cầu hồ sơ minh chứng:</UiText>
                 </span>
                 <ul className="space-y-1.5">
                   {(crit.evidenceRequirements || []).map((req, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-xs text-[#292929]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C29B57] shrink-0 mt-0.5" />
-                      <span>{req}</span>
+                      <HefIcon
+                        name="CircleCheck"
+                        size="xs"
+                        variant="gold"
+                        className="mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <TranslatedText>{req}</TranslatedText>
+                      </span>
                     </li>
                   ))}
                 </ul>

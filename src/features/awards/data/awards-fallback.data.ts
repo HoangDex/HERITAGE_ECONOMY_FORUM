@@ -4,6 +4,7 @@
  */
 
 import type { AwardsPageData } from "../types/awards.types";
+import { AWARDS_RULES_SUMMARY_URL, DEFAULT_AWARDS_NOMINEES } from "./awards-content.data";
 
 export const MOCK_AWARDS_DATA: AwardsPageData = {
   title: "Giải thưởng Phát triển Bền vững Chủ động",
@@ -12,6 +13,8 @@ export const MOCK_AWARDS_DATA: AwardsPageData = {
   philosophy:
     "Giải thưởng Phát triển Bền vững Chủ động định hướng ghi nhận và tôn vinh các cá nhân, tổ chức, doanh nghiệp, cộng đồng và sáng kiến có đóng góp tiêu biểu trong việc chủ động kiến tạo giá trị phát triển bền vững, hài hòa giữa kinh tế, văn hóa, xã hội và môi trường.",
   rulesVersion: "Quy chế số 01/2026/QC-HEF (Bản dự thảo thẩm định)",
+  criteriaAction: { label: "Tải bản tóm tắt (PDF)", href: AWARDS_RULES_SUMMARY_URL },
+  nominees: DEFAULT_AWARDS_NOMINEES,
   categories: [
     {
       id: "cat-1",

@@ -1,19 +1,9 @@
 "use client";
 
-import {
-  Sparkles,
-  Landmark,
-  Cpu,
-  Building2,
-  Users,
-  Shield,
-  Award,
-  HeartHandshake,
-  CheckCircle2,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { useEffect, useId, useRef, useState } from "react";
+import { HefIcon, type IconName } from "@/components/icons";
+import { UiText, TranslatedText } from "@/features/i18n/client";
+import { cn } from "@/lib/utils";
 import type { AwardCategory } from "../types/awards.types";
 
 interface AwardsCategoriesSectionProps {
@@ -22,79 +12,158 @@ interface AwardsCategoriesSectionProps {
   categories: AwardCategory[];
 }
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  Sparkles,
-  Landmark,
-  Cpu,
-  Building2,
-  Users,
-  Shield,
-  Award,
-  HeartHandshake,
-};
+const categoryIcons = [
+  "Sparkles",
+  "Landmark",
+  "Cpu",
+  "Building2",
+  "Users",
+  "Shield",
+  "Award",
+  "HeartHandshake",
+] satisfies IconName[];
 
 export function AwardsCategoriesSection({
   title,
   description,
   categories,
 }: AwardsCategoriesSectionProps) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const activeCategory = categories.find(({ id }) => id === activeId);
+  const panelId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const activeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (activeId && panel && panel.getBoundingClientRect().top >= window.innerHeight - 72) {
+      panel.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeId]);
+
   return (
-    <section id="hang-muc" className="py-14 scroll-mt-20">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-8">
-        <FadeIn direction="up" className="space-y-3">
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#292929] tracking-tight">
-            {title || ""}
+    <section id="hang-muc" className="scroll-mt-24 py-12 sm:py-16">
+      <div className="container mx-auto flex max-w-7xl flex-col gap-5 px-4 sm:px-8">
+        <header className="space-y-2">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#132A24] sm:text-4xl">
+            <TranslatedText>{title || "Hạng mục đề cử"}</TranslatedText>
           </h2>
-          <p className="text-[#5c554b] max-w-3xl text-base">{description || ""}</p>
-        </FadeIn>
+          {description && (
+            <details className="max-w-3xl text-sm text-[#5c554b]">
+              <summary className="w-fit cursor-pointer font-semibold text-[#0D4838] hover:underline">
+                <UiText>Giới thiệu hạng mục</UiText>
+              </summary>
+              <p className="mt-2 leading-relaxed">
+                <TranslatedText>{description}</TranslatedText>
+              </p>
+            </details>
+          )}
+        </header>
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map((cat) => {
-            const Icon = ICON_MAP[cat.iconName] || Award;
+        <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((category) => {
+            const isActive = activeId === category.id;
+
             return (
-              <StaggerItem key={cat.id}>
-                <InteractiveCard className="h-full">
-                  <Card className="border border-[#dfd7c8] bg-white shadow-xs hover:shadow-md transition-all hover:border-[#0D4838] flex flex-col justify-between group h-full">
-                    <CardHeader className="space-y-3 pb-3">
-                      <div className="flex items-center justify-between">
-                        <div className="p-2.5 rounded-xl bg-[#0D4838]/10 text-[#0D4838] group-hover:bg-[#0D4838] group-hover:text-white transition-colors">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className="border-[#C29B57] text-[#0D4838] text-xs font-semibold"
-                        >
-                          Hạng mục 0{cat.order}
-                        </Badge>
-                      </div>
-
-                      <CardTitle className="text-base sm:text-lg font-bold text-[#292929] leading-snug group-hover:text-[#0D4838] transition-colors">
-                        {cat.title}
-                      </CardTitle>
-                      <p className="text-xs font-medium text-[#0D4838] leading-relaxed">
-                        {cat.subtitle}
-                      </p>
-                    </CardHeader>
-
-                    <CardContent className="space-y-3 pt-0">
-                      <p className="text-xs text-[#5c554b] leading-relaxed">{cat.description}</p>
-
-                      <div className="pt-3 border-t border-[#dfd7c8]/60">
-                        <span className="text-[11px] font-semibold text-[#5c554b] uppercase tracking-wider block">
-                          Đối tượng trọng tâm:
-                        </span>
-                        <span className="text-xs font-medium text-[#292929] flex items-center gap-1.5 mt-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C29B57] shrink-0" />
-                          {cat.targetAudience}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </InteractiveCard>
-              </StaggerItem>
+              <li key={category.id} className="min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={isActive}
+                  aria-controls={panelId}
+                  onClick={(event) => {
+                    activeButton.current = event.currentTarget;
+                    setActiveId(isActive ? null : category.id);
+                  }}
+                  className={cn(
+                    "flex h-full min-h-20 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-3 text-left text-[#0D4838] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0D4838] sm:px-4",
+                    isActive
+                      ? "border-[#C29B57] bg-[#F5EFE5]"
+                      : "border-[#dfd7c8] bg-white hover:border-[#C29B57] hover:bg-[#F7F5EE]"
+                  )}
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#0D4838]/10">
+                    <HefIcon
+                      name={categoryIcons.find((icon) => icon === category.iconName) ?? "Award"}
+                      size="sm"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm leading-snug font-bold wrap-break-word">
+                    <TranslatedText>{category.title}</TranslatedText>
+                  </span>
+                  <HefIcon
+                    name="ChevronDown"
+                    size="xs"
+                    className={cn("shrink-0 transition-transform", isActive && "rotate-180")}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
             );
           })}
-        </StaggerContainer>
+        </ul>
+
+        <div
+          id={panelId}
+          ref={panelRef}
+          role="region"
+          aria-labelledby={activeCategory ? `${panelId}-title` : undefined}
+          hidden={!activeCategory}
+          className="scroll-mt-24 rounded-2xl border border-[#C29B57]/50 bg-white p-4 sm:p-6"
+        >
+          {activeCategory && (
+            <>
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <h3
+                  id={`${panelId}-title`}
+                  className="min-w-0 text-lg leading-snug font-bold wrap-break-word text-[#0D4838] sm:text-xl"
+                >
+                  <TranslatedText>{activeCategory.title}</TranslatedText>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveId(null);
+                    activeButton.current?.focus();
+                  }}
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-[#0D4838] hover:bg-[#F5EFE5] focus-visible:outline-2 focus-visible:outline-[#0D4838]"
+                >
+                  <HefIcon name="X" size="xs" aria-hidden="true" />
+                  <UiText>Đóng</UiText>
+                </button>
+              </div>
+              <div
+                className={cn(
+                  "grid gap-4 text-sm leading-relaxed text-[#5c554b]",
+                  activeCategory.targetAudience && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+                )}
+              >
+                <div className="max-w-3xl space-y-2">
+                  {activeCategory.subtitle && (
+                    <p className="font-semibold text-[#0D4838]">
+                      <TranslatedText>{activeCategory.subtitle}</TranslatedText>
+                    </p>
+                  )}
+                  {activeCategory.description && (
+                    <p>
+                      <TranslatedText>{activeCategory.description}</TranslatedText>
+                    </p>
+                  )}
+                </div>
+                {activeCategory.targetAudience && (
+                  <div className="rounded-xl bg-[#F7F5EE] px-4 py-3">
+                    <p className="font-semibold text-[#0D4838]">
+                      <UiText>Đối tượng trọng tâm:</UiText>
+                    </p>
+                    <p className="mt-1">
+                      <TranslatedText>{activeCategory.targetAudience}</TranslatedText>
+                    </p>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -20,6 +20,7 @@ import { SettingsTab } from "./settings-tab";
 import { LayoutMockupTab } from "./layout-mockup-tab";
 import { SectionEditModal } from "./section-edit-modal";
 import { SectionAddModal } from "./section-add-modal";
+import { DEFAULT_AWARDS_NOMINEES } from "@/features/awards/data/awards-content.data";
 
 interface PageContentEditorProps {
   initialPage: PageEntity;
@@ -201,7 +202,10 @@ export function PageContentEditor({ initialPage }: PageContentEditorProps) {
         subtitle: newSubtitle,
         order: page.sections.length + 1,
         isVisible: true,
-        props: {},
+        props:
+          newType === "nominees"
+            ? { ...DEFAULT_AWARDS_NOMINEES, cards: [...DEFAULT_AWARDS_NOMINEES.cards] }
+            : {},
       });
       setIsAddModalOpen(false);
       setNewTitle("");
@@ -361,6 +365,7 @@ export function PageContentEditor({ initialPage }: PageContentEditorProps) {
       <SectionAddModal
         isOpen={isAddModalOpen}
         pageName={page.name}
+        pageSlug={page.slug}
         newType={newType}
         setNewType={setNewType}
         newTitle={newTitle}

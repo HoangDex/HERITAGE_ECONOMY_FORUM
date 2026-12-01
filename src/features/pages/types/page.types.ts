@@ -24,6 +24,7 @@ export type SectionType =
   | "faq"
   | "categories"
   | "criteria"
+  | "nominees"
   | "process"
   | "directory"
   | "feed"
