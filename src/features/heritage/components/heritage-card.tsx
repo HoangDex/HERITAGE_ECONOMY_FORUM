@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, TrendingUp, Users, ShieldCheck, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { HeritageProject } from "../types/heritage.types";
+import { UiText, TranslatedText } from "@/features/i18n/client";
 
 interface HeritageCardProps {
   project: HeritageProject;
@@ -25,7 +26,7 @@ export function HeritageCard({ project }: HeritageCardProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
             <Badge className="bg-[#0D4838]/90 backdrop-blur-md text-[#F5EFE5] text-[11px] font-semibold border border-white/20 shadow-sm">
-              {project.category}
+              <TranslatedText>{project.category}</TranslatedText>
             </Badge>
             <Badge
               className={`text-[10px] font-bold shadow-sm ${
@@ -34,12 +35,14 @@ export function HeritageCard({ project }: HeritageCardProps) {
                   : "bg-[#C29B57] text-[#292929]"
               }`}
             >
-              {project.status}
+              <TranslatedText>{project.status}</TranslatedText>
             </Badge>
           </div>
           <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-xs text-white/95 font-medium drop-shadow-sm">
             <MapPin className="w-3.5 h-3.5 text-[#C29B57] shrink-0" />
-            <span>{project.location}</span>
+            <span>
+              <TranslatedText>{project.location}</TranslatedText>
+            </span>
           </div>
         </div>
       )}
@@ -48,30 +51,32 @@ export function HeritageCard({ project }: HeritageCardProps) {
         {!project.imageUrl && (
           <div className="flex items-center justify-between gap-2 mb-1">
             <Badge variant="outline" className="text-xs">
-              {project.category}
+              <TranslatedText>{project.category}</TranslatedText>
             </Badge>
             <Badge
               variant={project.status === "Đang vận hành" ? "default" : "secondary"}
               className="text-xs"
             >
-              {project.status}
+              <TranslatedText>{project.status}</TranslatedText>
             </Badge>
           </div>
         )}
         <h3 className="text-lg font-serif font-bold text-[#292929] group-hover:text-[#0D4838] transition-colors leading-snug">
           <Link href={detailHref} className="hover:text-primary transition-colors">
-            {project.name}
+            <TranslatedText>{project.name}</TranslatedText>
           </Link>
         </h3>
         {!project.imageUrl && (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="w-3.5 h-3.5" />
-            {project.location}
+            <TranslatedText>{project.location}</TranslatedText>
           </p>
         )}
       </div>
       <div className="flex-1 space-y-3 p-5 pt-0 text-sm">
-        <p className="text-xs text-[#5c554b] line-clamp-2 leading-relaxed">{project.description}</p>
+        <p className="text-xs text-[#5c554b] line-clamp-2 leading-relaxed">
+          <TranslatedText>{project.description}</TranslatedText>
+        </p>
         <div className="grid grid-cols-3 gap-2 p-3 bg-[#F5EFE5] border border-[#dfd7c8]/80 rounded-xl text-center">
           <div>
             <div className="text-[10px] text-[#5c554b] flex items-center justify-center gap-1 mb-0.5">
@@ -79,13 +84,13 @@ export function HeritageCard({ project }: HeritageCardProps) {
               Doanh thu
             </div>
             <div className="font-bold text-xs text-[#0D4838]">
-              {project.economicMetrics.annualRevenue}
+              <TranslatedText>{project.economicMetrics.annualRevenue}</TranslatedText>
             </div>
           </div>
           <div>
             <div className="text-[10px] text-[#5c554b] flex items-center justify-center gap-1 mb-0.5">
               <Users className="w-3 h-3 text-blue-600" />
-              Việc làm
+              <UiText>Việc làm</UiText>
             </div>
             <div className="font-bold text-xs text-[#292929]">
               +{project.economicMetrics.jobsCreated}
@@ -94,23 +99,24 @@ export function HeritageCard({ project }: HeritageCardProps) {
           <div>
             <div className="text-[10px] text-[#5c554b] flex items-center justify-center gap-1 mb-0.5">
               <ShieldCheck className="w-3 h-3 text-amber-600" />
-              Quỹ bảo tồn
+              <UiText>Quỹ bảo tồn</UiText>
             </div>
             <div className="font-bold text-xs text-[#C29B57]">
-              {project.economicMetrics.conservationFundShare}
+              <TranslatedText>{project.economicMetrics.conservationFundShare}</TranslatedText>
             </div>
           </div>
         </div>
       </div>
       <div className="p-5 pt-2 border-t border-[#dfd7c8]/60 mt-auto text-xs text-[#5c554b] flex items-center justify-between">
         <span className="text-[11px] truncate max-w-[190px]">
-          {project.highlights[0] || "Mô hình bảo tồn bền vững"}
+          <TranslatedText>{project.highlights[0] || "Mô hình bảo tồn bền vững"}</TranslatedText>
         </span>
         <Link
           href={detailHref}
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D4838] hover:text-[#C29B57] transition-colors"
         >
-          Chi tiết <ArrowRight className="w-3.5 h-3.5" />
+          <UiText>Chi tiết </UiText>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>

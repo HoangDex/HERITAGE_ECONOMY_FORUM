@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { FadeIn, InteractiveCard } from "@/components/animations";
+import { InteractiveCard } from "@/components/animations";
+import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { NewsTopStory } from "./news-top-story";
 import { NewsArticleCard } from "./news-article-card";
 import type {
@@ -12,6 +13,7 @@ import type {
   NewsFilterCategoryGroup,
   NewsPaginationData,
 } from "../types/news.types";
+import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
 interface NewsPageViewProps {
   data: NewsPageData;
@@ -47,6 +49,8 @@ function NewsFilterFeedSection({
   initialPagination,
   fallbackArticles,
 }: NewsFilterFeedSectionProps) {
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(initialPagination?.page ?? 1);
@@ -150,7 +154,7 @@ function NewsFilterFeedSection({
                 : "bg-white text-[#5A6B63] border border-[#DFD8C8] hover:border-[#0D4838]"
             }`}
           >
-            Tất cả chuyên mục
+            <UiText>Tất cả chuyên mục</UiText>
           </button>
           {filterCategories.map((group, idx) => (
             <button
@@ -166,7 +170,7 @@ function NewsFilterFeedSection({
                   : "bg-white text-[#5A6B63] border border-[#DFD8C8] hover:border-[#0D4838]"
               }`}
             >
-              {group.title}
+              <TranslatedText>{group.title}</TranslatedText>
             </button>
           ))}
         </div>
@@ -175,7 +179,7 @@ function NewsFilterFeedSection({
         <div className="relative w-full sm:w-72 shrink-0">
           <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#5A6B63]" />
           <Input
-            placeholder="Tìm kiếm bài viết..."
+            placeholder={translateLabel("Tìm kiếm bài viết...")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -203,7 +207,7 @@ function NewsFilterFeedSection({
         </div>
       ) : (
         <div className="p-12 text-center bg-white rounded-xs border border-[#DFD8C8] text-[#5A6B63] text-sm">
-          Không tìm thấy bài viết nào phù hợp với từ khóa hoặc chuyên mục đã chọn.
+          <UiText>Không tìm thấy bài viết nào phù hợp với từ khóa hoặc chuyên mục đã chọn.</UiText>
         </div>
       )}
 
@@ -211,8 +215,10 @@ function NewsFilterFeedSection({
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-6 border-t border-[#DFD8C8]">
           <span className="text-xs text-[#5A6B63]">
-            Trang <strong className="text-[#132A24]">{currentPage}</strong> / {totalPages} (Tổng{" "}
-            {totalItems} bài viết)
+            <UiText>Trang</UiText> <strong className="text-[#132A24]">{currentPage}</strong> /{" "}
+            {totalPages}
+            <UiText> (Tổng</UiText> {totalItems}
+            <UiText> bài viết)</UiText>
           </span>
           <div className="flex items-center gap-1.5">
             <button
@@ -222,7 +228,7 @@ function NewsFilterFeedSection({
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              Trước
+              <UiText>Trước</UiText>
             </button>
             <button
               type="button"
@@ -230,7 +236,7 @@ function NewsFilterFeedSection({
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
             >
-              Sau
+              <UiText>Sau</UiText>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -284,9 +290,7 @@ export function NewsPageView({ data: initialData }: NewsPageViewProps) {
         if (pageData.newsPagination) {
           setNewsPagination(pageData.newsPagination);
           const featuredId =
-            typeof props.featured_news === "string"
-              ? props.featured_news
-              : props.featured_news?.id;
+            typeof props.featured_news === "string" ? props.featured_news : props.featured_news?.id;
           if (featuredId && Array.isArray(pageData.newsPagination.news)) {
             const matched = pageData.newsPagination.news.find(
               (n: NewsItem) =>
@@ -308,21 +312,23 @@ export function NewsPageView({ data: initialData }: NewsPageViewProps) {
   }, []);
 
   return (
-    <div className="py-10 sm:py-14 space-y-12">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-8">
-        {/* Header Section (từ props.hero) */}
-        <FadeIn direction="up" className="space-y-3 border-b-2 border-[#0D4838] pb-6">
-          {hero.badge && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs text-xs font-bold uppercase tracking-widest bg-[#0D4838] text-white">
-              {hero.badge}
-            </div>
-          )}
-          <h1 className="text-3xl sm:text-5xl font-serif font-extrabold text-[#132A24] tracking-tight">
-            {hero.title}
-          </h1>
-          <p className="text-[#5A6B63] max-w-3xl text-base sm:text-lg">{hero.description}</p>
-        </FadeIn>
+    <div>
+      {/* Header Section (từ props.hero) */}
+      <PageHero image={featuredArticle.coverImage} contentClassName="space-y-4">
+        {hero.badge && (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs text-xs font-bold uppercase tracking-widest bg-[#0D4838] text-white">
+            <TranslatedText>{hero.badge}</TranslatedText>
+          </div>
+        )}
+        <h1 className={pageHeroTitle}>
+          <TranslatedText>{hero.title}</TranslatedText>
+        </h1>
+        <p className={pageHeroDescription}>
+          <TranslatedText>{hero.description}</TranslatedText>
+        </p>
+      </PageHero>
 
+      <div className="container mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-8 sm:py-14">
         {/* Top Story Section (1 bài từ props.featured_news + 4 bài mới nhất) */}
         <NewsTopStory featured={featuredArticle} topSide={initialData.topSideArticles} />
 

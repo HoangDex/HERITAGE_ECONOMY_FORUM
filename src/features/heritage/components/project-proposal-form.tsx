@@ -6,8 +6,11 @@ import { ArrowLeft, Send, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
 export function ProjectProposalForm() {
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [requestId, setRequestId] = useState("");
   const [formData, setFormData] = useState({
@@ -43,18 +46,22 @@ export function ProjectProposalForm() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D4838] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
-          Quay lại Danh mục Dự án
+          <UiText>Quay lại Danh mục Dự án</UiText>
         </Link>
 
         <div className="space-y-3">
-          <Badge className="bg-[#0D4838] text-white">Cổng Tiếp Nhận Dự Án</Badge>
+          <Badge className="bg-[#0D4838] text-white">
+            <UiText>Cổng Tiếp Nhận Dự Án</UiText>
+          </Badge>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-[#292929] tracking-tight">
-            Gửi Đề Xuất Mô Hình & Dự Án Kinh Tế Di Sản
+            <UiText>Gửi Đề Xuất Mô Hình & Dự Án Kinh Tế Di Sản</UiText>
           </h1>
           <p className="text-sm sm:text-base text-[#5c554b] leading-relaxed">
-            Diễn đàn Kinh tế Di sản chào đón các tổ chức, viện nghiên cứu, doanh nghiệp và cộng đồng
-            làng nghề gửi hồ sơ sáng kiến để được thẩm định, kết nối nhà đầu tư và tham gia chuỗi
-            hoạt động ghi nhận.
+            <TranslatedText>
+              Diễn đàn Kinh tế Di sản chào đón các tổ chức, viện nghiên cứu, doanh nghiệp và cộng
+              đồng làng nghề gửi hồ sơ sáng kiến để được thẩm định, kết nối nhà đầu tư và tham gia
+              chuỗi hoạt động ghi nhận.
+            </TranslatedText>
           </p>
         </div>
 
@@ -63,18 +70,24 @@ export function ProjectProposalForm() {
             <div className="w-16 h-16 rounded-full bg-[#0D4838]/10 text-[#0D4838] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-bold text-[#292929]">Tiếp Nhận Đề Xuất Thành Công!</h2>
+            <h2 className="text-2xl font-bold text-[#292929]">
+              <UiText>Tiếp Nhận Đề Xuất Thành Công!</UiText>
+            </h2>
             <div className="inline-block p-3 bg-[#F5EFE5] rounded-xl border border-[#dfd7c8] text-sm font-mono text-[#0D4838]">
-              Mã theo dõi hồ sơ: <strong>{requestId}</strong>
+              <UiText>Mã theo dõi hồ sơ: </UiText>
+              <strong>{requestId}</strong>
             </div>
             <p className="text-sm text-[#5c554b] max-w-md mx-auto leading-relaxed">
-              Ban Thư ký Diễn đàn sẽ đối chiếu điều kiện hợp lệ và liên hệ với Quý đơn vị trong vòng
-              03 ngày làm việc qua email: <strong>{formData.email}</strong>.
+              <TranslatedText>
+                Ban Thư ký Diễn đàn sẽ đối chiếu điều kiện hợp lệ và liên hệ với Quý đơn vị trong
+                vòng 03 ngày làm việc qua email:
+              </TranslatedText>{" "}
+              <strong>{formData.email}</strong>.
             </p>
             <div className="pt-4">
               <Link href="/projects">
                 <Button className="bg-[#0D4838] text-white hover:bg-[#0D4838]/90">
-                  Về Trang Danh Mục Dự Án
+                  <UiText>Về Trang Danh Mục Dự Án</UiText>
                 </Button>
               </Link>
             </div>
@@ -86,16 +99,16 @@ export function ProjectProposalForm() {
           >
             <div className="space-y-4 pb-6 border-b border-[#dfd7c8]">
               <h3 className="text-base font-bold text-[#292929] uppercase tracking-wider text-[#0D4838]">
-                1. Thông tin Chủ thể / Đơn vị thực hiện
+                <UiText>1. Thông tin Chủ thể / Đơn vị thực hiện</UiText>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#292929]">
-                    Tên tổ chức / Đơn vị *
+                    <UiText>Tên tổ chức / Đơn vị *</UiText>
                   </label>
                   <Input
                     required
-                    placeholder="VD: Trung tâm Bảo tồn Di sản..."
+                    placeholder={translateLabel("VD: Trung tâm Bảo tồn Di sản...")}
                     value={formData.orgName}
                     onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
                     className="border-[#dfd7c8] text-xs h-9"
@@ -103,17 +116,19 @@ export function ProjectProposalForm() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#292929]">
-                    Người đại diện / Điều phối viên
+                    <UiText>Người đại diện / Điều phối viên</UiText>
                   </label>
                   <Input
-                    placeholder="Họ và tên..."
+                    placeholder={translateLabel("Họ và tên...")}
                     value={formData.representative}
                     onChange={(e) => setFormData({ ...formData, representative: e.target.value })}
                     className="border-[#dfd7c8] text-xs h-9"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#292929]">Email liên hệ *</label>
+                  <label className="text-xs font-semibold text-[#292929]">
+                    <UiText>Email liên hệ *</UiText>
+                  </label>
                   <Input
                     type="email"
                     required
@@ -124,7 +139,9 @@ export function ProjectProposalForm() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#292929]">Số điện thoại</label>
+                  <label className="text-xs font-semibold text-[#292929]">
+                    <UiText>Số điện thoại</UiText>
+                  </label>
                   <Input
                     placeholder="09xx xxx xxx"
                     value={formData.phone}
@@ -137,38 +154,50 @@ export function ProjectProposalForm() {
 
             <div className="space-y-4 pb-6 border-b border-[#dfd7c8]">
               <h3 className="text-base font-bold text-[#292929] uppercase tracking-wider text-[#0D4838]">
-                2. Nội dung Mô hình / Dự án Di sản
+                <UiText>2. Nội dung Mô hình / Dự án Di sản</UiText>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="text-xs font-semibold text-[#292929]">
-                    Tên chính thức của dự án *
+                    <UiText>Tên chính thức của dự án *</UiText>
                   </label>
                   <Input
                     required
-                    placeholder="VD: Không gian Văn hóa Sáng tạo..."
+                    placeholder={translateLabel("VD: Không gian Văn hóa Sáng tạo...")}
                     value={formData.projectName}
                     onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
                     className="border-[#dfd7c8] text-xs h-9"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#292929]">Nhóm lĩnh vực</label>
+                  <label className="text-xs font-semibold text-[#292929]">
+                    <UiText>Nhóm lĩnh vực</UiText>
+                  </label>
                   <select
                     className="w-full text-xs h-9 px-3 rounded-md border border-[#dfd7c8] bg-white text-[#292929]"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   >
-                    <option value="Di sản & Nghệ thuật">Di sản & Nghệ thuật</option>
-                    <option value="Kinh tế & Cộng đồng">Kinh tế & Cộng đồng</option>
-                    <option value="Di sản số">Di sản số (AR/VR/3D)</option>
-                    <option value="Không gian Di sản">Không gian Di sản</option>
+                    <option value="Di sản & Nghệ thuật">
+                      <UiText>Di sản & Nghệ thuật</UiText>
+                    </option>
+                    <option value="Kinh tế & Cộng đồng">
+                      <UiText>Kinh tế & Cộng đồng</UiText>
+                    </option>
+                    <option value="Di sản số">
+                      <UiText>Di sản số (AR/VR/3D)</UiText>
+                    </option>
+                    <option value="Không gian Di sản">
+                      <UiText>Không gian Di sản</UiText>
+                    </option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#292929]">Địa bàn triển khai</label>
+                  <label className="text-xs font-semibold text-[#292929]">
+                    <UiText>Địa bàn triển khai</UiText>
+                  </label>
                   <Input
-                    placeholder="Tỉnh / Thành phố..."
+                    placeholder={translateLabel("Tỉnh / Thành phố...")}
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     className="border-[#dfd7c8] text-xs h-9"
@@ -176,11 +205,13 @@ export function ProjectProposalForm() {
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="text-xs font-semibold text-[#292929]">
-                    Mục tiêu & Giải pháp thực hiện
+                    <UiText>Mục tiêu & Giải pháp thực hiện</UiText>
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Mô tả tóm tắt giải pháp bảo tồn thích ứng và phương thức khai thác giá trị kinh tế..."
+                    placeholder={translateLabel(
+                      "Mô tả tóm tắt giải pháp bảo tồn thích ứng và phương thức khai thác giá trị kinh tế..."
+                    )}
                     value={formData.objectives}
                     onChange={(e) => setFormData({ ...formData, objectives: e.target.value })}
                     className="w-full text-xs p-3 rounded-md border border-[#dfd7c8] bg-white text-[#292929]"
@@ -188,10 +219,12 @@ export function ProjectProposalForm() {
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="text-xs font-semibold text-[#292929]">
-                    Tác động kinh tế & cộng đồng (nếu có)
+                    <UiText>Tác động kinh tế & cộng đồng (nếu có)</UiText>
                   </label>
                   <Input
-                    placeholder="Doanh thu, số hộ dân thụ hưởng, việc làm tạo mới..."
+                    placeholder={translateLabel(
+                      "Doanh thu, số hộ dân thụ hưởng, việc làm tạo mới..."
+                    )}
                     value={formData.economicImpact}
                     onChange={(e) => setFormData({ ...formData, economicImpact: e.target.value })}
                     className="border-[#dfd7c8] text-xs h-9"
@@ -203,8 +236,10 @@ export function ProjectProposalForm() {
             <div className="flex items-center gap-2 text-xs text-[#5c554b]">
               <ShieldCheck className="w-4 h-4 text-[#0D4838] shrink-0" />
               <span>
-                Tôi cam kết thông tin và dữ liệu minh chứng gửi kèm là chính xác và cho phép Diễn
-                đàn xác minh thực tế.
+                <TranslatedText>
+                  Tôi cam kết thông tin và dữ liệu minh chứng gửi kèm là chính xác và cho phép Diễn
+                  đàn xác minh thực tế.
+                </TranslatedText>
               </span>
             </div>
 
@@ -215,7 +250,7 @@ export function ProjectProposalForm() {
                 className="bg-[#0D4838] hover:bg-[#0D4838]/90 text-white w-full sm:w-auto gap-2 font-medium"
               >
                 <Send className="w-4 h-4" />
-                Gửi Hồ Sơ Đề Xuất Dự Án
+                <UiText>Gửi Hồ Sơ Đề Xuất Dự Án</UiText>
               </Button>
             </div>
           </form>

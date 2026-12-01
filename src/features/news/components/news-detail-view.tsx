@@ -10,6 +10,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PageHero, pageHeroTitle } from "@/components/common/page-hero";
+import { NewsSidebarAds } from "./news-sidebar-ads";
 import {
   Calendar,
   Clock,
@@ -29,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatVietnameseDate } from "@/lib/format-date";
 import type { NewsItem } from "../types/news.types";
+import { UiText, TranslatedText, useContributorName } from "@/features/i18n/client";
 
 interface NewsDetailViewProps {
   article: NewsItem;
@@ -57,7 +60,9 @@ function renderArticleContent(content: string) {
           className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-[#0D4838] pt-6 pb-2.5 border-b border-[#DFD8C8] flex items-center gap-2.5"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-[#C29B57] shrink-0" />
-          <span>{trimmed.replace(/^##\s+/, "")}</span>
+          <span>
+            <TranslatedText>{trimmed.replace(/^##\s+/, "")}</TranslatedText>
+          </span>
         </h2>
       );
     }
@@ -66,7 +71,7 @@ function renderArticleContent(content: string) {
     if (trimmed.startsWith("### ")) {
       return (
         <h3 key={idx} className="text-lg sm:text-xl font-serif font-bold text-[#132A24] pt-4 pb-1">
-          {trimmed.replace(/^###\s+/, "")}
+          <TranslatedText>{trimmed.replace(/^###\s+/, "")}</TranslatedText>
         </h3>
       );
     }
@@ -81,15 +86,17 @@ function renderArticleContent(content: string) {
         >
           <p>
             &ldquo;
-            {quoteText
-              .replace(/—\s*\*(.*?)\*/g, "")
-              .replace(/^"/, "")
-              .replace(/"$/, "")}
+            <TranslatedText>
+              {quoteText
+                .replace(/—\s*\*(.*?)\*/g, "")
+                .replace(/^"/, "")
+                .replace(/"$/, "")}
+            </TranslatedText>
             &rdquo;
           </p>
           {quoteText.includes("—") && (
             <footer className="text-xs sm:text-sm font-sans font-bold text-[#8C6D32] not-italic text-right pt-1">
-              {quoteText.slice(quoteText.indexOf("—"))}
+              <TranslatedText>{quoteText.slice(quoteText.indexOf("—"))}</TranslatedText>
             </footer>
           )}
         </blockquote>
@@ -117,11 +124,11 @@ function renderArticleContent(content: string) {
                     if (p.startsWith("**") && p.endsWith("**")) {
                       return (
                         <strong key={pIdx} className="font-bold text-[#0D4838]">
-                          {p.slice(2, -2)}
+                          <TranslatedText>{p.slice(2, -2)}</TranslatedText>
                         </strong>
                       );
                     }
-                    return p;
+                    return <TranslatedText key={pIdx}>{p}</TranslatedText>;
                   })}
                 </span>
               </li>
@@ -142,11 +149,11 @@ function renderArticleContent(content: string) {
           if (p.startsWith("**") && p.endsWith("**")) {
             return (
               <strong key={pIdx} className="font-bold text-[#132A24]">
-                {p.slice(2, -2)}
+                <TranslatedText>{p.slice(2, -2)}</TranslatedText>
               </strong>
             );
           }
-          return p;
+          return <TranslatedText key={pIdx}>{p}</TranslatedText>;
         })}
       </p>
     );
@@ -160,6 +167,7 @@ export function NewsDetailView({
   prevArticle,
   nextArticle,
 }: NewsDetailViewProps) {
+  const authorName = useContributorName(article.author.name);
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = () => {
@@ -176,13 +184,40 @@ export function NewsDetailView({
     }
   };
 
-  // Danh sách các tin tức đầy đủ
-  const fullArticlesList = allArticles.length > 0 ? allArticles : [article, ...relatedArticles];
+  const seenSlugs = new Set([article.slug.trim().toLowerCase()]);
+  const sidebarArticles = [...relatedArticles, ...allArticles]
+    .filter(({ slug }) => {
+      const key = slug.trim().toLowerCase();
+      if (!key || seenSlugs.has(key)) return false;
+      seenSlugs.add(key);
+      return true;
+    })
+    .slice(0, 5);
 
   return (
-    <div className="py-8 sm:py-14 bg-[#F7F5EE]/60 min-h-screen">
+    <div className="min-h-screen bg-[#F7F5EE]/60">
+      <PageHero image={article.coverImage} contentClassName="space-y-4">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge className="bg-[#0D4838] text-white text-xs font-bold px-3.5 py-1 border border-[#C29B57]/40 shadow-xs">
+            <Sparkles className="w-3 h-3 text-[#C29B57] mr-1.5" />
+            <TranslatedText>{article.categoryName}</TranslatedText>
+          </Badge>
+          {article.isFeatured && (
+            <Badge
+              variant="outline"
+              className="border-[#E4C788] text-[#F5E3BC] text-xs font-bold px-3 py-1 bg-black/25"
+            >
+              <UiText>Nghiên cứu tiêu điểm</UiText>
+            </Badge>
+          )}
+        </div>
+
+        <h1 className={pageHeroTitle}>
+          <TranslatedText>{article.title}</TranslatedText>
+        </h1>
+      </PageHero>
       {/* Khung mở rộng Container toàn trang (Ultrawide) */}
-      <div className="w-full max-w-[1780px] 2xl:max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-6">
+      <div className="w-full max-w-[1780px] 2xl:max-w-[1880px] mx-auto px-4 py-8 sm:px-6 sm:py-14 lg:px-8 xl:px-12 space-y-6">
         {/* ======================================================== */}
         {/* THANH ĐIỀU HƯỚNG NHANH TRÊN ĐỈNH (TOP BREADCRUMB)        */}
         {/* ======================================================== */}
@@ -193,15 +228,17 @@ export function NewsDetailView({
               className="inline-flex items-center gap-1.5 font-bold text-[#0D4838] hover:text-[#073327] hover:underline transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Trung Tâm Tin Tức & Nghiên Cứu</span>
+              <span>
+                <UiText>Trung Tâm Tin Tức & Nghiên Cứu</UiText>
+              </span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#DFD8C8]" />
             <span className="font-semibold text-[#8C6D32] truncate max-w-[200px] sm:max-w-[320px]">
-              {article.categoryName}
+              <TranslatedText>{article.categoryName}</TranslatedText>
             </span>
             <ChevronRight className="w-3.5 h-3.5 text-[#DFD8C8] hidden sm:inline" />
             <span className="text-[#5C6E67] truncate max-w-[240px] hidden sm:inline">
-              {article.title}
+              <TranslatedText>{article.title}</TranslatedText>
             </span>
           </div>
 
@@ -215,12 +252,16 @@ export function NewsDetailView({
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Đã sao chép</span>
+                  <span className="text-emerald-700">
+                    <UiText>Đã sao chép</UiText>
+                  </span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5 text-[#C29B57]" />
-                  <span>Chia sẻ bài viết</span>
+                  <span>
+                    <UiText>Chia sẻ bài viết</UiText>
+                  </span>
                 </>
               )}
             </Button>
@@ -240,61 +281,41 @@ export function NewsDetailView({
         {/* ======================================================== */}
         {/* BỐ CỤC 2 CỘT: TRÁI LÀ BÀI BÁO RỘNG | PHẢI LÀ CÁC BÀI KHÁC */}
         {/* ======================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-10 print:block">
           {/* ====================================================== */}
           {/* CỘT TRÁI (8 - 8.5 COLS): BÀI BÁO VỚI WIDTH MỞ RỘNG     */}
           {/* ====================================================== */}
-          <main className="lg:col-span-8 xl:col-span-8 2xl:col-span-8.5">
-            <article className="bg-white rounded-3xl border-2 border-[#DFD8C8] shadow-xl p-6 sm:p-10 lg:p-12 xl:p-14 space-y-8">
-              {/* Header bài viết: Chuyên mục & Tiêu đề lớn */}
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="bg-[#0D4838] text-white text-xs font-bold px-3.5 py-1 border border-[#C29B57]/40 shadow-xs">
-                    <Sparkles className="w-3 h-3 text-[#C29B57] mr-1.5" />
-                    {article.categoryName}
-                  </Badge>
-                  {article.isFeatured && (
-                    <Badge
-                      variant="outline"
-                      className="border-[#C29B57] text-[#8C6D32] text-xs font-bold px-3 py-1 bg-[#C29B57]/10"
-                    >
-                      Nghiên cứu tiêu điểm
-                    </Badge>
-                  )}
+          <div className="min-w-0">
+            <article className="h-full bg-white rounded-3xl border-2 border-[#DFD8C8] shadow-xl p-6 sm:p-10 lg:p-12 xl:p-14 space-y-8">
+              {/* Thông tin tác giả & Thời gian xuất bản */}
+              <div className="pt-3 pb-5 border-y border-[#DFD8C8]/80 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[#4A5E57]">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full bg-[#0D4838]/10 border border-[#C29B57]/50 flex items-center justify-center font-serif font-bold text-[#0D4838] text-base shrink-0 shadow-2xs">
+                    {authorName.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="font-bold text-[#0D4838] flex items-center gap-1.5 text-sm sm:text-base">
+                      <span>{authorName}</span>
+                      <ShieldCheck className="w-4 h-4 text-[#C29B57]" />
+                    </div>
+                    <div className="text-xs text-[#5C6E67]">
+                      <TranslatedText>{article.author.title}</TranslatedText> •{" "}
+                      <TranslatedText>{article.author.organization || "HEF"}</TranslatedText>
+                    </div>
+                  </div>
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-serif font-bold text-[#0D4838] leading-[1.2] tracking-tight">
-                  {article.title}
-                </h1>
-
-                {/* Thông tin tác giả & Thời gian xuất bản */}
-                <div className="pt-3 pb-5 border-y border-[#DFD8C8]/80 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[#4A5E57]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-[#0D4838]/10 border border-[#C29B57]/50 flex items-center justify-center font-serif font-bold text-[#0D4838] text-base shrink-0 shadow-2xs">
-                      {article.author.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="font-bold text-[#0D4838] flex items-center gap-1.5 text-sm sm:text-base">
-                        <span>{article.author.name}</span>
-                        <ShieldCheck className="w-4 h-4 text-[#C29B57]" />
-                      </div>
-                      <div className="text-xs text-[#5C6E67]">
-                        {article.author.title} • {article.author.organization || "HEF"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-xs sm:text-sm text-[#5C6E67] font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-[#C29B57]" />
-                      {formatVietnameseDate(article.publishedAt)}
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-emerald-700" />
-                      {article.readingMinutes} phút đọc
-                    </span>
-                  </div>
+                <div className="flex items-center gap-3 text-xs sm:text-sm text-[#5C6E67] font-medium">
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#C29B57]" />
+                    {formatVietnameseDate(article.publishedAt)}
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-emerald-700" />
+                    {article.readingMinutes}
+                    <UiText> phút đọc</UiText>
+                  </span>
                 </div>
               </div>
 
@@ -302,27 +323,10 @@ export function NewsDetailView({
               {article.sapo && (
                 <div className="p-6 sm:p-7 rounded-2xl bg-[#F7F5EE] border-l-4 border-[#0D4838] shadow-2xs">
                   <p className="text-base sm:text-lg lg:text-xl font-medium text-[#132A24] leading-relaxed italic">
-                    {article.sapo}
+                    <TranslatedText>{article.sapo}</TranslatedText>
                   </p>
                 </div>
               )}
-
-              {/* Ảnh bìa bài viết mở rộng (Full Width Image) */}
-              <div className="space-y-2">
-                <div className="relative aspect-16/9 w-full rounded-2xl overflow-hidden bg-[#DFD8C8]/40 border border-[#DFD8C8] shadow-sm">
-                  <Image
-                    src={article.coverImage}
-                    alt={article.title}
-                    fill
-                    priority
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 1200px"
-                  />
-                </div>
-                <p className="text-center text-xs text-[#5C6E67] italic pt-1">
-                  Ảnh tư liệu minh họa: Báo cáo Khoa học & Tư liệu Di sản HEF
-                </p>
-              </div>
 
               {/* Nội dung toàn văn bài nghiên cứu / tin tức */}
               <div className="pt-4 border-t border-[#DFD8C8]/60 space-y-6">
@@ -334,14 +338,16 @@ export function NewsDetailView({
                 <div className="pt-6 border-t border-[#DFD8C8] flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#0D4838] mr-1">
                     <Tag className="w-4 h-4 text-[#C29B57]" />
-                    <span>Chủ đề nghiên cứu:</span>
+                    <span>
+                      <UiText>Chủ đề nghiên cứu:</UiText>
+                    </span>
                   </div>
                   {article.tags.map((tag) => (
                     <span
                       key={tag}
                       className="text-xs px-3.5 py-1.5 bg-[#F7F5EE] border border-[#DFD8C8] hover:border-[#0D4838] rounded-full text-[#0D4838] font-semibold transition-colors"
                     >
-                      #{tag}
+                      #<TranslatedText>{tag}</TranslatedText>
                     </span>
                   ))}
                 </div>
@@ -360,10 +366,10 @@ export function NewsDetailView({
                       </div>
                       <div className="min-w-0">
                         <span className="text-[11px] font-bold text-[#8C6D32] uppercase tracking-wider block">
-                          ← Bài trước đó
+                          <UiText>← Bài trước đó</UiText>
                         </span>
                         <h4 className="text-xs sm:text-sm font-serif font-bold text-[#132A24] group-hover:text-[#0D4838] transition-colors truncate">
-                          {prevArticle.title}
+                          <TranslatedText>{prevArticle.title}</TranslatedText>
                         </h4>
                       </div>
                     </Link>
@@ -378,10 +384,10 @@ export function NewsDetailView({
                     >
                       <div className="min-w-0">
                         <span className="text-[11px] font-bold text-[#8C6D32] uppercase tracking-wider block">
-                          Bài tiếp theo →
+                          <UiText>Bài tiếp theo →</UiText>
                         </span>
                         <h4 className="text-xs sm:text-sm font-serif font-bold text-[#132A24] group-hover:text-[#0D4838] transition-colors truncate">
-                          {nextArticle.title}
+                          <TranslatedText>{nextArticle.title}</TranslatedText>
                         </h4>
                       </div>
                       <div className="w-10 h-10 rounded-xl bg-white border border-[#DFD8C8] group-hover:border-[#0D4838] flex items-center justify-center shrink-0 text-[#0D4838] shadow-2xs group-hover:translate-x-1 transition-transform">
@@ -398,14 +404,18 @@ export function NewsDetailView({
               <div className="p-6 rounded-2xl bg-[#F7F5EE]/80 border border-[#DFD8C8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D32] block">
-                    Cơ quan chủ quản & Bản quyền học thuật
+                    <UiText>Cơ quan chủ quản & Bản quyền học thuật</UiText>
                   </span>
                   <h4 className="font-serif font-bold text-base text-[#0D4838]">
-                    {article.author.organization || "Diễn đàn Kinh tế Di sản (HEF)"}
+                    <TranslatedText>
+                      {article.author.organization || "Diễn đàn Kinh tế Di sản (HEF)"}
+                    </TranslatedText>
                   </h4>
                   <p className="text-xs text-[#5C6E67]">
-                    Mọi trích dẫn khoa học xin vui lòng ghi rõ nguồn và tác giả theo quy chuẩn quốc
-                    tế.
+                    <TranslatedText>
+                      Mọi trích dẫn khoa học xin vui lòng ghi rõ nguồn và tác giả theo quy chuẩn
+                      quốc tế.
+                    </TranslatedText>
                   </p>
                 </div>
 
@@ -414,117 +424,78 @@ export function NewsDetailView({
                   onClick={handleCopyLink}
                   className="bg-[#0D4838] hover:bg-[#073327] text-white text-xs font-bold border border-[#C29B57]/40 shrink-0 cursor-pointer"
                 >
-                  {copied ? "Đã chép link" : "Trích dẫn bài viết"}
+                  <UiText>{copied ? "Đã chép link" : "Trích dẫn bài viết"}</UiText>
                 </Button>
               </div>
             </article>
-          </main>
+          </div>
 
-          {/* ====================================================== */}
-          {/* CỘT PHẢI (3.5 - 4 COLS): CÁC BÀI TIN TỨC KHÁC (STICKY)  */}
-          {/* ====================================================== */}
-          <aside className="lg:col-span-4 xl:col-span-4 2xl:col-span-3.5 space-y-6 lg:sticky lg:top-24">
-            {/* Header danh sách tin tức khác */}
-            <div className="p-5 rounded-2xl bg-white border border-[#DFD8C8] shadow-sm space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]/80">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#0D4838]/10 flex items-center justify-center text-[#0D4838]">
-                    <Layers className="w-4 h-4 text-[#C29B57]" />
+          <aside className="flex min-w-0 flex-col gap-5 print:hidden">
+            <section
+              aria-labelledby="news-sidebar-heading"
+              className="shrink-0 space-y-3 rounded-2xl border border-[#DFD8C8] bg-white p-4 shadow-sm sm:p-5"
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-[#DFD8C8]/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#0D4838]/10">
+                    <Layers className="size-4 text-[#C29B57]" aria-hidden="true" />
                   </div>
-                  <div>
-                    <h3 className="font-serif font-bold text-base text-[#0D4838]">
-                      Tin Tức & Nghiên Cứu Khác
-                    </h3>
-                    <p className="text-[11px] text-[#5C6E67]">
-                      Bấm vào bài viết để chuyển đọc ngay
-                    </p>
-                  </div>
+                  <h3
+                    id="news-sidebar-heading"
+                    className="font-serif text-base font-bold text-[#0D4838]"
+                  >
+                    <UiText>Tin Tức & Nghiên Cứu Khác</UiText>
+                  </h3>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0D4838] text-white">
-                  {fullArticlesList.length} bài
+                <span className="shrink-0 rounded-full bg-[#0D4838] px-2 py-0.5 text-[10px] font-bold text-white">
+                  {sidebarArticles.length}
+                  <UiText> bài</UiText>
                 </span>
               </div>
 
-              {/* Danh sách thẻ bài viết dạng cuộn dọc mượt mà */}
-              <div className="space-y-3 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
-                {fullArticlesList.map((item) => {
-                  const isCurrent = item.slug === article.slug;
-                  return (
+              <ul className="space-y-2">
+                {sidebarArticles.map((item) => (
+                  <li key={item.slug}>
                     <Link
-                      key={item.id}
-                      href={`/news/${item.slug}`}
-                      className={`group block p-3 rounded-xl border transition-all ${
-                        isCurrent
-                          ? "bg-[#0D4838]/8 border-[#0D4838] shadow-xs ring-1 ring-[#0D4838]/20"
-                          : "bg-[#F7F5EE]/60 hover:bg-[#F7F5EE] border-[#DFD8C8] hover:border-[#0D4838] shadow-2xs hover:shadow-xs"
-                      }`}
+                      href={"/news/" + item.slug}
+                      className="group flex items-start gap-3 rounded-xl border border-[#DFD8C8] bg-[#F7F5EE]/60 p-2.5 transition-colors hover:border-[#0D4838] hover:bg-[#F7F5EE] focus-visible:ring-2 focus-visible:ring-[#0D4838] focus-visible:outline-none"
                     >
-                      <div className="flex gap-3 items-start">
-                        {/* Ảnh thu nhỏ */}
-                        <div className="relative w-20 h-16 sm:w-22 sm:h-18 rounded-lg overflow-hidden shrink-0 bg-[#DFD8C8]/40 border border-[#DFD8C8]/60">
-                          <Image
-                            src={item.coverImage}
-                            alt={item.title}
-                            fill
-                            sizes="90px"
-                            className="object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                          {isCurrent && (
-                            <div className="absolute inset-0 bg-[#0D4838]/30 flex items-center justify-center">
-                              <span className="px-1.5 py-0.5 rounded-sm bg-[#0D4838] text-white text-[8px] font-bold">
-                                Đang đọc
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Thông tin nhanh */}
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <span
-                              className={`text-[10px] font-bold truncate ${
-                                isCurrent ? "text-[#0D4838]" : "text-[#8C6D32]"
-                              }`}
-                            >
-                              {item.categoryName}
-                            </span>
-                            <span className="text-[10px] text-[#5C6E67] shrink-0">
-                              {item.readingMinutes}p
-                            </span>
-                          </div>
-
-                          <h4
-                            className={`text-xs sm:text-sm font-serif font-bold line-clamp-2 leading-snug transition-colors ${
-                              isCurrent
-                                ? "text-[#0D4838]"
-                                : "text-[#132A24] group-hover:text-[#0D4838]"
-                            }`}
-                          >
-                            {item.title}
-                          </h4>
-
-                          <div className="flex items-center gap-1.5 text-[10px] text-[#5C6E67] pt-0.5">
-                            <Calendar className="w-3 h-3 text-[#C29B57]" />
-                            <span>{formatVietnameseDate(item.publishedAt)}</span>
-                          </div>
+                      <div className="relative h-15 w-20 shrink-0 overflow-hidden rounded-lg bg-[#DFD8C8]/40">
+                        <Image
+                          src={item.coverImage}
+                          alt=""
+                          fill
+                          sizes="80px"
+                          className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="truncate text-[10px] font-semibold text-[#8C6D32]">
+                          <TranslatedText>{item.categoryName}</TranslatedText>
+                        </p>
+                        <h4 className="line-clamp-2 font-serif text-xs leading-snug font-bold text-[#132A24] group-hover:text-[#0D4838] sm:text-sm">
+                          <TranslatedText>{item.title}</TranslatedText>
+                        </h4>
+                        <div className="flex items-center gap-1 text-[10px] text-[#5C6E67]">
+                          <Calendar className="size-3 shrink-0 text-[#C29B57]" aria-hidden="true" />
+                          <span>{formatVietnameseDate(item.publishedAt)}</span>
                         </div>
                       </div>
                     </Link>
-                  );
-                })}
-              </div>
+                  </li>
+                ))}
+              </ul>
 
-              {/* Nút quay về toàn bộ danh mục */}
-              <div className="pt-2 border-t border-[#DFD8C8]/80 text-center">
-                <Link
-                  href="/news"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D4838] hover:text-[#073327] hover:underline"
-                >
-                  <Newspaper className="w-3.5 h-3.5 text-[#C29B57]" />
-                  <span>Xem toàn bộ thư viện tin tức →</span>
-                </Link>
-              </div>
-            </div>
+              <Link
+                href="/news"
+                className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#0D4838]/15 bg-[#0D4838]/5 px-3 py-2 text-center text-sm font-bold text-[#0D4838] transition-colors hover:bg-[#0D4838] hover:text-white focus-visible:ring-2 focus-visible:ring-[#0D4838] focus-visible:outline-none"
+              >
+                <Newspaper className="size-4 shrink-0" aria-hidden="true" />
+                <UiText>Xem tin tức khác</UiText>
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </section>
+            <NewsSidebarAds />
           </aside>
         </div>
       </div>

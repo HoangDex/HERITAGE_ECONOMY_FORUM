@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
 import type { HeritageProject } from "../types/heritage.types";
+import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
 interface ProjectsDirectoryViewProps {
   initialProjects: HeritageProject[];
@@ -24,6 +25,8 @@ const PROJECT_GROUPS = [
 const ITEMS_PER_PAGE = 6;
 
 export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryViewProps) {
+  const language = useLanguage();
+  const translateLabel = (text: string) => language?.t(text) ?? text;
   const [selectedGroup, setSelectedGroup] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -95,7 +98,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
           setProjects(groupFiltered);
           setTotalItems(
             selectedGroup === "all"
-              ? json.meta?.pagination?.total ?? rawList.length
+              ? (json.meta?.pagination?.total ?? rawList.length)
               : groupFiltered.length
           );
         }
@@ -140,7 +143,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                     : "bg-white text-[#5A6B63] border border-[#DFD8C8] hover:border-[#0D4838]"
                 }`}
               >
-                {group.label}
+                <UiText>{group.label}</UiText>
               </button>
             ))}
           </div>
@@ -148,7 +151,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
           <div className="relative w-full md:w-72 shrink-0">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#5A6B63]" />
             <Input
-              placeholder="Tìm theo tên, địa phương..."
+              placeholder={translateLabel("Tìm theo tên, địa phương...")}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -165,7 +168,10 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
             <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {projects.map((proj) => (
                 <StaggerItem key={proj.id}>
-                  <Link href={`/projects/${proj.slug}`} className="group block h-full cursor-pointer">
+                  <Link
+                    href={`/projects/${proj.slug}`}
+                    className="group block h-full cursor-pointer"
+                  >
                     <InteractiveCard className="h-full">
                       <div className="border border-[#DFD8C8] bg-white hover:shadow-md transition-all h-full flex flex-col justify-between hover:border-[#0D4838] overflow-hidden rounded-xs">
                         {/* Project Image Banner */}
@@ -183,7 +189,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                             {/* Badges on Image */}
                             <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                               <Badge className="bg-[#0D4838] text-[#F7F5EE] text-[11px] font-semibold border border-white/20 rounded-xs">
-                                {proj.category}
+                                <TranslatedText>{proj.category}</TranslatedText>
                               </Badge>
                               <Badge
                                 className={`text-[10px] font-bold rounded-xs ${
@@ -192,27 +198,29 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                                     : "bg-[#C29B57] text-[#132A24]"
                                 }`}
                               >
-                                {proj.status}
+                                <TranslatedText>{proj.status}</TranslatedText>
                               </Badge>
                             </div>
 
                             {/* Location pin on image */}
                             <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-xs text-white/95 font-medium drop-shadow-sm">
                               <MapPin className="w-3.5 h-3.5 text-[#C29B57] shrink-0" />
-                              <span>{proj.location}</span>
+                              <span>
+                                <TranslatedText>{proj.location}</TranslatedText>
+                              </span>
                             </div>
                           </div>
                         ) : (
                           <div className="p-5 pb-0">
                             <div className="flex items-center justify-between gap-2">
                               <Badge className="bg-[#0D4838] text-white text-[11px] font-medium rounded-xs">
-                                {proj.category}
+                                <TranslatedText>{proj.category}</TranslatedText>
                               </Badge>
                               <Badge
                                 variant="outline"
                                 className="text-[10px] border-[#C29B57] text-[#0D4838] font-semibold rounded-xs"
                               >
-                                {proj.status}
+                                <TranslatedText>{proj.status}</TranslatedText>
                               </Badge>
                             </div>
                           </div>
@@ -220,11 +228,11 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
 
                         <div className="p-5 pb-3 space-y-2">
                           <h3 className="text-lg font-serif font-bold text-[#132A24] group-hover:text-[#0D4838] transition-colors leading-snug line-clamp-2">
-                            {proj.name}
+                            <TranslatedText>{proj.name}</TranslatedText>
                           </h3>
 
                           <p className="text-xs text-[#5A6B63] line-clamp-2 leading-relaxed">
-                            {proj.description}
+                            <TranslatedText>{proj.description}</TranslatedText>
                           </p>
                         </div>
 
@@ -236,12 +244,14 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                                 Doanh thu
                               </span>
                               <span className="text-xs font-bold text-[#0D4838] truncate block mt-0.5">
-                                {proj.economicMetrics.annualRevenue}
+                                <TranslatedText>
+                                  {proj.economicMetrics.annualRevenue}
+                                </TranslatedText>
                               </span>
                             </div>
                             <div>
                               <span className="block text-[10px] text-[#5A6B63] uppercase tracking-wider font-medium">
-                                Việc làm
+                                <UiText>Việc làm</UiText>
                               </span>
                               <span className="text-xs font-bold text-[#132A24] block mt-0.5">
                                 +{proj.economicMetrics.jobsCreated}
@@ -249,10 +259,12 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                             </div>
                             <div>
                               <span className="block text-[10px] text-[#5A6B63] uppercase tracking-wider font-medium">
-                                Quỹ bảo tồn
+                                <UiText>Quỹ bảo tồn</UiText>
                               </span>
                               <span className="text-xs font-bold text-[#9A783B] block mt-0.5">
-                                {proj.economicMetrics.conservationFundShare}
+                                <TranslatedText>
+                                  {proj.economicMetrics.conservationFundShare}
+                                </TranslatedText>
                               </span>
                             </div>
                           </div>
@@ -260,7 +272,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                           <div className="pt-2 flex items-center justify-between text-xs font-semibold text-[#0D4838]">
                             <span className="flex items-center gap-1">
                               <Sparkles className="w-3 h-3 text-[#C29B57]" />
-                              Xem hồ sơ & giải pháp
+                              <UiText>Xem hồ sơ & giải pháp</UiText>
                             </span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                           </div>
@@ -274,7 +286,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
           </div>
         ) : (
           <div className="p-12 text-center bg-white rounded-xs border border-[#DFD8C8] text-[#5A6B63] text-sm">
-            Không tìm thấy dự án nào phù hợp với bộ lọc tìm kiếm.
+            <UiText>Không tìm thấy dự án nào phù hợp với bộ lọc tìm kiếm.</UiText>
           </div>
         )}
 
@@ -282,8 +294,10 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
         {totalPages > 1 && (
           <div className="flex items-center justify-between pt-6 border-t border-[#DFD8C8]">
             <span className="text-xs text-[#5A6B63]">
-              Trang <strong className="text-[#132A24]">{currentPage}</strong> / {totalPages} (Tổng{" "}
-              {totalItems} dự án)
+              <UiText>Trang</UiText> <strong className="text-[#132A24]">{currentPage}</strong> /{" "}
+              {totalPages}
+              <UiText> (Tổng</UiText> {totalItems}
+              <UiText> dự án)</UiText>
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -293,7 +307,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                Trước
+                <UiText>Trước</UiText>
               </button>
               <button
                 type="button"
@@ -301,7 +315,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
               >
-                Sau
+                <UiText>Sau</UiText>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>

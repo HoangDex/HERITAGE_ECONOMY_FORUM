@@ -22,9 +22,5 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const project = await heritageService.getProjectBySlug(slug);
   if (!project) notFound();
 
-  return (
-    <div className="container mx-auto px-4 sm:px-8 py-10">
-      <HeritageDetail project={project} />
-    </div>
-  );
+  return <HeritageDetail project={project} />;
 }

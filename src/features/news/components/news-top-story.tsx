@@ -4,6 +4,7 @@ import { Clock, Calendar, ArrowRight, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatVietnameseDate } from "@/lib/format-date";
 import type { NewsItem } from "../types/news.types";
+import { UiText, TranslatedText, ContributorName } from "@/features/i18n/client";
 
 interface NewsTopStoryProps {
   featured: NewsItem;
@@ -29,7 +30,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
               />
               <div className="absolute top-4 left-4">
                 <Badge className="bg-[#0D4838] text-white font-semibold shadow-xs">
-                  {featured.categoryName}
+                  <TranslatedText>{featured.categoryName}</TranslatedText>
                 </Badge>
               </div>
             </div>
@@ -44,15 +45,18 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
-                  {featured.readingMinutes} phút đọc
+                  {featured.readingMinutes}
+                  <UiText> phút đọc</UiText>
                 </span>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#292929] group-hover:text-[#0D4838] transition-colors leading-snug">
-                {featured.title}
+                <TranslatedText>{featured.title}</TranslatedText>
               </h2>
 
-              <p className="text-sm text-[#5c554b] line-clamp-3 leading-relaxed">{featured.sapo}</p>
+              <p className="text-sm text-[#5c554b] line-clamp-3 leading-relaxed">
+                <TranslatedText>{featured.sapo}</TranslatedText>
+              </p>
 
               {/* Tags từ khóa */}
               {featured.tags && featured.tags.length > 0 && (
@@ -62,7 +66,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                       key={tag}
                       className="px-2 py-0.5 rounded-md bg-[#0D4838]/5 text-[#0D4838] text-[11px] font-medium"
                     >
-                      #{tag}
+                      #<TranslatedText>{tag}</TranslatedText>
                     </span>
                   ))}
                 </div>
@@ -72,10 +76,13 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
               <div className="pt-3.5 border-t border-[#dfd7c8]/70 flex items-center justify-between text-xs font-semibold text-[#0D4838]">
                 <span className="flex items-center gap-1.5 text-[#5c554b]">
                   <User className="w-3.5 h-3.5 text-[#C29B57]" />
-                  <span>{featured.author.name}</span>
+                  <span>
+                    <ContributorName>{featured.author.name}</ContributorName>
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1 font-bold group-hover:translate-x-1 transition-transform">
-                  Đọc toàn văn <ArrowRight className="w-3.5 h-3.5" />
+                  <UiText>Đọc toàn văn </UiText>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
             </div>
@@ -106,7 +113,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                     variant="outline"
                     className="border-[#C29B57]/60 text-[#0D4838] text-[10px] font-semibold px-2 py-0"
                   >
-                    {article.categoryName}
+                    <TranslatedText>{article.categoryName}</TranslatedText>
                   </Badge>
                   <span className="text-[10px] text-[#5c554b] shrink-0">
                     {formatVietnameseDate(article.publishedAt)}
@@ -114,18 +121,19 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                 </div>
 
                 <h3 className="text-xs sm:text-sm font-serif font-bold text-[#292929] group-hover:text-[#0D4838] transition-colors line-clamp-2 leading-snug">
-                  {article.title}
+                  <TranslatedText>{article.title}</TranslatedText>
                 </h3>
 
                 {article.sapo && (
                   <p className="text-[11px] text-[#5c554b] line-clamp-1 leading-normal">
-                    {article.sapo}
+                    <TranslatedText>{article.sapo}</TranslatedText>
                   </p>
                 )}
 
                 <div className="flex items-center gap-2 text-[10px] text-[#8C6D32] font-medium pt-0.5">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {article.readingMinutes} phút đọc
+                    <Clock className="w-3 h-3" /> {article.readingMinutes}
+                    <UiText> phút đọc</UiText>
                   </span>
                 </div>
               </div>

@@ -1,4 +1,5 @@
 import { Landmark, TrendingUp, Briefcase, Award } from "lucide-react";
+import { TranslatedText } from "@/features/i18n/client";
 
 export function EconomicStats() {
   const stats = [
@@ -38,14 +39,20 @@ export function EconomicStats() {
             className="p-5 rounded-xl border bg-card text-card-foreground shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                <TranslatedText>{item.label}</TranslatedText>
+              </span>
               <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Icon className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold tracking-tight text-foreground">{item.value}</div>
-              <div className="text-xs text-emerald-600 font-medium mt-1">{item.change}</div>
+              <div className="text-2xl font-bold tracking-tight text-foreground">
+                <TranslatedText>{item.value}</TranslatedText>
+              </div>
+              <div className="text-xs text-emerald-600 font-medium mt-1">
+                <TranslatedText>{item.change}</TranslatedText>
+              </div>
             </div>
           </div>
         );
