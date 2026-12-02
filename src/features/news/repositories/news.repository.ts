@@ -192,7 +192,6 @@ export class NewsRepository implements INewsRepository {
       const allArticles = await this.getAllArticles();
 
       const featured = this.resolveFeaturedArticle(allArticles, featuredNewsId);
-      const topSide = allArticles.filter((a) => a.slug !== featured.slug).slice(0, 4);
       const latest = allArticles.filter((a) => a.slug !== featured.slug);
       const newsPagination = await this.getPaginatedNews({ page: 1, limit: 6 });
 
@@ -200,7 +199,7 @@ export class NewsRepository implements INewsRepository {
         hero,
         featuredNewsId,
         featuredArticle: featured,
-        topSideArticles: topSide,
+        topSideArticles: latest.slice(0, 5),
         latestArticles: latest,
         categories: CATEGORIES,
         filterCategories,
@@ -208,7 +207,6 @@ export class NewsRepository implements INewsRepository {
       };
     } catch {
       const featured = MOCK_NEWS_ARTICLES.find((a) => a.isFeatured) || MOCK_NEWS_ARTICLES[0];
-      const topSide = MOCK_NEWS_ARTICLES.filter((a) => a.slug !== featured.slug).slice(0, 4);
       const latest = MOCK_NEWS_ARTICLES.filter((a) => a.slug !== featured.slug);
       const total = MOCK_NEWS_ARTICLES.length;
 
@@ -216,7 +214,7 @@ export class NewsRepository implements INewsRepository {
         hero: DEFAULT_HERO,
         featuredNewsId: "news_1",
         featuredArticle: featured,
-        topSideArticles: topSide,
+        topSideArticles: latest.slice(0, 5),
         latestArticles: latest,
         categories: CATEGORIES,
         filterCategories: DEFAULT_FILTER_CATEGORIES,

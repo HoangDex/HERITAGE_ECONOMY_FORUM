@@ -329,7 +329,7 @@ export function NewsPageView({ data: initialData }: NewsPageViewProps) {
       </PageHero>
 
       <div className="container mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-8 sm:py-14">
-        {/* Top Story Section (1 bài từ props.featured_news + 4 bài mới nhất) */}
+        {/* Top Story Section (1 bài từ props.featured_news + 5 bài mới nhất) */}
         <NewsTopStory featured={featuredArticle} topSide={initialData.topSideArticles} />
 
         {/* Khu vực Filter & Danh sách bài viết phân trang độc lập (chỉ re-render vùng này khi lọc) */}

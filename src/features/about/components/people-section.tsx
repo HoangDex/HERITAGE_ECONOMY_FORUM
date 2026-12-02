@@ -12,6 +12,7 @@ interface PeopleSectionProps {
   id: string;
   title: string;
   lead: Person;
+  leadTitle: string;
   groups: { title: string; people: Person[] }[];
   onOpenPersonModal: (person: Person) => void;
   fullView?: { href: string; label: string };
@@ -64,6 +65,7 @@ export function PeopleSection({
   id,
   title,
   lead,
+  leadTitle,
   groups,
   onOpenPersonModal,
   fullView,
@@ -91,7 +93,10 @@ export function PeopleSection({
         </div>
 
         <div className="mx-auto max-w-7xl space-y-6">
-          <div className="mx-auto w-full max-w-72">
+          <div className="mx-auto w-full max-w-72 space-y-3">
+            <h3 className="text-center text-sm font-semibold text-[#0D4838]">
+              <UiText>{leadTitle}</UiText>
+            </h3>
             <PersonCard person={lead} onOpen={onOpenPersonModal} featured />
           </div>
           {groups

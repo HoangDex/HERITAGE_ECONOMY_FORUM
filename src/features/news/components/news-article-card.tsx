@@ -14,7 +14,7 @@ interface NewsArticleCardProps {
 export function NewsArticleCard({ article }: NewsArticleCardProps) {
   return (
     <Link href={`/news/${article.slug}`} className="group block h-full">
-      <Card className="border border-[#dfd7c8] bg-white overflow-hidden shadow-xs hover:shadow-md transition-all h-full flex flex-col justify-between hover:border-[#0D4838]">
+      <Card className="h-full gap-0 border border-[#dfd7c8] bg-white py-0 shadow-xs transition-all hover:border-[#0D4838] hover:shadow-md">
         <div>
           <div className="relative aspect-16/10 w-full bg-[#dfd7c8]/40 overflow-hidden">
             <Image
@@ -54,7 +54,7 @@ export function NewsArticleCard({ article }: NewsArticleCardProps) {
           </CardContent>
         </div>
 
-        <div className="p-5 pt-0 border-t border-[#dfd7c8]/50 flex items-center justify-between text-xs font-semibold text-[#0D4838] mt-2">
+        <div className="mt-auto flex items-center justify-between border-t border-[#dfd7c8]/50 px-5 py-4 text-xs font-semibold text-[#0D4838]">
           <span className="truncate max-w-[140px] text-[#5c554b] font-normal">
             <ContributorName>{article.author.name}</ContributorName>
           </span>

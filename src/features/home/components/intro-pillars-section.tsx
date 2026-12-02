@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useRef, type ComponentProps } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,14 @@ interface IntroPillarsSectionProps {
   intro: QuickIntro;
   pillars: Pillar[];
 }
+
+const PILLAR_IMAGES: Partial<Record<number, string>> = {
+  1: "/images/pillars/research.webp",
+  2: "/images/pillars/dialogue.webp",
+  3: "/images/pillars/connection.webp",
+  4: "/images/pillars/recognition.webp",
+  5: "/images/pillars/development.webp",
+};
 
 export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps) {
   const language = useLanguage();
@@ -111,43 +120,60 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
 
             <div className="snap-x snap-proximity overflow-x-auto pt-1 pb-3 lg:overflow-visible">
               <StaggerContainer className="grid grid-flow-col auto-cols-[minmax(15rem,80%)] gap-4 sm:auto-cols-[minmax(15rem,36%)] lg:auto-cols-fr">
-                {pillars.map((pillar) => (
-                  <StaggerItem key={pillar.id} className="min-w-0 snap-start">
-                    <InteractiveCard className="group flex h-full flex-col justify-between rounded-xl border border-border bg-card p-5 transition-all hover:border-[#C29B57] hover:shadow-md lg:p-4 xl:p-5">
-                      <div>
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="w-10 h-10 rounded-lg bg-[#0D4838]/10 text-[#0D4838] dark:text-[#C29B57] flex items-center justify-center group-hover:bg-[#0D4838] group-hover:text-white transition-colors">
-                            <HefIcon
-                              name={pillar.iconName as ComponentProps<typeof HefIcon>["name"]}
-                              size="sm"
-                              variant="current"
+                {pillars.map((pillar) => {
+                  const image = PILLAR_IMAGES[Number(pillar.orderNumber)];
+
+                  return (
+                    <StaggerItem key={pillar.id} className="min-w-0 snap-start">
+                      <InteractiveCard className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-[#C29B57] hover:shadow-md">
+                        {image && (
+                          <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-muted">
+                            <Image
+                              src={image}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1024px) 20vw, (min-width: 640px) 36vw, 80vw"
+                              className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                             />
                           </div>
-                          <span className="text-xs font-mono font-bold text-[#C29B57]">
-                            <UiText>TRỤ CỘT </UiText>
-                            <TranslatedText>{pillar.orderNumber}</TranslatedText>
-                          </span>
+                        )}
+                        <div className="flex flex-1 flex-col justify-between p-5 lg:p-4 xl:p-5">
+                          <div>
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="w-10 h-10 rounded-lg bg-[#0D4838]/10 text-[#0D4838] dark:text-[#C29B57] flex items-center justify-center group-hover:bg-[#0D4838] group-hover:text-white transition-colors">
+                                <HefIcon
+                                  name={pillar.iconName as ComponentProps<typeof HefIcon>["name"]}
+                                  size="sm"
+                                  variant="current"
+                                />
+                              </div>
+                              <span className="text-xs font-mono font-bold text-[#C29B57]">
+                                <UiText>TRỤ CỘT </UiText>
+                                <TranslatedText>{pillar.orderNumber}</TranslatedText>
+                              </span>
+                            </div>
+
+                            <h3 className="text-base sm:text-lg font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors">
+                              <TranslatedText>{pillar.title}</TranslatedText>
+                            </h3>
+                            <p className="text-xs text-[#C29B57] font-semibold mb-2">
+                              <TranslatedText>{pillar.subtitle}</TranslatedText>
+                            </p>
+
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                              <TranslatedText>{pillar.description}</TranslatedText>
+                            </p>
+                          </div>
+
+                          <div className="mt-4 pt-2 border-t border-border/50 flex items-center gap-1.5 text-[11px] text-[#0D4838] dark:text-[#C29B57] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <UiText> Chuẩn mực thực thi HEF</UiText>
+                          </div>
                         </div>
-
-                        <h3 className="text-base sm:text-lg font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors">
-                          <TranslatedText>{pillar.title}</TranslatedText>
-                        </h3>
-                        <p className="text-xs text-[#C29B57] font-semibold mb-2">
-                          <TranslatedText>{pillar.subtitle}</TranslatedText>
-                        </p>
-
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          <TranslatedText>{pillar.description}</TranslatedText>
-                        </p>
-                      </div>
-
-                      <div className="mt-4 pt-2 border-t border-border/50 flex items-center gap-1.5 text-[11px] text-[#0D4838] dark:text-[#C29B57] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <UiText> Chuẩn mực thực thi HEF</UiText>
-                      </div>
-                    </InteractiveCard>
-                  </StaggerItem>
-                ))}
+                      </InteractiveCard>
+                    </StaggerItem>
+                  );
+                })}
               </StaggerContainer>
             </div>
           </div>

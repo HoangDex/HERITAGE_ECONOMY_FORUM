@@ -28,6 +28,7 @@ export function ExecutiveSection({
       title="Ban Điều Hành"
       className="border-b bg-[#F7F5EE]/40"
       lead={head}
+      leadTitle="Trưởng Ban Điều Hành"
       groups={[
         { title: "Các Phó Trưởng ban Điều hành", people: deputies },
         {

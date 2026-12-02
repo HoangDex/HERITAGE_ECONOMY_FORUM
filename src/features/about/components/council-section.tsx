@@ -26,6 +26,7 @@ export function CouncilSection({
       title="Hội Đồng Diễn Đàn"
       className="border-y bg-[#F7F5EE]/60"
       lead={president}
+      leadTitle="Chủ Tịch Hội Đồng"
       groups={[
         { title: "Các Phó Chủ tịch Hội đồng", people: vicePresidents },
         {

@@ -782,9 +782,10 @@ function SectionDashboardPreviewComponent({
       case "NEWS_TOP_STORY": {
         const featured =
           (propsData.featuredArticle as (typeof MOCK_NEWS_ARTICLES)[number]) || MOCK_NEWS_ARTICLES[0];
-        const topSide = (Array.isArray(propsData.topSideArticles) && propsData.topSideArticles.length > 0
-          ? propsData.topSideArticles
-          : MOCK_NEWS_ARTICLES.slice(1, 5)) as typeof MOCK_NEWS_ARTICLES;
+        const topSide =
+          Array.isArray(propsData.topSideArticles) && propsData.topSideArticles.length > 0
+            ? (propsData.topSideArticles as typeof MOCK_NEWS_ARTICLES)
+            : MOCK_NEWS_ARTICLES.filter((article) => article.slug !== featured.slug).slice(0, 5);
         return <NewsTopStory featured={featured} topSide={topSide} />;
       }
 

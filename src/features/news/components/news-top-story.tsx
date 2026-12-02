@@ -13,13 +13,13 @@ interface NewsTopStoryProps {
 
 export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* 1 bài nổi bật lớn bên trái (7 cols) */}
       <div className="lg:col-span-7">
-        <Link href={`/news/${featured.slug}`} className="group block">
-          <div className="bg-white rounded-2xl border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+        <Link href={`/news/${featured.slug}`} className="group block lg:h-full">
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-[#dfd7c8] bg-white shadow-xs transition-all hover:shadow-md lg:h-full">
             {/* Ảnh bìa bài nổi bật */}
-            <div className="relative aspect-16/9 w-full bg-[#dfd7c8]/40 overflow-hidden">
+            <div className="relative aspect-16/9 w-full shrink-0 overflow-hidden bg-[#dfd7c8]/40">
               <Image
                 src={featured.coverImage}
                 alt={featured.title}
@@ -36,7 +36,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
             </div>
 
             {/* Nội dung bài nổi bật */}
-            <div className="p-5 sm:p-6 space-y-3.5">
+            <div className="flex flex-1 flex-col gap-3.5 p-5 sm:p-6">
               <div className="flex items-center gap-3 text-xs text-[#5c554b]">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-[#C29B57]" />
@@ -73,7 +73,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
               )}
 
               {/* Tác giả & Link đọc toàn văn */}
-              <div className="pt-3.5 border-t border-[#dfd7c8]/70 flex items-center justify-between text-xs font-semibold text-[#0D4838]">
+              <div className="mt-auto flex items-center justify-between border-t border-[#dfd7c8]/70 pt-3.5 text-xs font-semibold text-[#0D4838]">
                 <span className="flex items-center gap-1.5 text-[#5c554b]">
                   <User className="w-3.5 h-3.5 text-[#C29B57]" />
                   <span>
@@ -90,11 +90,15 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
         </Link>
       </div>
 
-      {/* 4 bài nhỏ bên phải (5 cols) - Khoảng cách đều đặn, không bị giãn xa */}
-      <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-3.5">
+      {/* 5 bài nhỏ bên phải */}
+      <div className="flex flex-col gap-3 sm:gap-3.5 lg:col-span-5 lg:gap-3">
         {topSide.map((article) => (
-          <Link key={article.id} href={`/news/${article.slug}`} className="group block">
-            <div className="bg-white p-3.5 rounded-xl border border-[#dfd7c8] shadow-2xs hover:shadow-xs hover:border-[#0D4838] transition-all flex gap-3.5 items-start">
+          <Link
+            key={article.id}
+            href={`/news/${article.slug}`}
+            className={`group flex flex-col${topSide.length === 5 ? " lg:grow" : ""}`}
+          >
+            <div className="flex flex-1 items-start gap-3.5 rounded-xl border border-[#dfd7c8] bg-white p-3.5 shadow-2xs transition-all hover:border-[#0D4838] hover:shadow-xs lg:items-center lg:py-2.5">
               {/* Ảnh thu nhỏ tỉ lệ 4/3 */}
               <div className="relative w-24 sm:w-28 aspect-4/3 rounded-lg overflow-hidden shrink-0 bg-[#dfd7c8]/40 border border-[#dfd7c8]/50">
                 <Image
