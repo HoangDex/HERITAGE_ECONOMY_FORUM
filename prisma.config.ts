@@ -11,7 +11,12 @@ if (typeof process.loadEnvFile === "function") {
 
 export default defineConfig({
   schema: "src/prisma",
+  migrations: {
+    path: "src/prisma/migrations-postgresql",
+    seed: "tsx --env-file-if-exists=.env src/prisma/seed.ts",
+  },
   datasource: {
-    url: process.env.DATABASE_URL || "mysql://root:root@localhost:3306/heritage_economy_forum_db",
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL || undefined,
   },
 });

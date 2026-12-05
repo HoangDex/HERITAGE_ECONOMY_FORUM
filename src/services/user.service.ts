@@ -30,7 +30,7 @@ export class UserService {
         email: data.email,
         name: data.name,
         passwordHash: data.passwordHash,
-        role: data.role || "ADMIN",
+        role: data.role ?? "MANAGER",
         organization: data.organization,
         avatarUrl: data.avatarUrl,
         bio: data.bio,

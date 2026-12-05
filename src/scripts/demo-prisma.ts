@@ -1,7 +1,7 @@
 import { prismaService, userService, postService, heritageService } from "@/services";
 
 /**
- * Script mẫu kiểm thử và minh họa toàn bộ Prisma 7 Services + MySQL Pool
+ * Script mẫu kiểm thử và minh họa toàn bộ Prisma 7 Services + PostgreSQL Pool
  * Chạy bằng lệnh: pnpm exec tsx src/scripts/demo-prisma.ts
  */
 async function runPrismaDemo() {
@@ -9,18 +9,18 @@ async function runPrismaDemo() {
   console.log("🚀 DEMO PRISMA 7 & MYSQL CONNECTION POOL SERVICES");
   console.log("==================================================\n");
 
-  // 1. Kiểm tra trạng thái kết nối MySQL Pool
+  // 1. Kiểm tra trạng thái kết nối PostgreSQL Pool
   console.log("1️⃣  Kiểm tra kết nối Pool Database:");
   const health = await prismaService.healthCheck();
   console.log(
     "   - Trạng thái kết nối:",
-    health.connected ? "✅ Thành công" : "⚠️ Chưa kết nối MySQL Server"
+    health.connected ? "✅ Thành công" : "⚠️ Chưa kết nối PostgreSQL Server"
   );
   console.log("   - Thông số Pool:", health.poolStatus);
   if (health.error) {
     console.log("   - Ghi chú lỗi:", health.error);
     console.log(
-      "   👉 Vui lòng khởi động MySQL và cấu hình DATABASE_URL trong .env để chạy các bước tiếp theo.\n"
+      "   👉 Vui lòng khởi động PostgreSQL và cấu hình DATABASE_URL trong .env để chạy các bước tiếp theo.\n"
     );
     return;
   }

@@ -5,6 +5,7 @@ model Guest {
     organization String? @db.VarChar(200)
     avatar       String? @db.VarChar(255)
     quote        String? @db.Text
+    forumSessions ForumSession[]
 
     @@map("guests")
 }

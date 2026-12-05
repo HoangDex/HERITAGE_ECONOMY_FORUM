@@ -1,190 +1,72 @@
-import net from "node:net";
 import { PrismaClient } from "@prisma/client";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import mariadb, { type Pool } from "mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import { getPostgresConnectionOptions } from "./postgres-connection.mjs";
+
+type Database = {
+  client: PrismaClient;
+  pool: Pool;
+  retryAfter: number;
+};
 
 declare global {
-  var __prisma: PrismaClient | undefined;
-  var __mysqlPool: Pool | undefined;
-  var __prismaVersion: number | undefined;
-  var __dbLastFailureTimestamp: number | undefined;
-  var __dbLastSuccessTimestamp: number | undefined;
-  var __dbProbePromise: Promise<boolean> | undefined;
+  var __hefPostgres: Database | undefined;
 }
 
-const PRISMA_SINGLETON_VERSION = 2;
-
-const CIRCUIT_BREAKER_COOLDOWN_MS = 30000; // 30 giây ngắt mạch nếu CSDL offline
-const SUCCESS_CACHE_MS = 5000; // 5 giây cache trạng thái healthy
-
-/**
- * Kiểm tra trạng thái sức khỏe kết nối CSDL (Circuit Breaker)
- * Trả về false nếu vừa có lỗi kết nối trong 30 giây qua, giúp kích hoạt fallback in-memory tức thời
- */
-export function isDatabaseHealthy(): boolean {
-  const lastFailure = global.__dbLastFailureTimestamp || 0;
-  if (lastFailure === 0) return true;
-  return Date.now() - lastFailure > CIRCUIT_BREAKER_COOLDOWN_MS;
-}
-
-export function recordDatabaseSuccess(): void {
-  global.__dbLastFailureTimestamp = 0;
-  global.__dbLastSuccessTimestamp = Date.now();
-}
-
-export function recordDatabaseFailure(): void {
-  global.__dbLastFailureTimestamp = Date.now();
-  global.__dbLastSuccessTimestamp = 0;
-}
-
-function getDbConfig() {
-  const rawUrl =
-    process.env.DATABASE_URL ||
-    `mysql://${process.env.DATABASE_USER || "root"}:${process.env.DATABASE_PASSWORD || "root"}@${process.env.DATABASE_HOST || "localhost"}:${process.env.DATABASE_PORT || 3306}/${process.env.DATABASE_NAME || "heritage_economy_forum_db"}`;
-
-  try {
-    const parsed = new URL(
-      rawUrl.replace(/^mariadb:\/\//i, "http://").replace(/^mysql:\/\//i, "http://")
-    );
-    return {
-      host: parsed.hostname || "localhost",
-      port: parsed.port ? Number(parsed.port) : 3306,
-      user: decodeURIComponent(parsed.username || "root"),
-      password: decodeURIComponent(parsed.password || "root"),
-      database: parsed.pathname.replace(/^\//, "") || "heritage_economy_forum_db",
-    };
-  } catch {
-    return {
-      host: process.env.DATABASE_HOST || "localhost",
-      port: Number(process.env.DATABASE_PORT) || 3306,
-      user: process.env.DATABASE_USER || "root",
-      password: process.env.DATABASE_PASSWORD || "root",
-      database: process.env.DATABASE_NAME || "heritage_economy_forum_db",
-    };
-  }
-}
-
-function checkTcpPort(host: string, port: number, timeoutMs = 250): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = new net.Socket();
-    let settled = false;
-    const finish = (ok: boolean) => {
-      if (settled) return;
-      settled = true;
-      socket.destroy();
-      resolve(ok);
-    };
-    socket.setTimeout(timeoutMs);
-    socket.once("connect", () => finish(true));
-    socket.once("timeout", () => finish(false));
-    socket.once("error", () => finish(false));
-    socket.connect(port, host);
+function createDatabase(): Database {
+  const limit = Number(process.env.DATABASE_CONNECTION_LIMIT);
+  const connectionString =
+    process.env.DATABASE_URL || "postgresql://postgres@127.0.0.1:5432/heritage_economy_forum";
+  const pool = new Pool({
+    ...getPostgresConnectionOptions(connectionString),
+    max: Number.isInteger(limit) && limit > 0 ? limit : process.env.VERCEL ? 2 : 10,
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 10_000,
   });
-}
+  const adapter = new PrismaPg(pool);
+  const client = new PrismaClient({ adapter });
+  const database: Database = { client, pool, retryAfter: 0 };
 
-async function ensureDatabaseReachable(): Promise<boolean> {
-  if (!isDatabaseHealthy()) {
-    return false;
-  }
-
-  const lastSuccess = global.__dbLastSuccessTimestamp || 0;
-  if (lastSuccess > 0 && Date.now() - lastSuccess < SUCCESS_CACHE_MS) {
-    return true;
-  }
-
-  if (!global.__dbProbePromise) {
-    const { host, port } = getDbConfig();
-    global.__dbProbePromise = checkTcpPort(host, port, 250)
-      .then((ok) => {
-        if (ok) {
-          recordDatabaseSuccess();
-        } else {
-          recordDatabaseFailure();
-        }
-        return ok;
-      })
-      .finally(() => {
-        global.__dbProbePromise = undefined;
-      });
-  }
-
-  return global.__dbProbePromise;
-}
-
-/**
- * Phân tích cấu hình và khởi tạo MySQL / MariaDB Connection Pool
- */
-function createMySQLPool(): Pool {
-  const cfg = getDbConfig();
-  return mariadb.createPool({
-    host: cfg.host,
-    port: cfg.port,
-    user: cfg.user,
-    password: cfg.password,
-    database: cfg.database,
-    acquireTimeout: 1000,
-    connectTimeout: 1000,
-    connectionLimit: Number(process.env.DATABASE_CONNECTION_LIMIT) || 10,
-  });
-}
-
-/**
- * Khởi tạo Prisma Client v7 sử dụng Adapter Pool MySQL (PrismaMariaDb)
- */
-function createPrismaClient(): { client: PrismaClient; pool: Pool } {
-  const pool = global.__mysqlPool ?? createMySQLPool();
-  const adapter = new PrismaMariaDb(pool);
-
-  const rawClient = new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === "development" ? ["warn"] : [],
+  pool.on("error", () => {
+    database.retryAfter = Date.now() + 5_000;
   });
 
-  // Tích hợp Circuit Breaker + Single-Flight TCP Probe thông qua Query Extensions của Prisma 7
-  const client = (rawClient as unknown as { $extends: (ext: unknown) => PrismaClient }).$extends({
+  database.client = client.$extends({
     query: {
       $allModels: {
-        async $allOperations({
-          query,
-          args,
-        }: {
-          query: (args: unknown) => Promise<unknown>;
-          args: unknown;
-        }) {
-          const reachable = await ensureDatabaseReachable();
-          if (!reachable) {
-            throw new Error(
-              "DATABASE_CIRCUIT_BREAKER_OPEN: CSDL đang ở trạng thái ngắt mạch (Offline)"
-            );
+        async $allOperations({ query, args }) {
+          if (database.retryAfter > Date.now()) {
+            throw new Error("DATABASE_CIRCUIT_BREAKER_OPEN");
           }
           try {
-            const res = await query(args);
-            recordDatabaseSuccess();
-            return res;
+            const result = await query(args);
+            database.retryAfter = 0;
+            return result;
           } catch (error) {
-            recordDatabaseFailure();
+            if (typeof error === "object" && error && "code" in error
+              && ["P1000", "P1001", "P1002", "P1011", "P1017", "P2024", "P2037", "ECONNREFUSED", "ETIMEDOUT"].includes(String(error.code))) {
+              database.retryAfter = Date.now() + 5_000;
+            }
             throw error;
           }
         },
       },
     },
-  }) as PrismaClient;
+  }) as unknown as PrismaClient;
 
-  return { client, pool };
+  return database;
 }
 
-const { client: prismaInstance, pool: poolInstance } =
-  global.__prisma &&
-  global.__mysqlPool &&
-  global.__prismaVersion === PRISMA_SINGLETON_VERSION
-    ? { client: global.__prisma, pool: global.__mysqlPool }
-    : createPrismaClient();
+const database = global.__hefPostgres ?? createDatabase();
+global.__hefPostgres = database;
 
-global.__prisma = prismaInstance;
-global.__mysqlPool = poolInstance;
-global.__prismaVersion = PRISMA_SINGLETON_VERSION;
+export const prisma = database.client;
+export const postgresPool = database.pool;
 
-export const prisma = prismaInstance;
-export const mysqlPool = poolInstance;
+export async function checkDatabaseConnection(): Promise<void> {
+  await postgresPool.query("SELECT 1");
+  database.retryAfter = 0;
+}
+
 export { PrismaClient };
 export default prisma;

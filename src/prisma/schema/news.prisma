@@ -40,7 +40,7 @@ model NewsContent {
   newsId          String   @unique
   news            News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
   contentJson     Json // Cây khối JSON xuất từ CKEditor (Headings, Paragraphs, Quotes, Figures)
-  contentHtml     String   @db.LongText // HTML biên dịch sẵn cho SEO
+  contentHtml     String   @db.Text // HTML biên dịch sẵn cho SEO
   tableOfContents Json? // Mục lục tự động [{ anchor, title, level }]
   footnotes       Json? // Chú thích cuối bài
   updatedAt       DateTime @updatedAt

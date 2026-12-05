@@ -1,24 +1,11 @@
 import { prisma, prismaService } from "./prisma.service";
 import { INITIAL_HERITAGE_PROJECTS } from "../lib/mock-data";
 import { DEFAULT_HEF_PAGES } from "../features/pages/data/default-pages.data";
+import { sectionsToPageProps } from "../features/pages/types/page.types";
+import { MOCK_NEWS_ARTICLES } from "../features/news/data/news-fallback.data";
 
 async function main() {
   console.log("🌱 Bắt đầu gieo mầm dữ liệu mẫu (Seeding Database)...");
-
-  // 1. Tạo 1 Admin duy nhất quản lý website CMS HEF
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@hef.vn" },
-    update: {},
-    create: {
-      email: "admin@hef.vn",
-      name: "Ban Quản Trị Hệ Thống HEF",
-      role: "ADMIN",
-      organization: "Hội Di sản Văn hóa Việt Nam & HEI",
-      bio: "Quản trị viên chuyên trách hệ thống CMS Diễn đàn Kinh tế Di sản Việt Nam.",
-    },
-  });
-
-  console.log(`✅ Đã tạo tài khoản Admin duy nhất: ${admin.email} (${admin.name}).`);
 
   // 2. Tạo ProjectCategory (id Int tự tăng, chỉ gồm id và name) & Projects mẫu
   const projectCategoryMap = new Map<string, number>();
@@ -79,7 +66,9 @@ async function main() {
       },
     });
   }
-  console.log(`✅ Đã tạo ${INITIAL_HERITAGE_PROJECTS.length} dự án kinh tế di sản mẫu (model Project & ProjectCategory).`);
+  console.log(
+    `✅ Đã tạo ${INITIAL_HERITAGE_PROJECTS.length} dự án kinh tế di sản mẫu (model Project & ProjectCategory).`
+  );
 
   // 3. Khởi tạo Danh mục Đối tác & Tổ chức (Organizations)
   const organizationsData = [
@@ -205,122 +194,38 @@ async function main() {
   console.log(`✅ Đã khởi tạo ${organizationsData.length} Tổ chức/Đối tác dùng chung.`);
 
   // 4. Khởi tạo Chuyên mục & Tin tức (News & Categories - Category chỉ có id Int tự tăng và name)
-  const catActivity = await prisma.category.upsert({
-    where: { id: 1 },
-    update: { name: "Hoạt Động Diễn Đàn" },
-    create: {
-      id: 1,
-      name: "Hoạt Động Diễn Đàn",
-    },
-  });
+  const categories = ["Hoạt động Diễn đàn", "Nghiên cứu & Chính sách", "Kinh tế Di sản"];
+  for (const [index, name] of categories.entries()) {
+    const id = index + 1;
+    await prisma.category.upsert({ where: { id }, update: {}, create: { id, name } });
+  }
 
-  const catPolicy = await prisma.category.upsert({
-    where: { id: 2 },
-    update: { name: "Chính Sách & Nghiên Cứu" },
-    create: {
-      id: 2,
-      name: "Chính Sách & Nghiên Cứu",
-    },
-  });
-
-  const catPractice = await prisma.category.upsert({
-    where: { id: 3 },
-    update: { name: "Mô Hình & Thực Tiễn" },
-    create: {
-      id: 3,
-      name: "Mô Hình & Thực Tiễn",
-    },
-  });
-
-  const catResearch = catPolicy;
-  void catActivity;
-
-  const newsData = [
-    {
-      id: "news_feat_1",
-      title:
-        "Khung Thể Chế Đối Tác Công Tư (PPP) Trong Bảo Tồn Di Sản: Cơ Hội Cho Doanh Nghiệp Trách Nhiệm",
-      slug: "cong-bo-khung-huong-dan-ppp-di-san",
-      excerpt:
-        "Văn kiện quan trọng tháo gỡ nút thắt về vốn và cơ chế chuyển nhượng quyền khai thác dịch vụ di sản có thời hạn, bảo đảm quyền giám sát của nhà nước và cộng đồng.",
-      categoryId: catPolicy.id,
-      authorName: "GS.TS. Trần Quốc Vượng",
-      authorTitle: "Chủ tịch Hội đồng Khoa học HEF",
-      readingTimeMinutes: 6,
-      coverImageUrl:
-        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&h=500&q=80",
-    },
-    {
-      id: "news_lat_1",
-      title: "UNESCO Đánh Giá Cao Mô Hình Kinh Tế Sinh Kế Tại Quần Thể Danh Thắng Tràng An",
-      slug: "unesco-danh-gia-cao-mo-hinh-trang-an",
-      excerpt:
-        "Hơn 10.000 người dân vùng lõi di sản được đào tạo và làm việc trực tiếp trong ngành dịch vụ sinh thái.",
-      categoryId: catPractice.id,
-      authorName: "Ban Thư ký HEF",
-      authorTitle: "Viện Kinh tế Di sản",
-      readingTimeMinutes: 5,
-      coverImageUrl:
-        "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&h=400&q=80",
-    },
-    {
-      id: "news_lat_2",
-      title: "Họp Báo Khởi Động Chuỗi Tọa Đàm 'Kinh Tế Sáng Tạo Từ Di Sản Thủ Công Mỹ Nghệ'",
-      slug: "hop-bao-khoi-dong-toa-dam-thu-cong",
-      excerpt:
-        "Quy tụ 20 nghệ nhân tiêu biểu và các nhà thiết kế trẻ đương đại cùng giải bài toán thương mại hóa bản sắc.",
-      categoryId: catResearch.id,
-      authorName: "KTS. Lê Hoàng Phương",
-      authorTitle: "Chuyên gia Đô thị Di sản",
-      readingTimeMinutes: 4,
-      coverImageUrl:
-        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&h=400&q=80",
-    },
-    {
-      id: "news_lat_3",
-      title: "Ứng Dụng Bản Đồ Số Di Sản GIS Phục Vụ Quy Hoạch Và Thu Hút Đầu Tư Du Lịch",
-      slug: "ung-dung-ban-do-so-gis-di-san",
-      excerpt:
-        "Số hóa hơn 3.000 điểm di tích xếp hạng cấp quốc gia trên nền tảng bản đồ số tương tác mở.",
-      categoryId: catResearch.id,
-      authorName: "Nhóm Dự án HEF",
-      authorTitle: "Trung tâm Dữ liệu Di sản",
-      readingTimeMinutes: 5,
-      coverImageUrl:
-        "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=600&h=400&q=80",
-    },
-  ];
-
-  for (const n of newsData) {
+  for (const article of MOCK_NEWS_ARTICLES) {
     await prisma.news.upsert({
-      where: { slug: n.slug },
-      update: {
-        title: n.title,
-        excerpt: n.excerpt,
-        categoryId: n.categoryId,
-        authorName: n.authorName,
-        authorTitle: n.authorTitle,
-        readingTimeMinutes: n.readingTimeMinutes,
-        status: "PUBLISHED",
-        coverImageUrl: n.coverImageUrl,
-        publishedAt: new Date(),
-      },
+      where: { slug: article.slug },
+      update: {},
       create: {
-        id: n.id,
-        title: n.title,
-        slug: n.slug,
-        excerpt: n.excerpt,
-        categoryId: n.categoryId,
-        authorName: n.authorName,
-        authorTitle: n.authorTitle,
-        readingTimeMinutes: n.readingTimeMinutes,
+        id: article.id,
+        slug: article.slug,
+        title: article.title,
+        excerpt: article.sapo,
         status: "PUBLISHED",
-        coverImageUrl: n.coverImageUrl,
-        publishedAt: new Date(),
+        categoryId: Number(article.categoryId),
+        coverImageUrl: article.coverImage,
+        authorName: article.author.name,
+        authorTitle: article.author.title,
+        readingTimeMinutes: article.readingMinutes,
+        publishedAt: new Date(article.publishedAt),
+        contentDetail: {
+          create: {
+            contentHtml: article.content,
+            contentJson: (article.contentJson || {}) as object,
+          },
+        },
       },
     });
   }
-  console.log(`✅ Đã khởi tạo ${newsData.length} Tin tức / Bài viết mẫu.`);
+  console.log(`Đã khởi tạo ${MOCK_NEWS_ARTICLES.length} bài viết mẫu.`);
 
   // 5. Khởi tạo Khách mời / Diễn giả (Guests)
   const guestsData = [
@@ -394,16 +299,16 @@ async function main() {
   for (const p of DEFAULT_HEF_PAGES) {
     await prisma.page.upsert({
       where: { slug: p.slug },
-      update: {
-        name: p.name,
-        props: p.props as object,
-        isPublished: p.isPublished,
-      },
+      update: {},
       create: {
         id: p.id,
         slug: p.slug,
         name: p.name,
-        props: p.props as object,
+        props: sectionsToPageProps(p.sections) as object,
+        title: p.title,
+        description: p.description,
+        seoProps: p.seoProps as object | undefined,
+        sortOrder: p.order,
         isPublished: p.isPublished,
       },
     });
@@ -411,12 +316,29 @@ async function main() {
   console.log(
     `✅ Đã khởi tạo ${DEFAULT_HEF_PAGES.length} Trang CMS với cấu trúc props (JSON chia theo từng section và mảng ids).`
   );
+
+  // PostgreSQL does not advance sequences when seed rows use explicit IDs.
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`LOCK TABLE "categories", "guests", "project_categories" IN SHARE ROW EXCLUSIVE MODE`;
+    await tx.$queryRaw`
+      SELECT setval('categories_id_seq', GREATEST(last_value, (SELECT MAX(id) FROM "categories")))
+      FROM "categories_id_seq"
+    `;
+    await tx.$queryRaw`
+      SELECT setval('guests_id_seq', GREATEST(last_value, (SELECT MAX(id) FROM "guests")))
+      FROM "guests_id_seq"
+    `;
+    await tx.$queryRaw`
+      SELECT setval('project_categories_id_seq', GREATEST(last_value, (SELECT MAX(id) FROM "project_categories")))
+      FROM "project_categories_id_seq"
+    `;
+  });
 }
 
 main()
   .catch((e) => {
     console.error("❌ Lỗi khi seed dữ liệu:", e);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prismaService.disconnect();

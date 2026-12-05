@@ -2,7 +2,11 @@ model Page {
   id          String    @id @default(cuid())
   slug        String    @unique @db.VarChar(150)
   name        String    @db.VarChar(150)
+  title       String?   @db.VarChar(255)
+  description String?   @db.Text
   props       Json?
+  seoProps    Json?
+  sortOrder   Int?
   isPublished Boolean   @default(false)
 
   createdAt DateTime @default(now())
