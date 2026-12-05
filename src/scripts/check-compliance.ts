@@ -178,25 +178,25 @@ checkRule(4, "Chuẩn Prisma 7 (Datasource URL trong prisma.config.ts & Multi-fi
   };
 });
 
-// 5. Kiểm tra MariaDB Connection Pool và Singleton Prisma Client
-checkRule(5, "MariaDB Pool Adapter & Singleton Prisma Client", () => {
+// 5. Kiểm tra PostgreSQL Connection Pool và Singleton Prisma Client
+checkRule(5, "PostgreSQL Pool Adapter & Singleton Prisma Client", () => {
   const prismaClientPath = path.join(process.cwd(), "src/lib/prisma.ts");
   if (!fs.existsSync(prismaClientPath))
     return { passed: false, details: "Không tìm thấy src/lib/prisma.ts" };
 
   const content = fs.readFileSync(prismaClientPath, "utf-8");
-  const usesAdapter = content.includes("@prisma/adapter-mariadb");
-  const usesPool = content.includes("createPool");
+  const usesAdapter = content.includes("@prisma/adapter-pg");
+  const usesPool = content.includes("new Pool(");
 
   if (!usesAdapter || !usesPool) {
     return {
       passed: false,
-      details: "src/lib/prisma.ts chưa sử dụng adapter-mariadb kết hợp pool.",
+      details: "src/lib/prisma.ts chưa sử dụng adapter-pg kết hợp pool.",
     };
   }
   return {
     passed: true,
-    details: "Singleton Prisma Client kết nối chuẩn MariaDB Connection Pool.",
+    details: "Singleton Prisma Client kết nối chuẩn PostgreSQL Connection Pool.",
   };
 });
 
@@ -303,31 +303,30 @@ checkRule(9, "Kiến trúc Dynamic Sections JSON CMS & Dashboard Admin", () => {
   };
 });
 
-// 10. Kiểm tra Định Dạng Giờ Việt Nam (GMT+7) và Cổng Đăng Nhập SSO
-checkRule(10, "Chuẩn Thời Gian Việt Nam (GMT+7) & Cổng Đăng Nhập SSO", () => {
+// 10. Kiểm tra giờ Việt Nam và đăng nhập CMS
+checkRule(10, "Giờ Việt Nam (GMT+7) và đăng nhập CMS", () => {
   const formatDatePath = path.join(process.cwd(), "src/lib/format-date.ts");
-  const loginFormPath = path.join(process.cwd(), "src/features/auth/components/login-form.tsx");
+  const sessionPath = path.join(process.cwd(), "src/features/auth/services/cms-session.ts");
 
   if (!fs.existsSync(formatDatePath))
     return { passed: false, details: "Thiếu src/lib/format-date.ts" };
-  if (!fs.existsSync(loginFormPath)) return { passed: false, details: "Thiếu login-form.tsx" };
+  if (!fs.existsSync(sessionPath)) return { passed: false, details: "Thiếu cấu hình phiên đăng nhập CMS." };
 
   const formatDateContent = fs.readFileSync(formatDatePath, "utf-8");
-  const loginContent = fs.readFileSync(loginFormPath, "utf-8");
+  const sessionContent = fs.readFileSync(sessionPath, "utf-8");
 
   const hasVNTime =
     formatDateContent.includes("Asia/Ho_Chi_Minh") || formatDateContent.includes("+07:00");
-  const hasSSO = loginContent.includes("VNeID") && loginContent.includes("Cơ quan Nhà nước");
 
   if (!hasVNTime)
     return { passed: false, details: "format-date.ts chưa cấu hình múi giờ Asia/Ho_Chi_Minh." };
-  if (!hasSSO)
-    return { passed: false, details: "login-form.tsx thiếu cổng đăng nhập SSO VNeID / CQNN." };
+  if (!sessionContent.includes("httpOnly: true") || !sessionContent.includes("sameSite:")) {
+    return { passed: false, details: "Phiên đăng nhập CMS cần cookie HttpOnly và SameSite." };
+  }
 
   return {
     passed: true,
-    details:
-      "Định dạng ngày giờ GMT+7 chuẩn xác. Cổng SSO VNeID, CQNN, Enterprise tích hợp sẵn sàng.",
+    details: "Đã có múi giờ Việt Nam và thuộc tính cookie phiên đăng nhập CMS.",
   };
 });
 

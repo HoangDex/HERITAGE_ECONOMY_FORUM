@@ -10,9 +10,12 @@
 
 # Testing & Coverage
 /coverage
+/playwright-report/
+/test-results/
 
 # Next.js build outputs
 /.next/
+/.next-e2e/
 /out/
 /build
 
@@ -24,6 +27,9 @@
 .env.production.local
 # Do not ignore .env.example
 !.env.example
+
+# Local PostgreSQL data and credentials
+/.postgres-local/
 
 # Debug and Logs
 npm-debug.log*
