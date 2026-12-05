@@ -1,8 +1,10 @@
 "use server";
 
-import { loginSchema, registerSchema, LoginInput, RegisterInput } from "../schemas/auth-schema";
+import { loginSchema, type LoginInput } from "../schemas/auth-schema";
 import type { ApiResponse } from "@/types";
 import type { User } from "../types/auth";
+import { redirect } from "next/navigation";
+import { createCmsSession, removeCmsSession } from "../services/cms-session";
 
 export async function loginAction(values: LoginInput): Promise<ApiResponse<User>> {
   const validated = loginSchema.safeParse(values);
@@ -13,44 +15,23 @@ export async function loginAction(values: LoginInput): Promise<ApiResponse<User>
     };
   }
 
-  // Placeholder server action logic
-  const mockUser: User = {
-    id: "usr_1",
-    name: "Nguyễn Văn Hùng",
-    email: values.email,
-    role: "expert",
-    organization: "Viện Nghiên cứu Di sản Văn hóa",
-    createdAt: new Date().toISOString(),
-  };
-
-  return {
-    success: true,
-    data: mockUser,
-    message: "Đăng nhập thành công",
-  };
+  try {
+    const account = await createCmsSession(validated.data.email, validated.data.password);
+    if (!account) return { success: false, error: "Email hoặc mật khẩu không chính xác" };
+    return {
+      success: true,
+      data: {
+        ...account,
+        role: account.role === "ADMIN" ? "admin" : "manager",
+        createdAt: account.createdAt.toISOString(),
+      },
+    };
+  } catch {
+    return { success: false, error: "CMS hiện không kết nối được cơ sở dữ liệu" };
+  }
 }
 
-export async function registerAction(values: RegisterInput): Promise<ApiResponse<User>> {
-  const validated = registerSchema.safeParse(values);
-  if (!validated.success) {
-    return {
-      success: false,
-      error: validated.error.issues[0]?.message || "Dữ liệu không hợp lệ",
-    };
-  }
-
-  const newUser: User = {
-    id: "usr_" + Math.random().toString(36).substring(2, 9),
-    name: values.name,
-    email: values.email,
-    role: "user",
-    organization: values.organization || "Thành viên cộng đồng",
-    createdAt: new Date().toISOString(),
-  };
-
-  return {
-    success: true,
-    data: newUser,
-    message: "Đăng ký tài khoản thành công",
-  };
+export async function logoutCmsAction(): Promise<void> {
+  await removeCmsSession();
+  redirect("/login");
 }

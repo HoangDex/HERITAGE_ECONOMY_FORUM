@@ -1,178 +1,161 @@
 "use client";
 
-import React from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Dialog } from "@base-ui/react/dialog";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { HefIcon, type IconName } from "@/components/icons/hef-icon";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { logoutCmsAction } from "@/features/auth/actions/auth-actions";
+import { cmsRoleLabels, type CmsRole } from "@/features/auth/types/auth";
+import { cn } from "@/lib/utils";
 
-interface PageNavItem {
-  id: string;
-  name: string;
-  slug: string;
-  iconName: IconName;
+interface AdminSidebarProps {
+  user: { name: string; role: CmsRole };
+  pages: { id: string; slug: string; name: string }[];
 }
 
-// 7 Trang Chuyên Đề Cốt Lõi của HEF CMS
-const WEBSITE_PAGES: PageNavItem[] = [
-  { id: "page_home", name: "Trang chủ", slug: "home", iconName: "Home" },
-  { id: "page_about", name: "Giới thiệu", slug: "about", iconName: "Info" },
-  { id: "page_forum", name: "Sự kiện & Diễn đàn", slug: "forum", iconName: "Calendar" },
-  { id: "page_awards", name: "Giải thưởng", slug: "awards", iconName: "Award" },
-  { id: "page_projects", name: "Dự án nổi bật", slug: "projects", iconName: "FolderKanban" },
-  { id: "page_news", name: "Tin tức & Báo chí", slug: "news", iconName: "Newspaper" },
-  { id: "page_contact", name: "Liên hệ & Hợp tác", slug: "contact", iconName: "Mail" },
+const navigation: { href: string; label: string; icon: IconName; adminOnly?: boolean }[] = [
+  { href: "/admin/dashboard", label: "Tổng quan", icon: "LayoutDashboard" },
+  { href: "/admin/pages", label: "Trang", icon: "FileText" },
+  { href: "/admin/data", label: "Danh mục", icon: "Database" },
+  { href: "/admin/settings", label: "Nhận diện website", icon: "Globe" },
+  { href: "/admin/inbox", label: "Hộp thư", icon: "Mail", adminOnly: true },
+  { href: "/admin/accounts", label: "Tài khoản", icon: "Users", adminOnly: true },
 ];
 
-export function AdminSidebar() {
+function AdminNavigation({ user, pages, onNavigate }: AdminSidebarProps & { onNavigate?: () => void }) {
   const pathname = usePathname();
 
-  const isDashboardActive = pathname === "/admin/dashboard" || pathname === "/admin";
-
   return (
-    <aside className="w-72 bg-[#073327] text-[#F7F5EE] flex flex-col shrink-0 h-full z-20 shadow-xl border-r border-[#041D16] select-none">
-      {/* Brand & Crest Header */}
-      <div className="p-4 border-b border-white/10 flex items-center justify-between">
-        <BrandLogo variant="sidebar" size="sm" href="/admin/dashboard" />
-        <button
-          type="button"
-          className="text-white/40 hover:text-white p-1 rounded transition-colors text-xs"
-          title="Thu gọn sidebar"
-        >
-          «
-        </button>
-      </div>
+    <>
+      <nav aria-label="Điều hướng quản trị" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        {navigation.map(({ href, label, icon, adminOnly }) => {
+          if (adminOnly && user.role !== "ADMIN") return null;
+          const active = pathname === href || pathname.startsWith(`${href}/`);
 
-      {/* Navigation Sections */}
-      <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto custom-scrollbar">
-        {/* NHÓM 1: TỔNG QUAN */}
-        <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#C29B57] px-2.5 pb-1">
-            TỔNG QUAN
-          </div>
-          <Link
-            href="/admin/dashboard"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-              isDashboardActive
-                ? "bg-[#C29B57] text-[#041D16] shadow-sm font-bold"
-                : "text-[#E6D7C3] hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <HefIcon
-              name="LayoutDashboard"
-              size="sm"
-              className={isDashboardActive ? "text-[#041D16]" : "text-[#C29B57]"}
-            />
-            <span>Bảng điều khiển</span>
-          </Link>
-        </div>
+          if (href === "/admin/pages" && pages.length > 0) {
+            const currentPage = pages.find(({ id, slug }) => pathname === `${href}/${id}` || pathname === `${href}/${slug}`);
 
-        {/* NHÓM 2: NỘI DUNG WEBSITE (CÁC PAGES) */}
-        <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#C29B57] px-2.5 pb-1">
-            NỘI DUNG WEBSITE
-          </div>
-
-          <div className="space-y-1">
-            {WEBSITE_PAGES.map((page) => {
-              const pageHref = `/admin/pages/${page.id}`;
-              const isPageActive =
-                pathname === pageHref || pathname === `/admin/pages/${page.slug}`;
-
-              return (
-                <Link
-                  key={page.id}
-                  href={pageHref}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all ${
-                    isPageActive
-                      ? "bg-[#C29B57] text-[#041D16] font-bold shadow-sm"
-                      : "text-[#E6D7C3] hover:bg-white/10 hover:text-white font-medium"
-                  }`}
+            return (
+              <details key={href} open={active}>
+                <summary
+                  className={cn(
+                    "group flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden",
+                    active ? "bg-primary/10 text-primary" : "text-foreground/80 hover:bg-muted hover:text-primary",
+                  )}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <HefIcon
-                      name={page.iconName}
-                      size="sm"
-                      className={`shrink-0 ${
-                        isPageActive ? "text-[#041D16]" : "text-[#C29B57]/90"
-                      }`}
-                    />
-                    <span className="truncate">{page.name}</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+                  <HefIcon name={icon} size="sm" className="shrink-0" />
+                  {label}
+                  <HefIcon name="ChevronDown" size="xs" className="ml-auto group-open:rotate-180" />
+                </summary>
+                <ul className="ml-5 mt-1 space-y-0.5 border-l border-border pl-2">
+                  {pages.map(({ id, name }) => (
+                    <li key={id}>
+                      <Link
+                        href={`${href}/${id}`}
+                        onClick={onNavigate}
+                        aria-current={currentPage?.id === id ? "page" : undefined}
+                        className="block rounded-md px-2 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+                      >
+                        {name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          }
 
-        {/* NHÓM 3: HỆ THỐNG / QUẢN LÝ DỮ LIỆU */}
-        <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#C29B57] px-2.5 pb-1">
-            HỆ THỐNG
-          </div>
-
-          <div className="space-y-1">
+          return (
             <Link
-              href="/admin/data"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
-                pathname === "/admin/data" || pathname.startsWith("/admin/data/")
-                  ? "bg-[#C29B57] text-[#041D16] font-bold shadow-sm"
-                  : "text-[#E6D7C3] hover:bg-white/10 hover:text-white font-medium"
-              }`}
+              key={href}
+              href={href}
+              onClick={onNavigate}
+              aria-current={active ? (pathname === href ? "page" : "location") : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                active ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-primary",
+              )}
             >
-              <HefIcon
-                name="Database"
-                size="sm"
-                className={`shrink-0 ${
-                  pathname === "/admin/data" || pathname.startsWith("/admin/data/")
-                    ? "text-[#041D16]"
-                    : "text-[#C29B57]/90"
-                }`}
-              />
-              <span>Danh mục dữ liệu</span>
+              <HefIcon name={icon} size="sm" className="shrink-0" />
+              {label}
             </Link>
-
-            <Link
-              href="/admin/dashboard"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#E6D7C3] hover:bg-white/10 hover:text-white transition-all font-medium"
-            >
-              <HefIcon name="Users" size="sm" className="text-[#C29B57]/90 shrink-0" />
-              <span>Tài khoản & Phân quyền</span>
-            </Link>
-
-            <Link
-              href="/admin/dashboard"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[#E6D7C3] hover:bg-white/10 hover:text-white transition-all font-medium"
-            >
-              <HefIcon name="Activity" size="sm" className="text-[#C29B57]/90 shrink-0" />
-              <span>Nhật ký hoạt động</span>
-            </Link>
-          </div>
-        </div>
+          );
+        })}
       </nav>
 
-      {/* User Info & Footer Profile */}
-      <div className="p-3.5 border-t border-white/10 bg-black/20 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-[#C29B57] text-[#041D16] flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-            AD
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-bold text-white truncate">Quản Trị Viên (Admin)</div>
-            <div className="text-[10px] font-mono tracking-wider text-[#C29B57] uppercase">
-              ADMINISTRATOR
-            </div>
-          </div>
+      <div className="flex shrink-0 items-center gap-2 border-t border-border p-3">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary">
+          {user.name.trim().slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {cmsRoleLabels[user.role]}
+          </p>
         </div>
+        <form action={logoutCmsAction}>
+          <Button type="submit" size="icon-lg" variant="ghost" aria-label="Đăng xuất" title="Đăng xuất">
+            <HefIcon name="LogOut" size="sm" />
+          </Button>
+        </form>
+      </div>
+    </>
+  );
+}
 
-        <Link
-          href="/login"
-          className="text-white/60 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors"
-          title="Đăng xuất"
-        >
-          <HefIcon name="LogOut" size="sm" />
+export function AdminSidebar(props: AdminSidebarProps) {
+  return (
+    <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-card lg:flex">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
+        <BrandLogo variant="icon-only" size="sm" />
+        <Link href="/admin/dashboard" className="text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-ring">
+          Quản trị HEF
         </Link>
       </div>
+      <AdminNavigation {...props} />
     </aside>
+  );
+}
+
+export function AdminMobileNav(props: AdminSidebarProps) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        aria-label="Mở menu quản trị"
+        className={buttonVariants({ variant: "outline", size: "icon-lg", className: "size-11 lg:hidden" })}
+      >
+        <HefIcon name="Menu" size="sm" />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/45" />
+        <Dialog.Popup className="hef-admin-scope fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100%-2rem)] flex-col border-r border-border bg-card text-foreground shadow-xl outline-none">
+          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
+            <BrandLogo variant="icon-only" size="sm" />
+            <Dialog.Title className="flex-1 text-sm font-bold text-primary">Quản trị HEF</Dialog.Title>
+            <Dialog.Close
+              aria-label="Đóng menu quản trị"
+              className={buttonVariants({ variant: "ghost", size: "icon-lg", className: "size-11" })}
+            >
+              <HefIcon name="X" size="sm" />
+            </Dialog.Close>
+          </div>
+          <AdminNavigation {...props} onNavigate={() => setOpen(false)} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,8 +1,8 @@
 import { LoginForm } from "@/features/auth";
 
 export const metadata = {
-  title: "Đăng Nhập SSO & Quản Trị | Diễn Đàn Kinh Tế Di Sản",
-  description: "Cổng xác thực SSO và đăng nhập quản trị hệ thống Diễn đàn Kinh tế Di sản (HEF)",
+  title: "Đăng nhập CMS | Diễn Đàn Kinh Tế Di Sản",
+  description: "Đăng nhập để quản lý nội dung Diễn đàn Kinh tế Di sản",
 };
 
 export default function LoginPage() {

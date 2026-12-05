@@ -1,10 +1,14 @@
 import React from "react";
 import Link from "next/link";
-import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { AdminMobileNav, AdminSidebar } from "@/components/layout/admin-sidebar";
 import { HefIcon } from "@/components/icons/hef-icon";
+import { buttonVariants } from "@/components/ui/button";
+import { redirect } from "next/navigation";
+import { getCmsUser } from "@/features/auth/services/cms-session";
+import { getAdminPageNavigation } from "@/features/pages/services/admin-page-navigation.service";
 
 export const metadata = {
-  title: "HEF Admin CMS - Quản trị Nội dung Di sản",
+  title: "Quản trị nội dung HEF",
   description: "Hệ thống quản trị nội dung đa tầng và dynamic sections cho Diễn đàn Kinh tế Di sản",
 };
 
@@ -12,47 +16,31 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
+export default async function AdminLayout({ children }: AdminLayoutProps) {
+  const user = await getCmsUser();
+  if (!user) redirect("/login");
+  const profile = { name: user.name, role: user.role };
+  const pages = await getAdminPageNavigation();
+
   return (
-    <div className="hef-admin-scope h-screen w-screen overflow-hidden bg-[#FBF9F5] text-[#292929] flex text-[15px]">
-      {/* Sidebar Admin phong cách Xanh Ngọc Lục Bảo Di Sản & Vàng Đồng */}
-      <AdminSidebar />
+    <div className="hef-admin-scope flex h-dvh w-full overflow-hidden bg-background font-sans text-foreground">
+      <AdminSidebar user={profile} pages={pages} />
 
-      {/* Main Content Area */}
-      <div className="flex-1 h-full flex flex-col min-w-0">
-        {/* Top Header thanh thoát: Breadcrumb + Theme Toggle + Xem Website */}
-        <header className="h-14 bg-white border-b border-[#E8E2D5] px-6 sm:px-8 flex items-center justify-between shrink-0 shadow-2xs z-10">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="font-medium text-[#0D4838]">Quản trị</span>
-            <span>›</span>
-            <span className="font-semibold text-[#132A24]">Trung Tâm Điều Hành HEF CMS</span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <AdminMobileNav user={profile} pages={pages} />
+            <span className="truncate text-sm font-semibold text-primary lg:hidden">Quản trị HEF</span>
+            <span className="hidden text-sm text-muted-foreground lg:inline">Diễn đàn Kinh tế Di sản</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Theme Toggle Pill (☀️ 🌙) */}
-            <div className="flex items-center bg-[#F7F5EE] p-1 rounded-full border border-[#DCD3C3] text-sm">
-              <span className="p-1 rounded-full bg-white shadow-2xs text-[#0D4838] leading-none">
-                <HefIcon name="Sun" size="xs" />
-              </span>
-              <span className="p-1 text-muted-foreground leading-none">
-                <HefIcon name="Moon" size="xs" />
-              </span>
-            </div>
-
-            {/* Nút Xem Website */}
-            <Link
-              href="/"
-              target="_blank"
-              className="text-sm font-semibold px-3 py-1.5 rounded-lg border border-[#C29B57]/40 text-[#0D4838] bg-[#FDFBF7] hover:bg-[#F7F5EE] transition-colors flex items-center gap-1.5 shadow-2xs"
-            >
-              <HefIcon name="ExternalLink" size="xs" className="text-[#C29B57]" />
-              <span>Xem website</span>
-            </Link>
-          </div>
+          <Link href="/" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <span>Xem website</span>
+            <HefIcon name="ExternalLink" size="xs" />
+          </Link>
         </header>
 
-        {/* Content Body - Cuộn độc lập */}
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );
