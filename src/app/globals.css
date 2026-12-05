@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--site-body-font);
+  --font-serif: var(--site-heading-font);
+  --font-heading: var(--site-heading-font);
 
   /* Bảng màu nhận diện Diễn đàn Kinh tế Di sản (HEF Official Jade & Gold Palette) */
   --color-hef-jade: var(--hef-jade);
@@ -19,6 +19,25 @@
   --color-hef-gold: var(--hef-gold);
   --color-hef-ivory: var(--hef-ivory);
   --color-hef-charcoal: var(--hef-charcoal);
+  --color-brand-primary-text: var(--brand-primary-text);
+  --color-brand-on-jade-dark: var(--brand-on-jade-dark);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-hero-start: var(--brand-hero-start);
+  --color-brand-hero-middle: var(--brand-hero-middle);
+  --color-brand-accent-light: var(--brand-accent-light);
+  --color-brand-on-accent-light: var(--brand-on-accent-light);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-accent-dark: var(--brand-accent-dark);
+  --color-brand-accent-ink: var(--brand-accent-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-footer: var(--brand-footer);
+  --color-brand-divider: var(--brand-divider);
+  --color-brand-header-divider: var(--brand-header-divider);
+  --color-brand-subtle-text: var(--brand-subtle-text);
+  --color-brand-support-text: var(--brand-support-text);
+  --color-brand-detail-text: var(--brand-detail-text);
+  --color-brand-caption: var(--brand-caption);
+  --color-brand-paper: #f7f5ee;
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -49,9 +68,26 @@
   --hef-ivory: #f5efe5; /* Trắng ngà bề mặt */
   --hef-charcoal: #292929; /* Đen than tương phản */
 
-  /* Typography Fonts Nhận Diện */
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
+  --site-heading-font: var(--font-hef-serif), "Playfair Display", Georgia, serif;
+  --brand-primary-text: #0d4838;
+  --brand-on-jade-dark: #ffffff;
+  --brand-deep: #041d16;
+  --brand-hero-start: #0d4838;
+  --brand-hero-middle: #073327;
+  --brand-accent-light: #e4c788;
+  --brand-on-accent-light: #132a24;
+  --brand-accent-soft: #f5e3bc;
+  --brand-accent-dark: #a98342;
+  --brand-accent-ink: #8c6d32;
+  --brand-soft: #fdfbf7;
+  --brand-footer: #efeae0;
+  --brand-divider: #dfd7c8;
+  --brand-header-divider: #e2ddcf;
+  --brand-subtle-text: #5c554b;
+  --brand-support-text: #5c6e67;
+  --brand-detail-text: #5a6b63;
+  --brand-caption: #7d7063;
 
   /* Semantic Design Tokens ánh xạ vào Shadcn & Tailwind */
   --background: #f7f5ee; /* Nền Giấy Điệp / Lụa Ngà truyền thống */
@@ -81,12 +117,6 @@
   --ring: #0d4838;
   --radius: 0.625rem;
 
-  /* Typography chuẩn: Be Vietnam Pro cho nội dung; Playfair Display / Serif cho tiêu đề di sản */
-  --font-sans:
-    var(--font-sans), "Be Vietnam Pro", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-serif), "Playfair Display", "Merriweather", "Times New Roman", serif;
-  --font-heading: var(--font-sans);
 }
 
 .dark {
@@ -119,8 +149,8 @@
 
 /* Hiệu ứng hoa văn chìm nền giấy lụa truyền thống */
 .bg-heritage-paper {
-  background-color: #f7f5ee;
-  background-image: radial-gradient(#0d4838 0.5px, transparent 0.5px);
+  background-color: var(--background);
+  background-image: radial-gradient(var(--hef-jade) 0.5px, transparent 0.5px);
   background-size: 24px 24px;
 }
 

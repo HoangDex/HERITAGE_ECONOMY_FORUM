@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 
 export type IconName = keyof typeof LucideIcons;
 
-export interface HefIconProps extends React.SVGProps<SVGSVGElement> {
-  name: IconName;
+export interface HefIconProps extends Omit<React.SVGProps<SVGSVGElement>, "name"> {
+  name?: string | null;
+  fallback?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl" | number;
   variant?: "jade" | "crimson" | "gold" | "charcoal" | "muted" | "current";
   className?: string;
@@ -33,26 +34,24 @@ const variantColorMap = {
   current: "currentColor",
 };
 
+const iconsByName: Record<string, LucideIcons.LucideIcon | undefined> = Object.assign(Object.create(null), Object.fromEntries(
+  Object.entries(LucideIcons).flatMap(([name, icon]) => {
+    if (typeof icon === "object" && icon !== null && "$$typeof" in icon && "render" in icon && typeof icon.render === "function") {
+      return [[name, icon as unknown as LucideIcons.LucideIcon]];
+    }
+    return [];
+  }),
+));
+
 export const HefIcon: React.FC<HefIconProps> = ({
   name,
+  fallback = "CircleHelp",
   size = "md",
   variant = "current",
   className,
   ...props
 }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const IconComponent = (LucideIcons as any)[name] as React.ComponentType<{
-    size?: number;
-    className?: string;
-  }>;
-
-  if (!IconComponent) {
-    const Fallback = LucideIcons.HelpCircle;
-    return (
-      <Fallback size={typeof size === "number" ? size : sizeMap[size]} className={className} />
-    );
-  }
-
+  const IconComponent = iconsByName[name ?? ""] ?? iconsByName[fallback] ?? LucideIcons.CircleHelp;
   const numericSize = typeof size === "number" ? size : sizeMap[size];
   const colorClass = variantColorMap[variant] || "";
 

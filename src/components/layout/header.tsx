@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { HefIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, Globe, ArrowRight, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { BrandLogo } from "@/components/icons";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
-import { useLanguage, useTranslationPending } from "@/features/i18n/client";
+import { TranslatedText, useLanguage, useTranslationPending } from "@/features/i18n/client";
+import type { SiteSettings } from "@/features/site-settings/types/site-settings.types";
 
-export function Header() {
+export function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const language = useLanguage();
@@ -38,33 +39,34 @@ export function Header() {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         isTransparent
-          ? "bg-[#F7F5EE]/20 backdrop-blur-xs border-b border-[#E2DDCF]/20 shadow-none"
-          : "bg-[#F7F5EE]/95 backdrop-blur-md border-b border-[#E2DDCF] shadow-xs"
+          ? "bg-background/20 backdrop-blur-xs border-b border-brand-header-divider/20 shadow-none"
+          : "bg-background/95 backdrop-blur-md border-b border-brand-header-divider shadow-xs"
       }`}
     >
       <div className="w-full mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 max-w-[1840px] 2xl:max-w-[1920px]">
         {/* Logo */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2">
-            <BrandLogo size="md" />
+            <BrandLogo size="md" brand={settings.brand} />
           </Link>
 
           {/* Desktop 7 Menus */}
           <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold uppercase tracking-wider">
-            {siteConfig.navItems.map((item) => {
+            {settings.navigation.map((item) => {
               const isActive =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link
-                  key={item.href}
+                  key={`${item.href}-${item.title}`}
                   href={item.href}
                   className={`transition-colors py-1 ${
                     isActive
-                      ? "text-[#0D4838] border-b-2 border-[#0D4838] font-bold"
-                      : "text-[#4A5E57] hover:text-[#0D4838]"
+                      ? "text-brand-primary-text border-b-2 border-hef-jade font-bold"
+                      : "text-muted-foreground hover:text-brand-primary-text"
                   }`}
                 >
-                  {t(item.title)}
+                  {item.icon && <HefIcon name={item.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
+                  <TranslatedText>{item.title}</TranslatedText>
                 </Link>
               );
             })}
@@ -77,7 +79,7 @@ export function Header() {
           <Link
             href="/news"
             aria-label={t("Tìm kiếm bài viết")}
-            className="p-2 text-[#4A5E57] hover:text-[#0D4838] hover:bg-black/5 rounded-full transition-colors"
+            className="p-2 text-muted-foreground hover:text-brand-primary-text hover:bg-black/5 rounded-full transition-colors"
           >
             <Search className="w-4 h-4" />
           </Link>
@@ -87,26 +89,29 @@ export function Header() {
             type="button"
             onClick={toggleLocale}
             aria-label={languageActionLabel}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-[#4A5E57] hover:text-[#0D4838] border border-[#E2DDCF] bg-white transition-colors cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-muted-foreground hover:text-brand-primary-text border border-brand-header-divider bg-card transition-colors cursor-pointer shadow-2xs"
           >
             {isTranslating ? (
-              <Loader2 className="w-3.5 h-3.5 text-[#C29B57] animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 text-hef-gold animate-spin" />
             ) : (
-              <Globe className="w-3.5 h-3.5 text-[#C29B57]" />
+              <Globe className="w-3.5 h-3.5 text-hef-gold" />
             )}
             <span>{langLabel}</span>
           </button>
 
           {/* CTA Đăng ký tham dự */}
-          <Link
-            href="/contact?loai=tham-du#contact-form"
-            className={cn(
-              buttonVariants({ size: "sm" }),
-              "bg-[#0D4838] hover:bg-[#073327] text-white font-medium shadow-xs text-xs px-4"
-            )}
-          >
-            {t("Đăng ký tham dự")}
-          </Link>
+          {settings.headerCta && (
+            <Link
+              href={settings.headerCta.href}
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "bg-hef-jade hover:bg-hef-jade-dark text-primary-foreground font-medium shadow-xs text-xs px-4"
+              )}
+            >
+              {settings.headerCta.icon && <HefIcon name={settings.headerCta.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
+                  <TranslatedText>{settings.headerCta.title}</TranslatedText>
+            </Link>
+          )}
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -114,7 +119,7 @@ export function Header() {
           <Link
             href="/news"
             aria-label={t("Tìm kiếm bài viết")}
-            className="p-2 text-[#4A5E57] hover:text-[#0D4838]"
+            className="p-2 text-muted-foreground hover:text-brand-primary-text"
           >
             <Search className="w-5 h-5" />
           </Link>
@@ -123,7 +128,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={t(mobileMenuOpen ? "Đóng menu" : "Mở menu")}
             aria-expanded={mobileMenuOpen}
-            className="p-2 text-[#132A24] hover:text-[#0D4838]"
+            className="p-2 text-foreground hover:text-brand-primary-text"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -132,49 +137,55 @@ export function Header() {
 
       {/* Mobile Menu Panel */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-[#E2DDCF] bg-[#F7F5EE] px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
+        <div className="lg:hidden border-b border-brand-header-divider bg-background px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
           <nav className="flex flex-col space-y-3 text-sm font-semibold">
-            {siteConfig.navItems.map((item) => {
+            {settings.navigation.map((item) => {
               const isActive =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link
-                  key={item.href}
+                  key={`${item.href}-${item.title}`}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`py-2 px-3 rounded-lg transition-colors flex items-center justify-between ${
                     isActive
-                      ? "bg-[#0D4838] text-white font-bold"
-                      : "text-[#132A24] hover:bg-black/5 hover:text-[#0D4838]"
+                      ? "bg-hef-jade text-primary-foreground font-bold"
+                      : "text-foreground hover:bg-black/5 hover:text-brand-primary-text"
                   }`}
                 >
-                  <span>{t(item.title)}</span>
-                  {isActive && <ArrowRight className="w-4 h-4 text-[#C29B57]" />}
+                  <span>
+                    {item.icon && <HefIcon name={item.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
+                  <TranslatedText>{item.title}</TranslatedText>
+                  </span>
+                  {isActive && <ArrowRight className="w-4 h-4 text-hef-gold" />}
                 </Link>
               );
             })}
           </nav>
-          <div className="pt-3 border-t border-[#E2DDCF] flex items-center justify-between">
+          <div className="pt-3 border-t border-brand-header-divider flex items-center justify-between">
             <button
               type="button"
               onClick={toggleLocale}
               aria-label={languageActionLabel}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#132A24] border border-[#E2DDCF] bg-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-foreground border border-brand-header-divider bg-card cursor-pointer"
             >
               {isTranslating ? (
-                <Loader2 className="w-4 h-4 text-[#C29B57] animate-spin" />
+                <Loader2 className="w-4 h-4 text-hef-gold animate-spin" />
               ) : (
-                <Globe className="w-4 h-4 text-[#C29B57]" />
+                <Globe className="w-4 h-4 text-hef-gold" />
               )}
               <span>{locale === "vi" ? "Ngôn ngữ: Tiếng Việt" : "Language: English"}</span>
             </button>
-            <Link
-              href="/contact?loai=tham-du#contact-form"
-              onClick={() => setMobileMenuOpen(false)}
-              className={cn(buttonVariants({ size: "sm" }), "bg-[#0D4838] text-white text-xs")}
-            >
-              {t("Đăng ký ngay")}
-            </Link>
+            {settings.headerCta && (
+              <Link
+                href={settings.headerCta.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(buttonVariants({ size: "sm" }), "bg-hef-jade text-primary-foreground text-xs")}
+              >
+                {settings.headerCta.icon && <HefIcon name={settings.headerCta.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
+                  <TranslatedText>{settings.headerCta.title}</TranslatedText>
+              </Link>
+            )}
           </div>
         </div>
       )}

@@ -4,9 +4,11 @@
  */
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { UiText } from "@/features/i18n/client";
+import { TranslatedText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
+import type { SiteSettings } from "@/features/site-settings/types/site-settings.types";
 
 export interface BrandLogoProps {
   className?: string;
@@ -15,6 +17,7 @@ export interface BrandLogoProps {
   href?: string;
   size?: "sm" | "md" | "lg";
   variant?: "default" | "light" | "sidebar" | "icon-only";
+  brand?: SiteSettings["brand"];
 }
 
 export function BrandLogo({
@@ -24,6 +27,7 @@ export function BrandLogo({
   href,
   size = "md",
   variant = "default",
+  brand,
 }: BrandLogoProps) {
   const sizeClasses = {
     sm: "h-8",
@@ -47,31 +51,44 @@ export function BrandLogo({
         className={cn(
           sizeClasses[size],
           "aspect-square rounded-lg flex items-center justify-center p-2 shadow-xs transition-transform group-hover:scale-105",
-          variant === "sidebar"
-            ? "bg-[#041D16] border border-[#C29B57]/50 text-[#C29B57]"
-            : "bg-[#0D4838] text-[#C29B57] border border-[#C29B57]/30"
+          brand?.logoUrl
+            ? "border border-border bg-card"
+            : variant === "sidebar"
+            ? "bg-brand-deep border border-hef-gold/50 text-hef-gold"
+            : "bg-hef-jade text-hef-gold border border-hef-gold/30"
         )}
       >
-        <svg
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full stroke-current"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {/* Mái cong di sản */}
-          <path d="M4 14C12 11 28 11 36 14" stroke="#C29B57" />
-          <path d="M8 12L20 4L32 12" stroke="#C29B57" fill="#C29B57" fillOpacity="0.2" />
-          {/* Cột trụ vững chãi */}
-          <path d="M12 14V34" stroke="#F5EFE5" strokeWidth="2" />
-          <path d="M28 14V34" stroke="#F5EFE5" strokeWidth="2" />
-          {/* Nền bệ đá */}
-          <path d="M6 34H34" stroke="#C29B57" strokeWidth="3" />
-          {/* Mặt trời / Tâm điểm tri thức */}
-          <circle cx="20" cy="22" r="3.5" fill="#C29B57" stroke="#C29B57" />
-        </svg>
+        {brand?.logoUrl ? (
+          <Image
+            src={brand.logoUrl}
+            alt=""
+            width={56}
+            height={56}
+            unoptimized
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-full stroke-current"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {/* Mái cong di sản */}
+            <path d="M4 14C12 11 28 11 36 14" />
+            <path d="M8 12L20 4L32 12" fill="currentColor" fillOpacity="0.2" />
+            {/* Cột trụ vững chãi */}
+            <path d="M12 14V34" stroke={variant === "sidebar" ? "var(--brand-on-jade-dark)" : "var(--primary-foreground)"} strokeWidth="2" />
+            <path d="M28 14V34" stroke={variant === "sidebar" ? "var(--brand-on-jade-dark)" : "var(--primary-foreground)"} strokeWidth="2" />
+            {/* Nền bệ đá */}
+            <path d="M6 34H34" strokeWidth="3" />
+            {/* Mặt trời / Tâm điểm tri thức */}
+            <circle cx="20" cy="22" r="3.5" fill="currentColor" />
+          </svg>
+        )}
       </div>
 
       {!isIconOnly && (
@@ -80,26 +97,26 @@ export function BrandLogo({
             className={cn(
               textClasses[size],
               "font-serif font-extrabold tracking-tight leading-tight",
-              isDarkBg ? "text-white" : "text-[#0D4838] dark:text-[#C29B57]"
+              isDarkBg ? "text-white" : "text-brand-primary-text dark:text-hef-gold"
             )}
           >
-            HERITAGE ECONOMY
+            {brand?.title ?? "HERITAGE ECONOMY"}
           </span>
           {showSubtitle && (
             <span
               className={cn(
                 "text-[10px] tracking-wider uppercase font-semibold",
                 variant === "sidebar"
-                  ? "text-[#C29B57] font-bold tracking-widest text-[9px]"
+                  ? "text-hef-gold font-bold tracking-widest text-[9px]"
                   : isDarkBg
                     ? "text-[#E6D7C3]"
-                    : "text-[#5c554b] dark:text-[#a69c8f]"
+                    : "text-brand-subtle-text dark:text-[#a69c8f]"
               )}
             >
               {variant === "sidebar" ? (
                 "KHU VỰC QUẢN TRỊ"
               ) : (
-                <UiText>Diễn đàn Kinh tế Di sản</UiText>
+                <TranslatedText>{brand?.subtitle ?? "Diễn đàn Kinh tế Di sản"}</TranslatedText>
               )}
             </span>
           )}
