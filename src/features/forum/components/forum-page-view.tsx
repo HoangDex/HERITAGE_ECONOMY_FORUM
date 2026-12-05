@@ -18,14 +18,13 @@ import {
   type PublicSectionLayout,
 } from "@/features/pages/components/public-page-sections";
 import { Compass, Calendar, MapPin, Users, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
 import { ForumHero } from "./forum-hero";
 import { ForumOutcomesSection } from "./forum-outcomes-section";
 import { ForumSessionsSection } from "./forum-sessions-section";
 import { ForumTimelineSection } from "./forum-timeline-section";
 import { ForumSpeakersSection } from "./forum-speakers-section";
 import { ForumResourcesSection } from "./forum-resources-section";
-import { ForumPartnersSection } from "./forum-partners-section";
-import type { PartnerLogoItem } from "@/components/common/partner-logo-card";
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { ForumFaqSection } from "./forum-faq-section";
 import { FadeIn, InteractiveCard } from "@/components/animations";
@@ -36,11 +35,11 @@ interface ForumPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
   edition: ForumEdition;
-  sponsors?: PartnerLogoItem[];
+  partnerLogos: ReactNode;
   content?: PagePropsMap;
 }
 
-export function ForumPageView({ edition, sections, previewSection, sponsors, content }: ForumPageViewProps) {
+export function ForumPageView({ edition, sections, previewSection, partnerLogos, content }: ForumPageViewProps) {
   const isConcluded = edition.status === "concluded";
 
   // Cấu trúc Schema.org Event chuẩn SEO (Timezone Asia/Ho_Chi_Minh)
@@ -182,7 +181,7 @@ export function ForumPageView({ edition, sections, previewSection, sponsors, con
             <ForumSpeakersSection speakers={edition.speakers} sessions={edition.sessions} content={content?.speakers} />
           ),
           resources: <ForumResourcesSection resources={edition.resources} content={content?.resources} />,
-          partners: <ForumPartnersSection sponsors={sponsors} />,
+          partners: partnerLogos,
           faq: <ForumFaqSection content={content?.faq} />,
         }}
       />

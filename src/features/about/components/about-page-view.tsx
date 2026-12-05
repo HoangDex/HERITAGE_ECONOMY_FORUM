@@ -9,26 +9,24 @@ import {
   PublicPageSections,
   type PublicSectionLayout,
 } from "@/features/pages/components/public-page-sections";
-import React from "react";
+import type { ReactNode } from "react";
 import { AboutBanner } from "./about-banner";
 import { VisionMissionSection } from "./vision-mission-section";
 import { CouncilSection } from "./council-section";
 import { ExecutiveSection } from "./executive-section";
-import { PartnersSection } from "./partners-section";
 import { PersonDetailDialog } from "./person-detail-dialog";
 import { useAbout } from "../hooks/use-about";
 import type { AboutPageData } from "../types/about.types";
-import type { HomePartner } from "@/features/home";
 
 interface AboutPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
   banner?: { badge?: string; title?: string; description?: string };
   initialData: AboutPageData;
-  homePartners: HomePartner[];
+  partnerLogos: ReactNode;
 }
 
-export function AboutPageView({ initialData, homePartners, sections, banner, previewSection }: AboutPageViewProps) {
+export function AboutPageView({ initialData, partnerLogos, sections, banner, previewSection }: AboutPageViewProps) {
   const { selectedPerson, isModalOpen, openPersonModal, closePersonModal } = useAbout();
 
   return (
@@ -59,7 +57,7 @@ export function AboutPageView({ initialData, homePartners, sections, banner, pre
               showFullViewLink={true}
             />
           ),
-          partners: <PartnersSection partners={homePartners} />,
+          partners: partnerLogos,
         }}
       />
       <PersonDetailDialog person={selectedPerson} isOpen={isModalOpen} onClose={closePersonModal} />

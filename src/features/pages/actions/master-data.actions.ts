@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { newsEditorHtml } from "@/features/news/services/news-content";
+import { revalidatePartnerLogos } from "@/features/partner-logos/revalidate-partner-logos";
 import {
   createCategorySchema,
   updateCategorySchema,
@@ -229,7 +230,8 @@ export async function createOrganizationAction(
     const org = await masterDataService.createOrganization(
       validation.data as CreateOrganizationDTO
     );
-    revalidateMasterData(["/", "/about", "/forum"]);
+    revalidatePath("/admin/data");
+    revalidatePartnerLogos();
     return {
       success: true,
       data: org,
@@ -264,7 +266,8 @@ export async function updateOrganizationAction(
     );
     if (!updated) return { success: false, error: "Không tìm thấy cơ quan/đối tác" };
 
-    revalidateMasterData(["/", "/about", "/forum"]);
+    revalidatePath("/admin/data");
+    revalidatePartnerLogos();
     return {
       success: true,
       data: updated,
@@ -285,7 +288,8 @@ export async function deleteOrganizationAction(id: string): Promise<ApiResponse<
     const deleted = await masterDataService.deleteOrganization(id);
     if (!deleted) return { success: false, error: "Không thể xóa đối tác hoặc không tìm thấy" };
 
-    revalidateMasterData(["/", "/about", "/forum"]);
+    revalidatePath("/admin/data");
+    revalidatePartnerLogos();
     return {
       success: true,
       data: null,

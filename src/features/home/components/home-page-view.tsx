@@ -9,14 +9,13 @@ import {
   PublicPageSections,
   type PublicSectionLayout,
 } from "@/features/pages/components/public-page-sections";
-import React from "react";
+import type { ReactNode } from "react";
 import { HomeHero } from "./home-hero";
 import { IntroPillarsSection } from "./intro-pillars-section";
 import { EventHighlightSection } from "./event-highlight-section";
 import { AwardsShowcaseSection } from "./awards-showcase-section";
 import { FeaturedProjectsSection } from "./featured-projects-section";
 import { NewsFeedSection } from "./news-feed-section";
-import { PartnersSliderSection } from "./partners-slider-section";
 import { ConversionCtaSection } from "./conversion-cta-section";
 import type { AwardCategory } from "@/features/awards";
 import type { HomePageData } from "../types/home.types";
@@ -26,9 +25,10 @@ interface HomePageViewProps {
   previewSection?: string;
   initialData: HomePageData;
   awardCategories: AwardCategory[];
+  partnerLogos: ReactNode;
 }
 
-export function HomePageView({ initialData, awardCategories, sections, previewSection }: HomePageViewProps) {
+export function HomePageView({ initialData, awardCategories, sections, previewSection, partnerLogos }: HomePageViewProps) {
   return (
     <div className="w-full flex flex-col">
       <PublicPageSections
@@ -67,7 +67,7 @@ export function HomePageView({ initialData, awardCategories, sections, previewSe
               actionIcon={initialData.newsIcon}
             />
           ),
-          partners: <PartnersSliderSection partners={initialData.partners} />,
+          partners: partnerLogos,
           cta: <ConversionCtaSection cta={initialData.conversionCta} />,
         }}
       />

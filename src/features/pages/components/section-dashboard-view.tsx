@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,8 +74,9 @@ function SectionEditor({
   const chooseArticle = page.slug === "news" && ["featured", "featured_news"].includes(section.id);
   const projectDirectory = page.slug === "projects" && section.id === "directory";
   const projectProposal = page.slug === "projects" && section.id === "cta";
-  const fixedAboutHeading = page.slug === "about" && ["council", "executive", "partners"].includes(section.id);
-  const showTitle = !chooseArticle && !projectDirectory && !projectProposal && !fixedAboutHeading && (Object.hasOwn(propsData, "title") || !!savedTitle);
+  const managedLogos = section.id === "partners" && ["home", "about", "forum"].includes(page.slug);
+  const fixedAboutHeading = page.slug === "about" && ["council", "executive"].includes(section.id);
+  const showTitle = !managedLogos && !chooseArticle && !projectDirectory && !projectProposal && !fixedAboutHeading && (Object.hasOwn(propsData, "title") || !!savedTitle);
   const showSubtitle = showTitle && (Object.hasOwn(propsData, "subtitle") || !!section.subtitle);
 
   useEffect(() => {
@@ -154,10 +156,10 @@ function SectionEditor({
             <Eye className="size-4" aria-hidden />
             Xem trước
           </Button>
-          <Button type="button" onClick={saveSection} disabled={isSaving || uploading || !isDirty} className="h-10">
+          {!managedLogos && <Button type="button" onClick={saveSection} disabled={isSaving || uploading || !isDirty} className="h-10">
             <Save className="size-4" aria-hidden />
             {uploading ? "Đang tải ảnh…" : isSaving ? "Đang lưu…" : page.isPublished ? "Lưu thay đổi" : "Lưu bản nháp"}
-          </Button>
+          </Button>}
         </div>
         {feedback && (
           <p role={feedback.error ? "alert" : "status"} className={`w-full text-xs ${feedback.error ? "text-destructive" : "text-primary"}`}>
@@ -186,9 +188,16 @@ function SectionEditor({
                 )}
               </div>
             )}
-            <ImageUploadScope.Provider value={reportUpload}>
-              <SectionFormDispatcher pageSlug={page.slug} type={section.type} propsData={propsData} onChange={updateProp} />
-            </ImageUploadScope.Provider>
+            {managedLogos ? (
+              <div className="space-y-3 text-sm">
+                <p className="text-muted-foreground">Chọn nhóm logo hiển thị ở trang này trong mục Logo đối tác.</p>
+                <Link href="/admin/logos" className="font-semibold text-primary underline underline-offset-4">Mở quản lý logo</Link>
+              </div>
+            ) : (
+              <ImageUploadScope.Provider value={reportUpload}>
+                <SectionFormDispatcher pageSlug={page.slug} type={section.type} propsData={propsData} onChange={updateProp} />
+              </ImageUploadScope.Provider>
+            )}
             {isDirty && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <span className="text-xs text-muted-foreground">Có thay đổi chưa lưu</span>
@@ -205,7 +214,7 @@ function SectionEditor({
               sectionId={section.id}
               changes={changes}
               publicUrl={page.isPublished ? publicUrl : undefined}
-              isVisible={section.isVisible}
+              isVisible={managedLogos || section.isVisible}
               expanded={expandedPreview}
               onExpandedChange={setExpandedPreview}
             />

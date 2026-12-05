@@ -4,17 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-function imagePreviewSource(value: string) {
-  if (/^\/(?!\/)[^\\\s]*$/.test(value)) return value;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:" && !url.username && !url.password) return value;
-  } catch {
-    // The editor can still accept changes to an incomplete address.
-  }
-  return undefined;
-}
+import { imagePreviewSource } from "../image-preview-source";
 
 export function ContentThumbnail({ url, className, contain = false, sizes = "96px", alt = "" }: {
   url?: string | null;

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Landmark, Building2, Sparkles, ShieldCheck } from "lucide-react";
 import { TranslatedText, useOrganizationName } from "@/features/i18n/client";
+import { imagePreviewSource } from "@/features/media/image-preview-source";
 
 export interface PartnerLogoItem {
   id: string;
@@ -55,20 +56,22 @@ export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProp
   const name = useOrganizationName(partner.name);
   const shortName = useOrganizationName(partner.shortName ?? partner.name);
   const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
+  const logo = imagePreviewSource((partner.logoUrl ?? "").trim());
 
   const cardContent = (
     <div
       className={`group relative flex items-center justify-center w-full h-10 sm:h-12 md:h-14 lg:h-16 transition-transform duration-300 hover:scale-108 cursor-pointer ${className}`}
       title={name}
     >
-      {partner.logoUrl && partner.logoUrl !== failedLogoUrl ? (
+      {logo && logo !== failedLogoUrl ? (
         <Image
-          src={partner.logoUrl}
+          src={logo}
           alt={name}
           width={180}
           height={64}
           className="h-9 sm:h-11 md:h-13 lg:h-15 w-auto max-w-[90px] sm:max-w-[120px] md:max-w-[140px] lg:max-w-[160px] object-contain transition-all duration-300 filter group-hover:brightness-105"
-          onError={() => setFailedLogoUrl(partner.logoUrl)}
+          unoptimized={!logo.startsWith("/")}
+          onError={() => setFailedLogoUrl(logo)}
         />
       ) : (
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/5 hover:bg-black/10 transition-colors">

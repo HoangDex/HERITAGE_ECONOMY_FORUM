@@ -321,35 +321,80 @@ test("bài viết CKEditor và chuyên mục đồng bộ khi xuất bản, ch�
   await site.close();
 });
 
-test("chọn, đổi và xóa đối tác đang hiển thị ở Diễn đàn", async ({ page, context }) => {
+test("quản lý nhóm logo dùng chung, chọn nơi hiển thị và cập nhật logo", async ({ page, context }) => {
   const name = "Đối tác kiểm thử nội dung";
   const updated = `${name} mới`;
+  const title = "Nhóm logo kiểm thử nội dung";
   const site = await context.newPage();
-  let dialog = await addRecord(page, "organizations", "đối tác");
-  await field(dialog, "name").fill(name);
-  await field(dialog, "category").selectOption("STRATEGIC");
-  await field(dialog, "logoUrl").fill("/images/partners/vtv.png");
-  await saveRecord(dialog);
+  const organizers = "Ban Tổ Chức & Cơ Quan Chủ Trì";
+  const sponsors = "Đơn Vị Tài Trợ & Đồng Hành";
+  for (const { path, visible, hidden } of [
+    { path: "/", visible: [organizers, sponsors], hidden: [] },
+    { path: "/about", visible: [organizers], hidden: [sponsors] },
+    { path: "/forum", visible: [sponsors], hidden: [organizers] },
+  ]) {
+    await site.goto(path);
+    for (const heading of visible) await expect(site.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    for (const heading of hidden) await expect(site.getByRole("heading", { name: heading, exact: true })).toHaveCount(0);
+  }
+  const saveGroups = async () => {
+    await page.getByRole("button", { name: "Lưu nhóm logo" }).click();
+    await expect(page.getByText("Đã lưu các nhóm logo.", { exact: true })).toBeVisible();
+  };
+  await page.goto("/admin/logos");
+  await page.getByRole("button", { name: "Thêm nhóm logo" }).click();
+  await page.getByLabel("Tên nhóm logo").fill(title);
+  await page.getByRole("checkbox", { name: "Diễn đàn", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Liên hệ", exact: true }).check();
+  await page.getByRole("button", { name: "Tải logo mới" }).click();
+  await page.getByLabel("Tên đơn vị").fill(name);
+  await page.getByLabel("Ảnh logo").fill("/images/partners/vtv.png");
+  await page.getByRole("button", { name: "Thêm logo", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name })).toBeChecked();
 
-  const preview = await openSection(page, "forum", "partners");
-  const manual = page.getByRole("checkbox", { name: "Tự chọn mục hiển thị" });
-  await manual.check();
-  await page.getByRole("checkbox", { name: new RegExp(name) }).check();
-  await expect(preview.getByAltText(name, { exact: true })).toBeVisible();
-  await saveSection(page);
-  await site.goto("/forum");
-  await expect(site.getByAltText(name, { exact: true })).toBeVisible();
+  const preview = page.getByRole("region", { name: "Xem trước logo" });
+  for (const slug of ["home", "forum", "contact"]) {
+    await page.getByLabel("Trang xem trước").selectOption(slug);
+    await expect(preview.getByAltText(name, { exact: true })).toBeVisible();
+  }
+  await page.getByLabel("Trang xem trước").selectOption("about");
+  await expect(preview.getByRole("heading", { name: title })).toHaveCount(0);
+  await saveGroups();
+
+  for (const path of ["/", "/forum", "/forum/2026", "/contact"]) {
+    await site.goto(path);
+    await expect(site.getByRole("heading", { name: title }), `Logo mới xuất hiện sau khi lưu ở ${path}`).toBeVisible();
+    await expect(site.getByAltText(name, { exact: true })).toBeVisible();
+  }
+  await site.goto("/about");
+  await expect(site.getByRole("heading", { name: title })).toHaveCount(0);
 
   await page.goto("/admin/data?tab=organizations");
-  dialog = await editRecord(page, name);
+  const dialog = await editRecord(page, name);
   await field(dialog, "name").fill(updated);
   await saveRecord(dialog);
-  await site.reload();
+  await site.goto("/contact");
   await expect(site.getByAltText(updated, { exact: true })).toBeVisible();
-  await deleteRecord(page, updated);
+
+  await page.goto("/admin/logos");
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await page.getByRole("checkbox", { name: "Liên hệ", exact: true }).uncheck();
+  await saveGroups();
   await site.reload();
+  await expect(site.getByRole("heading", { name: title })).toHaveCount(0);
+
+  await page.goto("/admin/data?tab=organizations");
+  await deleteRecord(page, updated);
+  await site.goto("/forum");
   await expect(site.getByAltText(updated, { exact: true })).toHaveCount(0);
-  await patchSection(page, "/api/forum/partners", { visibleIds: null });
+  await expect(site.getByRole("heading", { name: title })).toHaveCount(0);
+
+  await page.goto("/admin/logos");
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await page.getByRole("button", { name: "Xóa nhóm" }).click();
+  await saveGroups();
+  await page.reload();
+  await expect(page.getByRole("button", { name: new RegExp(title) })).toHaveCount(0);
   await site.close();
 });
 

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import type { ReactNode } from "react";
 import { AboutPageView } from "@/features/about/components/about-page-view";
 import { aboutService } from "@/features/about/services/about.service";
 import { AwardsPageView } from "@/features/awards/components/awards-page-view";
@@ -16,6 +18,9 @@ import { homeService } from "@/features/home/services/home.service";
 import { TranslatedText } from "@/features/i18n/client";
 import { NewsPageView } from "@/features/news/components/news-page-view";
 import { newsService } from "@/features/news/services/news.service";
+import { LogoGroupsSection } from "@/features/partner-logos/logo-groups-section";
+import { getVisibleLogoGroups } from "@/features/partner-logos/partner-logo-groups";
+import { getPartnerLogoSettings } from "@/features/partner-logos/partner-logos.service";
 import { publicLinkSchema } from "@/features/site-settings/schemas/site-settings.schema";
 import { selectVisibleItems } from "../data/visible-items";
 import type { PageEntity } from "../types/page.types";
@@ -23,8 +28,28 @@ import { PublicPageSections } from "./public-page-sections";
 
 type CmsPageContentProps = { page: PageEntity; previewSection?: string; forumEdition?: ForumEdition };
 
-export async function CmsPageContent({ page, previewSection, forumEdition }: CmsPageContentProps) {
-  const sectionProps = { sections: page.sections, previewSection };
+export function CmsPageContent({ page, previewSection, forumEdition }: CmsPageContentProps) {
+  const hasLogoSection = ["home", "about", "forum"].includes(page.slug);
+  const partnerLogos = !previewSection || (previewSection === "partners" && hasLogoSection)
+    ? <PublicPartnerLogos pageSlug={page.slug} />
+    : null;
+
+  const content = <CmsPageView page={page} previewSection={previewSection} forumEdition={forumEdition} partnerLogos={hasLogoSection ? partnerLogos : null} />;
+  if (hasLogoSection || previewSection) return content;
+  return <>{content}{partnerLogos}</>;
+}
+
+async function PublicPartnerLogos({ pageSlug }: { pageSlug: string }) {
+  await connection();
+  const { groups, logos } = await getPartnerLogoSettings();
+  return <LogoGroupsSection groups={getVisibleLogoGroups(groups, logos, pageSlug)} anchor={pageSlug === "about" ? "partners" : "doi-tac"} />;
+}
+
+async function CmsPageView({ page, previewSection, forumEdition, partnerLogos }: CmsPageContentProps & { partnerLogos: ReactNode }) {
+  const sectionProps = {
+    sections: page.sections.map((section) => section.id === "partners" && partnerLogos ? { ...section, isVisible: true } : section),
+    previewSection,
+  };
 
   switch (page.slug) {
     case "home": {
@@ -33,22 +58,14 @@ export async function CmsPageContent({ page, previewSection, forumEdition }: Cms
         homeService.getHomePageData(page),
         awardsService.getAwardsPageData(awardVisibleIds == null ? undefined : { categories: { visibleIds: awardVisibleIds } }),
       ]);
-      return <HomePageView {...sectionProps} initialData={initialData} awardCategories={awards.categories} />;
+      return <HomePageView {...sectionProps} initialData={initialData} awardCategories={awards.categories} partnerLogos={partnerLogos} />;
     }
     case "about": {
-      const [initialData, homePartners] = await Promise.all([
-        aboutService.getAboutPageData(page.props),
-        homeService.getPartners(page.props.partners),
-      ]);
-      return <AboutPageView {...sectionProps} banner={page.props.banner} initialData={initialData} homePartners={homePartners} />;
+      return <AboutPageView {...sectionProps} banner={page.props.banner} initialData={await aboutService.getAboutPageData(page.props)} partnerLogos={partnerLogos} />;
     }
     case "forum": {
-      const [edition, partners] = await Promise.all([
-        forumEdition ?? forumService.getActiveEdition(page.props),
-        homeService.getPartners(page.props.partners),
-      ]);
-      const sponsors = partners.filter(({ category }) => category === "STRATEGIC" || category === "MEDIA");
-      return <ForumPageView {...sectionProps} edition={edition} sponsors={sponsors} content={page.props} />;
+      const edition = forumEdition ?? await forumService.getActiveEdition(page.props);
+      return <ForumPageView {...sectionProps} edition={edition} partnerLogos={partnerLogos} content={page.props} />;
     }
     case "awards":
       return <AwardsPageView {...sectionProps} data={await awardsService.getAwardsPageData(page.props)} />;

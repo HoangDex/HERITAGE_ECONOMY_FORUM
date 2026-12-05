@@ -245,7 +245,7 @@ export function getCatalog(tab: CatalogTab, data: MasterDataOverview): Catalog {
       const fields = (item?: MasterDataOverview["organizations"][number]) => [
         field("name", "Tên đối tác", item?.name, { required: true }),
         field("shortName", "Tên viết tắt", item?.shortName),
-        field("category", "Nhóm đối tác", item?.category ?? "COMPANION", { type: "select", options: partnerGroups, required: true }),
+        field("category", "Vai trò đối tác", item?.category ?? "COMPANION", { type: "select", options: partnerGroups, required: true }),
         field("logoUrl", "Logo", item?.logoUrl, { type: "image" }),
         field("websiteUrl", "Website", item?.websiteUrl),
       ];
@@ -255,7 +255,7 @@ export function getCatalog(tab: CatalogTab, data: MasterDataOverview): Catalog {
           id: item.id, title: item.name, summary: item.categoryLabel,
           image: { url: item.logoUrl, contain: true },
           metadata: [
-            meta("Mã quản lý", item.id), meta("Tên viết tắt", item.shortName), meta("Nhóm đối tác", item.categoryLabel),
+            meta("Mã quản lý", item.id), meta("Tên viết tắt", item.shortName), meta("Vai trò đối tác", item.categoryLabel),
             meta("Logo", item.logoUrl), meta("Website", item.websiteUrl), ...timestamps(item),
           ],
           fields: () => fields(item),

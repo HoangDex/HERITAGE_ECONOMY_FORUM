@@ -19,9 +19,28 @@ import { newsEditorHtml, sanitizeNewsContent } from "../src/features/news/servic
 import { selectVisibleItems } from "../src/features/pages/data/visible-items";
 import { createNewsSchema } from "../src/features/pages/schemas/master-data.schema";
 import { validateSectionPropsContract } from "../src/features/pages/schemas/contracts";
+import { getVisibleLogoGroups, partnerLogoGroupsSchema } from "../src/features/partner-logos/partner-logo-groups";
 import { defaultSiteSettings } from "../src/features/site-settings/data/default-site-settings";
 import { getSiteAppearanceStyle } from "../src/features/site-settings/data/site-appearance-style";
 import { siteSettingsSchema } from "../src/features/site-settings/schemas/site-settings.schema";
+
+test("nhóm logo được tái sử dụng theo trang, bỏ qua logo đã xóa và luôn xuất hiện ở Trang chủ", () => {
+  const reusable = { id: "partner-a", name: "Đối tác A", logoUrl: "/images/partners/vtv.png" };
+  const groups = partnerLogoGroupsSchema.parse([
+    { id: "organizers", title: "Ban tổ chức", pages: ["about", "home"], logoIds: ["partner-a"] },
+    { id: "workshop", title: "Nhóm hội thảo", pages: ["forum", "contact"], logoIds: ["deleted", "partner-a", "partner-a"] },
+    { id: "empty", title: "Chưa có logo", pages: ["forum"], logoIds: ["deleted"] },
+  ]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "home").map(({ id }) => id), ["organizers", "workshop"]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "about").map(({ id }) => id), ["organizers"]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "forum"), [
+    { id: "workshop", title: "Nhóm hội thảo", logos: [reusable] },
+  ]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "contact"), getVisibleLogoGroups(groups, [reusable], "forum"));
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "news"), []);
+  assert.deepEqual(getVisibleLogoGroups([], [reusable], "home"), []);
+  assert.equal(partnerLogoGroupsSchema.safeParse([groups[0], groups[0]]).success, false);
+});
 
 test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ nguyên menu, logo, chân trang", () => {
   const { appearance, ...legacy } = defaultSiteSettings;

@@ -20,6 +20,7 @@ const navigation: { href: string; label: string; icon: IconName; adminOnly?: boo
   { href: "/admin/dashboard", label: "Tổng quan", icon: "LayoutDashboard" },
   { href: "/admin/pages", label: "Trang", icon: "FileText" },
   { href: "/admin/data", label: "Danh mục", icon: "Database" },
+  { href: "/admin/logos", label: "Logo đối tác", icon: "Images" },
   { href: "/admin/settings", label: "Nhận diện website", icon: "Globe" },
   { href: "/admin/inbox", label: "Hộp thư", icon: "Mail", adminOnly: true },
   { href: "/admin/accounts", label: "Tài khoản", icon: "Users", adminOnly: true },
