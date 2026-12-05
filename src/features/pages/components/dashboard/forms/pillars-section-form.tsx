@@ -56,7 +56,7 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-bold text-[#292929] block mb-1">
-              Huy Hiệu Khối (Badge)
+              Dòng chữ nhỏ phía trên tiêu đề
             </label>
             <Input
               value={String(quickIntro.badge || "")}
@@ -114,7 +114,7 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
             <label className="text-xs font-bold text-[#292929] block mb-1">
-              Nhãn Nút Tìm Hiểu (CTA Label)
+              Chữ trên nút Tìm hiểu
             </label>
             <Input
               value={String(quickIntro.actionLabel || "")}
@@ -127,7 +127,7 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
           </div>
           <div>
             <label className="text-xs font-bold text-[#292929] block mb-1">
-              Đường Dẫn Nút (CTA Href)
+              Đường dẫn khi bấm nút
             </label>
             <Input
               value={String(quickIntro.actionHref || "")}

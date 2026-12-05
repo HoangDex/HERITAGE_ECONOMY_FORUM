@@ -73,7 +73,7 @@ export class HeritageRepository implements IHeritageRepository {
       const where: Record<string, unknown> = {};
 
       if (filters?.location) {
-        where.location = { contains: filters.location };
+        where.location = { contains: filters.location, mode: "insensitive" };
       }
       if (filters?.category) {
         where.category = { name: filters.category };
@@ -83,8 +83,8 @@ export class HeritageRepository implements IHeritageRepository {
       }
       if (filters?.search) {
         where.OR = [
-          { name: { contains: filters.search } },
-          { description: { contains: filters.search } },
+          { name: { contains: filters.search, mode: "insensitive" } },
+          { description: { contains: filters.search, mode: "insensitive" } },
         ];
       }
 
@@ -94,11 +94,9 @@ export class HeritageRepository implements IHeritageRepository {
         orderBy: { createdAt: "desc" },
       });
 
-      if (projects.length > 0) {
-        return projects.map((p) => this.mapToEntity(p));
-      }
+      return projects.map((p) => this.mapToEntity(p));
     } catch {
-      // Fallback sang in-memory mock data nếu chưa kết nối MySQL
+      // Fallback sang in-memory mock data nếu chưa kết nối PostgreSQL
     }
 
     let result = INITIAL_HERITAGE_PROJECTS.map((item) => ({
@@ -130,7 +128,7 @@ export class HeritageRepository implements IHeritageRepository {
         where: { id },
         include: { category: true },
       });
-      if (project) return this.mapToEntity(project);
+      return project ? this.mapToEntity(project) : null;
     } catch {
       // Fallback
     }
@@ -149,7 +147,7 @@ export class HeritageRepository implements IHeritageRepository {
         where: { slug },
         include: { category: true },
       });
-      if (project) return this.mapToEntity(project);
+      return project ? this.mapToEntity(project) : null;
     } catch {
       // Fallback
     }

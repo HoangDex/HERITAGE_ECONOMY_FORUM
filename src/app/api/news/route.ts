@@ -4,6 +4,7 @@
  * mà gọi trực tiếp API này để lấy tất cả News có phân trang và lọc theo chuyên mục.
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiPaginated, apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { newsRepository } from "@/features/news/repositories/news.repository";
@@ -48,6 +49,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const validation = createNewsSchema.safeParse(body);

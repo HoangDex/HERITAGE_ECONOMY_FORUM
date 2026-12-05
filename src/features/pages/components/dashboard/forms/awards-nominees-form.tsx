@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageField } from "@/features/media/components/image-field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { AwardNominee } from "@/features/awards/types/awards.types";
@@ -56,7 +57,6 @@ export function AwardsNomineesForm({ propsData, onChange }: AwardsNomineesFormPr
           {(
             [
               ["title", "Tên cá nhân hoặc tập thể"],
-              ["imageUrl", "Đường dẫn ảnh"],
               ["subtitle", "Hạng mục đề cử"],
             ] as const
           ).map(([key, label]) => (
@@ -68,6 +68,7 @@ export function AwardsNomineesForm({ propsData, onChange }: AwardsNomineesFormPr
               />
             </label>
           ))}
+          <ImageField label="Ảnh đề cử" value={card.imageUrl} onChange={(imageUrl) => updateCard(index, { imageUrl })} />
           <label className="block space-y-1 text-sm">
             <span>Thông tin giới thiệu</span>
             <textarea

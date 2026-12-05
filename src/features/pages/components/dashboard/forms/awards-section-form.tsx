@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Award, Calendar, CheckCircle2, Link as LinkIcon, Plus, Trash2 } from "lucide-react";
+import { Award, Calendar, CheckCircle2, Plus, Trash2 } from "lucide-react";
 
 interface AwardsSectionFormProps {
   propsData: Record<string, unknown>;
@@ -40,7 +40,7 @@ export function AwardsSectionForm({ propsData, onChange }: AwardsSectionFormProp
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Huy Hiệu Giải Thưởng (Badge)</label>
+            <label className="text-xs font-bold text-[#292929] block mb-1">Dòng chữ nhỏ phía trên tên giải thưởng</label>
             <Input
               value={String(propsData.badge || "")}
               onChange={(e) => onChange("badge", e.target.value)}

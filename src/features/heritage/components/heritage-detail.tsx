@@ -68,7 +68,7 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
       <PageHero image={cover || featuredPhoto} contentClassName="space-y-4">
         <Link
           href="/projects"
-          className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-[#F5E3BC] hover:underline"
+          className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-accent-soft hover:underline"
         >
           <HefIcon name="ArrowLeft" size="xs" aria-hidden="true" />
           <UiText>Quay lại danh mục dự án kinh tế</UiText>
@@ -81,27 +81,27 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
       <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2.2fr)] lg:gap-9 lg:py-14">
         <aside
           aria-labelledby="project-information"
-          className="min-w-0 overflow-hidden rounded-2xl border border-[#DFD8C8] bg-white shadow-xs"
+          className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
         >
           <h2
             id="project-information"
-            className="bg-[#0D4838] px-5 py-4 font-serif text-lg font-bold text-white sm:px-6 sm:text-xl"
+            className="bg-hef-jade px-5 py-4 font-serif text-lg font-bold text-primary-foreground sm:px-6 sm:text-xl"
           >
             <UiText>Thông tin dự án</UiText>
           </h2>
-          <dl className="divide-y divide-[#DFD8C8]/75">
+          <dl className="divide-y divide-border/75">
             {information.map(({ label, icon, value }) => (
               <div
                 key={label}
                 className="relative grid min-h-20 content-center gap-1 py-4 pr-5 pl-19 sm:pr-6 sm:pl-20"
               >
-                <dt className="text-xs font-medium text-[#5c554b]">
-                  <span className="absolute top-1/2 left-5 flex size-10 -translate-y-1/2 items-center justify-center rounded-xl bg-[#0D4838]/8 text-[#0D4838] sm:left-6">
+                <dt className="text-xs font-medium text-brand-subtle-text">
+                  <span className="absolute top-1/2 left-5 flex size-10 -translate-y-1/2 items-center justify-center rounded-xl bg-hef-jade/8 text-brand-primary-text sm:left-6">
                     <HefIcon name={icon} size="sm" aria-hidden="true" />
                   </span>
                   <UiText>{label}</UiText>
                 </dt>
-                <dd className="min-w-0 text-sm leading-snug font-semibold wrap-break-word text-[#132A24]">
+                <dd className="min-w-0 text-sm leading-snug font-semibold wrap-break-word text-foreground">
                   {value}
                 </dd>
               </div>
@@ -111,22 +111,22 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
 
         <article
           aria-labelledby="project-overview"
-          className="min-w-0 space-y-7 rounded-2xl border border-[#DFD8C8] bg-white p-5 shadow-xs sm:p-7 lg:p-8"
+          className="min-w-0 space-y-7 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-7 lg:p-8"
         >
           <header className="space-y-3">
             <h2
               id="project-overview"
-              className="font-serif text-2xl font-bold text-[#0D4838] sm:text-3xl"
+              className="font-serif text-2xl font-bold text-brand-primary-text sm:text-3xl"
             >
               <UiText>Tổng quan dự án</UiText>
             </h2>
-            <p className="text-base leading-relaxed wrap-break-word whitespace-pre-line text-[#4A5E57]">
+            <p className="text-base leading-relaxed wrap-break-word whitespace-pre-line text-muted-foreground">
               <TranslatedText>{project.description}</TranslatedText>
             </p>
           </header>
 
           {featuredPhoto && (
-            <figure className="relative aspect-16/10 overflow-hidden rounded-xl bg-[#F5EFE5]">
+            <figure className="relative aspect-16/10 overflow-hidden rounded-xl bg-hef-ivory">
               <Image
                 src={featuredPhoto}
                 alt={project.name}
@@ -139,15 +139,15 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
           )}
 
           {project.highlights.length > 0 && (
-            <section className="space-y-3 border-t border-[#DFD8C8]/70 pt-5">
-              <h3 className="font-serif text-xl leading-snug font-bold text-[#0D4838]">
+            <section className="space-y-3 border-t border-border/70 pt-5">
+              <h3 className="font-serif text-xl leading-snug font-bold text-brand-primary-text">
                 <UiText>Điểm Cốt Lõi Của Mô Hình & Tác Động Cộng Đồng</UiText>
               </h3>
               <ul className="space-y-3">
                 {project.highlights.map((item, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[#132A24]"
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground"
                   >
                     <HefIcon
                       name="CircleCheck"
@@ -164,15 +164,15 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
           )}
 
           {remainingPhotos.length > 0 && (
-            <section className="space-y-3 border-t border-[#DFD8C8]/70 pt-5">
-              <h3 className="font-serif text-xl leading-snug font-bold text-[#0D4838]">
+            <section className="space-y-3 border-t border-border/70 pt-5">
+              <h3 className="font-serif text-xl leading-snug font-bold text-brand-primary-text">
                 <UiText>Hình Ảnh Thực Tế & Không Gian Di Sản</UiText>
               </h3>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {remainingPhotos.map((url) => (
                   <li
                     key={url}
-                    className="relative aspect-4/3 overflow-hidden rounded-xl bg-[#F5EFE5]"
+                    className="relative aspect-4/3 overflow-hidden rounded-xl bg-hef-ivory"
                   >
                     <Image
                       src={url}
@@ -188,7 +188,7 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
             </section>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#C29B57]/40 bg-[#0D4838] p-4 text-white sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-hef-gold/40 bg-hef-jade p-4 text-primary-foreground sm:p-5">
             <div className="min-w-0 flex-1 basis-52 space-y-1">
               <h3 className="font-serif text-lg font-bold">
                 <UiText>Quan tâm và muốn kết nối với mô hình này?</UiText>
@@ -204,7 +204,7 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
               href="/contact?loai=hop-tac#contact-form"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "min-h-11 bg-[#E4C788] px-4 font-bold text-[#132A24] hover:bg-[#F5E3BC]"
+                "min-h-11 bg-brand-accent-light px-4 font-bold text-brand-on-accent-light hover:bg-brand-accent-soft"
               )}
             >
               <UiText>Đăng ký Kết nối</UiText>

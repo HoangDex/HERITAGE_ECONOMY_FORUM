@@ -77,6 +77,7 @@ export interface StatItem {
 }
 
 export interface CardItem {
+  id?: string;
   badge?: string;
   subBadge?: string;
   title?: string;
@@ -142,7 +143,13 @@ export interface ProcessStepItem {
  * Cấu trúc chuẩn của một Section bên trong `Page.props`
  */
 export interface UniversalSectionProps {
+  visibleIds?: string[] | null;
+  awardVisibleIds?: string[] | null;
+  awardId?: string | null;
+  categoryIcons?: Record<string, string>;
   id?: string | number;
+  order?: number;
+  isVisible?: boolean;
   badge?: string;
   subBadge?: string;
   title?: string;
@@ -284,54 +291,51 @@ export function pagePropsToSections(props: PagePropsMap | null | undefined): Pag
     return [];
   }
 
-  return Object.entries(props).map(([key, sectionProps], index) => {
-    const safeProps: UniversalSectionProps =
-      typeof sectionProps === "string"
-        ? { id: sectionProps, ids: [sectionProps] }
-        : sectionProps && typeof sectionProps === "object"
-          ? (sectionProps as UniversalSectionProps)
-          : {};
+  return Object.entries(props)
+    .map(([key, sectionProps], index) => {
+      const safeProps: UniversalSectionProps =
+        typeof sectionProps === "string"
+          ? { id: sectionProps, ids: [sectionProps] }
+          : sectionProps && typeof sectionProps === "object"
+            ? (sectionProps as UniversalSectionProps)
+            : {};
 
-    return {
-      id: key,
-      type: key,
-      title:
-        (typeof safeProps.title === "string" && safeProps.title) ||
-        (typeof safeProps.badge === "string" && safeProps.badge) ||
-        key.toUpperCase(),
-      subtitle:
-        (typeof safeProps.subtitle === "string" && safeProps.subtitle) ||
-        (typeof safeProps.quote === "string" && safeProps.quote) ||
-        (typeof safeProps.subBadge === "string" && safeProps.subBadge) ||
-        undefined,
-      order: index + 1,
-      isVisible: safeProps.isVisible !== false,
-      props: safeProps,
-    };
-  });
+      return {
+        id: key,
+        type: key,
+        title:
+          (typeof safeProps.title === "string" && safeProps.title) ||
+          (typeof safeProps.badge === "string" && safeProps.badge) ||
+          key.toUpperCase(),
+        subtitle:
+          (typeof safeProps.subtitle === "string" && safeProps.subtitle) ||
+          (typeof safeProps.quote === "string" && safeProps.quote) ||
+          (typeof safeProps.subBadge === "string" && safeProps.subBadge) ||
+          undefined,
+        order:
+          typeof safeProps.order === "number" && Number.isInteger(safeProps.order)
+            ? safeProps.order
+            : index + 1,
+        isVisible: safeProps.isVisible !== false,
+        props: safeProps,
+      };
+    })
+    .sort((first, second) => first.order - second.order);
 }
 
 export function sectionsToPageProps(sections: PageSection[]): PagePropsMap {
-  const result: PagePropsMap = {};
-  for (const sec of sections) {
-    const key = sec.id || sec.type;
-    if (
-      key === "featured_news" &&
-      (typeof sec.props?.id === "string" ||
-        (Array.isArray(sec.props?.ids) && typeof sec.props.ids[0] === "string"))
-    ) {
-      const featuredId =
-        typeof sec.props.id === "string" ? sec.props.id : (sec.props.ids?.[0] ?? "news_1");
-      result[key] = featuredId as unknown as UniversalSectionProps;
-      continue;
-    }
-    result[key] = {
-      ...(sec.props || {}),
-      ...(sec.title && !sec.props?.title ? { title: sec.title } : {}),
-      ...(sec.subtitle && !sec.props?.subtitle ? { subtitle: sec.subtitle } : {}),
-    };
-  }
-  return result;
+  return Object.fromEntries(
+    sections.map((sec) => [
+      sec.id || sec.type,
+      {
+        ...(sec.props || {}),
+        ...(sec.title && sec.props?.title == null ? { title: sec.title } : {}),
+        ...(sec.subtitle && sec.props?.subtitle == null ? { subtitle: sec.subtitle } : {}),
+        order: sec.order,
+        isVisible: sec.isVisible,
+      },
+    ])
+  );
 }
 
 /**
@@ -348,9 +352,14 @@ export interface IPageRepository {
   updateSectionByKey(
     slug: string,
     sectionKey: string,
-    sectionProps: UniversalSectionProps
+    sectionProps: UniversalSectionProps,
+    existingOnly?: boolean
   ): Promise<PageEntity | null>;
-  updatePropsBySlug(slug: string, props: PagePropsMap): Promise<PageEntity | null>;
+  updatePropsBySlug(
+    slug: string,
+    props: PagePropsMap,
+    expectedUpdatedAt?: string
+  ): Promise<PageEntity | null>;
   updateSections(pageId: string, sections: PageSection[]): Promise<PageEntity | null>;
   updateSectionsBySlug(slug: string, sections: PageSection[]): Promise<PageEntity | null>;
 }
@@ -369,7 +378,8 @@ export interface IPageService {
   updateSectionByKey(
     slug: string,
     sectionKey: string,
-    sectionProps: UniversalSectionProps
+    sectionProps: UniversalSectionProps,
+    existingOnly?: boolean
   ): Promise<PageEntity | null>;
   addSection(pageId: string, section: AddSectionDTO): Promise<PageEntity | null>;
   updateSection(

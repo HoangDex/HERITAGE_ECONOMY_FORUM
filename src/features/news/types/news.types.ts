@@ -64,9 +64,10 @@ export interface NewsHeroProps {
 }
 
 export interface NewsPageData {
+  directoryArticles?: NewsItem[];
   hero?: NewsHeroProps;
   featuredNewsId?: string;
-  featuredArticle: NewsItem;
+  featuredArticle: NewsItem | null;
   topSideArticles: NewsItem[];
   latestArticles: NewsItem[];
   categories: NewsCategory[];

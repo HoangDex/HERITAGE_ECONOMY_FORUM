@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ImageField } from "@/features/media/components/image-field";
 import { Input } from "@/components/ui/input";
 import { BookOpen, Star, Newspaper, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -131,13 +132,7 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Đường Dẫn Ảnh Bìa</label>
-            <Input
-              value={String(featuredNews.thumbnailUrl || "")}
-              onChange={(e) => updateFeatured("thumbnailUrl", e.target.value)}
-              placeholder="https://..."
-              className="h-8 text-xs bg-white"
-            />
+            <ImageField label="Ảnh bìa" value={String(featuredNews.thumbnailUrl || "")} onChange={(url) => updateFeatured("thumbnailUrl", url)} />
           </div>
 
           <div>
@@ -228,15 +223,7 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
-                          Ảnh Thumbnail
-                        </label>
-                        <Input
-                          value={String(item.thumbnailUrl || "")}
-                          onChange={(e) => updateLatest(idx, "thumbnailUrl", e.target.value)}
-                          placeholder="https://..."
-                          className="h-8 text-xs bg-white"
-                        />
+                        <ImageField label="Ảnh bìa" value={String(item.thumbnailUrl || "")} onChange={(url) => updateLatest(idx, "thumbnailUrl", url)} />
                       </div>
                     </div>
                   </div>

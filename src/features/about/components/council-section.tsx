@@ -4,7 +4,7 @@ import type { Person } from "../types/about.types";
 import { PeopleSection } from "./people-section";
 
 interface CouncilSectionProps {
-  president: Person;
+  president?: Person;
   vicePresidents: Person[];
   councilMembers: Person[];
   scientificAdvisors: Person[];
@@ -24,7 +24,7 @@ export function CouncilSection({
     <PeopleSection
       id="council"
       title="Hội Đồng Diễn Đàn"
-      className="border-y bg-[#F7F5EE]/60"
+      className="border-y bg-background/60"
       lead={president}
       leadTitle="Chủ Tịch Hội Đồng"
       groups={[

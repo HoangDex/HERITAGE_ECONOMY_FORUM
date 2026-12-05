@@ -4,6 +4,7 @@
  * Định dạng phản hồi chuẩn toàn cục: StandardApiResponse<PageEntity>
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     const cleanSlug = slug.toLowerCase().trim();
     const page = await pageService.getPageBySlug(cleanSlug);
-    if (!page) {
+    if (!page?.isPublished) {
       return apiError(`Không tìm thấy trang với định danh: ${slug}`, 404);
     }
 
@@ -38,7 +39,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
       id: page.id,
       slug: page.slug,
       name: page.name,
-      props: page.props,
+      title: page.title,
+      description: page.description,
+      seoProps: page.seoProps,
+      props: Object.fromEntries(Object.entries(page.props).filter(([, value]) => value?.isVisible !== false)),
+      sections: page.sections.filter(({ isVisible }) => isVisible),
       isPublished: page.isPublished,
       createdAt: page.createdAt,
       updatedAt: page.updatedAt,
@@ -86,6 +91,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { slug } = await context.params;
     const body = await request.json();
@@ -132,13 +140,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     // 4. Cập nhật trang
     const updatedPage = await pageService.updatePage(existingPage.id, metaValidation.data);
-    if (body.sections && Array.isArray(body.sections)) {
-      await pageService.updateSectionsBySlug(existingPage.slug, body.sections);
-    }
-
-    const finalPage = await pageService.getPageById(existingPage.id);
-
-    return apiSuccess(finalPage || updatedPage, {
+    if (!updatedPage) return apiError("Không tìm thấy trang", 404);
+    return apiSuccess(updatedPage, {
       message: `Cập nhật trang ${existingPage.name} thành công`,
     });
   } catch (error) {

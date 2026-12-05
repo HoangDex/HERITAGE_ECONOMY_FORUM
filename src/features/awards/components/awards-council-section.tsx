@@ -22,14 +22,14 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
         <>
           <section
             id="hoi-dong-tham-dinh"
-            className="py-16 bg-gradient-to-b from-[#F7F5EE]/40 via-white to-[#F7F5EE]/40 border-t border-[#dfd7c8]"
+            className="py-16 bg-gradient-to-b from-background/40 via-white to-background/40 border-t border-brand-divider"
           >
             <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-12">
               <FadeIn direction="up" className="space-y-3">
-                <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#0D4838] tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-serif font-bold text-brand-primary-text tracking-tight">
                   <TranslatedText>{title || ""}</TranslatedText>
                 </h2>
-                <p className="text-[#4A5E57] max-w-3xl text-sm sm:text-base leading-relaxed">
+                <p className="text-muted-foreground max-w-3xl text-sm sm:text-base leading-relaxed">
                   <TranslatedText>{description || ""}</TranslatedText>
                 </p>
               </FadeIn>
@@ -38,10 +38,10 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
                 {judges.map((jd) => (
                   <StaggerItem key={jd.id}>
                     <InteractiveCard className="h-full">
-                      <div className="relative rounded-2xl border border-[#dfd7c8] bg-white overflow-hidden shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between h-full hover:border-[#C29B57]">
+                      <div className="relative rounded-2xl border border-brand-divider bg-card overflow-hidden shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between h-full hover:border-hef-gold">
                         <div>
                           {/* Portrait container flush with top - No white border */}
-                          <div className="relative aspect-[4/5] w-full bg-[#dfd7c8]/30 overflow-hidden">
+                          <div className="relative aspect-[4/5] w-full bg-brand-divider/30 overflow-hidden">
                             <Image
                               src={jd.avatarUrl}
                               alt={portraitAlt(jd.name)}
@@ -49,11 +49,11 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
                               className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#041D16]/70 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/70 via-transparent to-transparent" />
 
                             {/* Role Badge */}
                             <div className="absolute top-3 right-3 z-10">
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D4838]/90 text-[#F7F5EE] text-[11px] font-semibold tracking-wide border border-[#C29B57]/60 shadow-md backdrop-blur-md">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hef-jade/90 text-brand-paper text-[11px] font-semibold tracking-wide border border-hef-gold/60 shadow-md backdrop-blur-md">
                                 <HefIcon
                                   name="Sparkles"
                                   size={12}
@@ -70,7 +70,7 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
 
                           <div className="p-5 space-y-1.5">
                             <div className="flex items-start justify-between gap-2">
-                              <h3 className="text-lg font-serif font-bold text-[#0D4838] group-hover:text-[#073327] transition-colors leading-snug">
+                              <h3 className="text-lg font-serif font-bold text-brand-primary-text group-hover:text-hef-jade-dark transition-colors leading-snug">
                                 {personName(jd.name)}
                               </h3>
                               <HefIcon
@@ -81,14 +81,14 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
                                 aria-hidden="true"
                               />
                             </div>
-                            <p className="text-xs font-semibold text-[#132A24]">
+                            <p className="text-xs font-semibold text-foreground">
                               <TranslatedText>{jd.title}</TranslatedText>
                             </p>
                           </div>
                         </div>
 
                         <div className="p-5 pt-0">
-                          <div className="pt-3 border-t border-[#dfd7c8]/60 flex items-start gap-2 text-xs text-[#4A5E57]">
+                          <div className="pt-3 border-t border-brand-divider/60 flex items-start gap-2 text-xs text-muted-foreground">
                             <HefIcon
                               name="Building2"
                               size="xs"
@@ -123,17 +123,17 @@ export function AwardsCouncilSection({ title, description, judges }: AwardsCounc
                 </Dialog.Description>
               )}
               {judge.organization && (
-                <div className="rounded-xl border border-[#dfd7c8] bg-white px-4 py-3 text-sm">
-                  <p className="text-xs text-[#5c554b]">
+                <div className="rounded-xl border border-brand-divider bg-card px-4 py-3 text-sm">
+                  <p className="text-xs text-brand-subtle-text">
                     <UiText>Đơn vị công tác:</UiText>
                   </p>
-                  <p className="mt-1 leading-relaxed font-semibold text-[#0D4838]">
+                  <p className="mt-1 leading-relaxed font-semibold text-brand-primary-text">
                     <TranslatedText>{judge.organization}</TranslatedText>
                   </p>
                 </div>
               )}
               {judge.bio && (
-                <p className="text-sm leading-relaxed text-[#5c554b]">
+                <p className="text-sm leading-relaxed text-brand-subtle-text">
                   <TranslatedText>{judge.bio}</TranslatedText>
                 </p>
               )}

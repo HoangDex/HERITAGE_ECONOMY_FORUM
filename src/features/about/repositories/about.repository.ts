@@ -13,6 +13,8 @@ import type {
   PartnerOrganization,
   PartnerCategory,
 } from "../types/about.types";
+import type { PagePropsMap } from "@/features/pages/types/page.types";
+import { selectVisibleItems } from "@/features/pages/data/visible-items";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
 import {
@@ -41,19 +43,18 @@ function getCouncilRole(title: string, index: number): CouncilRole {
 }
 
 export class AboutRepository implements IAboutRepository {
-  async getVisionMission(): Promise<VisionMission> {
+  async getVisionMission(override?: PagePropsMap): Promise<VisionMission> {
     try {
-      const page = await pageRepository.findBySlug("about");
-      const visionSec = page?.props?.vision;
+      const props = override ?? (await pageRepository.findBySlug("about"))?.props;
+      const visionSec = props?.vision;
       if (visionSec) {
-        const cards = Array.isArray(visionSec.cards) ? visionSec.cards : [];
         return {
-          aboutPlatform: visionSec.description || fallbackVisionMission.aboutPlatform,
-          vision: visionSec.quote || fallbackVisionMission.vision,
-          mission: visionSec.note || fallbackVisionMission.mission,
+          aboutPlatform: visionSec.description ?? fallbackVisionMission.aboutPlatform,
+          vision: visionSec.quote ?? fallbackVisionMission.vision,
+          mission: visionSec.note ?? fallbackVisionMission.mission,
           coreValues:
-            cards.length > 0
-              ? cards.map((c, idx) => ({
+            Array.isArray(visionSec.cards)
+              ? visionSec.cards.map((c, idx) => ({
                   id: `val_${idx + 1}`,
                   title: c.title || "",
                   description: c.description || "",
@@ -69,11 +70,11 @@ export class AboutRepository implements IAboutRepository {
     }
   }
 
-  async getAllPersons(): Promise<Person[]> {
+  async getAllPersons(override?: PagePropsMap): Promise<Person[]> {
     try {
-      const page = await pageRepository.findBySlug("about");
-      const councilIds = page?.props?.council?.ids || [];
-      const execIds = page?.props?.executive?.ids || [];
+      const props = override ?? (await pageRepository.findBySlug("about"))?.props;
+      const councilIds = props?.council?.ids || [];
+      const execIds = props?.executive?.ids || [];
 
       if (councilIds.length > 0 || execIds.length > 0) {
         const [councilSpeakers, execSpeakers] = await Promise.all([
@@ -137,14 +138,49 @@ export class AboutRepository implements IAboutRepository {
     }
   }
 
-  async getCouncilMembers(): Promise<Person[]> {
-    const persons = await this.getAllPersons();
-    return persons.filter((p) => p.councilRole !== undefined);
+  async getCouncilMembers(override?: PagePropsMap): Promise<Person[]> {
+    return this.getVisiblePersons("council", override);
   }
 
-  async getExecutiveMembers(): Promise<Person[]> {
-    const persons = await this.getAllPersons();
-    return persons.filter((p) => p.executiveRole !== undefined);
+  async getExecutiveMembers(override?: PagePropsMap): Promise<Person[]> {
+    return this.getVisiblePersons("executive", override);
+  }
+
+  private async getVisiblePersons(group: "council" | "executive", override?: PagePropsMap): Promise<Person[]> {
+    const props = override ?? (await pageRepository.findBySlug("about"))?.props;
+    const persons = (await this.getAllPersons(props)).filter((person) =>
+      group === "council" ? person.councilRole : person.executiveRole
+    );
+    const visibleIds = props?.[group]?.visibleIds;
+    if (visibleIds == null || visibleIds.length === 0) return visibleIds == null ? persons : [];
+
+    const catalog = await masterDataRepository.getSpeakers();
+    const byName = new Map(catalog.map((profile) => [profile.name.toLocaleLowerCase("vi"), profile]));
+    const roster = [...persons];
+    for (const profile of selectVisibleItems(catalog, visibleIds, ({ id, slug }) => [id, slug])) {
+      if (roster.some(({ fullName }) => fullName.toLocaleLowerCase("vi") === profile.name.toLocaleLowerCase("vi"))) continue;
+      roster.push({
+        id: group === "executive" ? `exec_${profile.id}` : profile.id,
+        fullName: profile.name,
+        academicTitle: profile.degree || "",
+        ...(group === "council" ? { councilRole: getCouncilRole(profile.title, Number.MAX_SAFE_INTEGER) }
+          : { executiveRole: "MEMBER", departmentCode: "SECRETARIAT" }),
+        positionTitle: profile.title,
+        organization: profile.organization,
+        expertiseField: "",
+        avatarUrl: profile.avatarUrl,
+        altText: profile.name,
+        bio: profile.bio || "",
+        papers: [],
+        isApproved: true,
+        order: persons.length + 1,
+        updatedAt: "",
+      });
+    }
+    return selectVisibleItems(roster, visibleIds, (person) => {
+      const profile = byName.get(person.fullName.toLocaleLowerCase("vi"));
+      return profile ? [person.id, profile.id, profile.slug] : [person.id];
+    });
   }
 
   async getPersonById(id: string): Promise<Person | null> {
@@ -152,13 +188,13 @@ export class AboutRepository implements IAboutRepository {
     return persons.find((p) => p.id === id) || null;
   }
 
-  async getExecutiveDepartments(): Promise<ExecutiveDepartment[]> {
+  async getExecutiveDepartments(override?: PagePropsMap): Promise<ExecutiveDepartment[]> {
     try {
-      const page = await pageRepository.findBySlug("about");
-      const execSec = page?.props?.executive;
-      const executiveMembers = await this.getExecutiveMembers();
+      const props = override ?? (await pageRepository.findBySlug("about"))?.props;
+      const execSec = props?.executive;
+      const executiveMembers = await this.getExecutiveMembers(props);
 
-      if (execSec && Array.isArray(execSec.cards) && execSec.cards.length > 0) {
+      if (Array.isArray(execSec?.cards)) {
         return execSec.cards.map((card, idx) => {
           const fallbackDept = fallbackDepartments[idx] || fallbackDepartments[0];
           const code = (card.badge as ExecutiveDepartment["code"]) || fallbackDept.code;
@@ -181,7 +217,7 @@ export class AboutRepository implements IAboutRepository {
       }));
     } catch (error) {
       console.warn("[AboutRepository] Fallback to departments:", error);
-      const executiveMembers = await this.getExecutiveMembers();
+      const executiveMembers = await this.getExecutiveMembers(override);
       return fallbackDepartments.map((dept) => ({
         ...dept,
         members: executiveMembers.filter((m) => m.departmentCode === dept.code),

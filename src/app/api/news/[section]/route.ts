@@ -7,6 +7,7 @@
  *    Thực hiện CRUD trực tiếp trên bản ghi `News` (GET chi tiết, PUT/PATCH cập nhật, DELETE xóa).
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import {
   GET as getPageSection,
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest, context: SectionRouteContext) {
 
   try {
     const item = await masterDataRepository.getNewsById(key);
-    if (!item) {
+    if (!item || (item.status !== "PUBLISHED" && await cmsApiAccess())) {
       return apiError(`Không tìm thấy bài viết tin tức với ID/Slug: ${key}`, 404);
     }
     return apiSuccess(item, { message: "Lấy thông tin bài viết tin tức thành công" });
@@ -77,10 +78,16 @@ async function handleUpdateNewsOrSection(request: NextRequest, context: SectionR
 }
 
 export async function PUT(request: NextRequest, context: SectionRouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   return handleUpdateNewsOrSection(request, context);
 }
 
 export async function PATCH(request: NextRequest, context: SectionRouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   const { section } = await context.params;
   if (NEWS_PAGE_SECTION_KEYS.has(section.trim())) {
     return patchPageSection(request, context);
@@ -89,6 +96,9 @@ export async function PATCH(request: NextRequest, context: SectionRouteContext) 
 }
 
 export async function DELETE(_request: NextRequest, context: SectionRouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const { section } = await context.params;
     const id = section.trim();

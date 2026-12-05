@@ -1,6 +1,6 @@
 /**
  * LAYER 4: SERVICE CHO DANH MỤC DỮ LIỆU DÙNG CHUNG (MASTER DATA SERVICE)
- * Xử lý business logic, tổng hợp dữ liệu danh mục thực thể quan hệ từ MySQL.
+ * Xử lý business logic, tổng hợp dữ liệu danh mục thực thể quan hệ từ PostgreSQL.
  */
 
 import { masterDataRepository } from "../repositories/master-data.repository";
@@ -33,8 +33,8 @@ import type {
 export class MasterDataService implements IMasterDataService {
   constructor(private readonly repo: IMasterDataRepository = masterDataRepository) {}
 
-  async getMasterDataOverview(): Promise<MasterDataOverview> {
-    return this.repo.getOverview();
+  async getMasterDataOverview(allowFallback = true): Promise<MasterDataOverview> {
+    return this.repo.getOverview(allowFallback);
   }
 
   // ==========================================
@@ -183,9 +183,9 @@ export class MasterDataService implements IMasterDataService {
     return this.repo.getNews();
   }
 
-  async getNewsById(id: string): Promise<MasterDataNews | null> {
+  async getNewsById(id: string, includeContent = false): Promise<MasterDataNews | null> {
     if (!id) return null;
-    return this.repo.getNewsById(id);
+    return this.repo.getNewsById(id, includeContent);
   }
 
   async createNews(dto: CreateNewsDTO): Promise<MasterDataNews> {

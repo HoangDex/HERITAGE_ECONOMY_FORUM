@@ -31,7 +31,7 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "relative isolate flex min-h-96 w-full items-center justify-center overflow-hidden bg-[#073327] px-4 py-12 text-center text-white sm:min-h-120 sm:px-8 sm:py-16 print:min-h-0 print:bg-white print:py-4 print:text-black",
+        "relative isolate flex min-h-96 w-full items-center justify-center overflow-hidden bg-hef-jade-dark px-4 py-12 text-center text-white sm:min-h-120 sm:px-8 sm:py-16 print:min-h-0 print:bg-white print:py-4 print:text-black",
         className
       )}
     >
@@ -57,7 +57,7 @@ export function PageHero({
             muted
             playsInline
             preload="metadata"
-            poster={defaultImage}
+            poster={image || defaultImage}
             className="absolute inset-0 size-full object-cover motion-reduce:hidden"
           >
             <source src={video} />
@@ -69,7 +69,7 @@ export function PageHero({
             "absolute inset-0",
             light
               ? "bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(247,245,238,0.34)_100%)]"
-              : "bg-linear-to-b from-[#041D16]/65 via-[#041D16]/75 to-[#041D16]/85"
+              : "bg-linear-to-b from-brand-deep/65 via-brand-deep/75 to-brand-deep/85"
           )}
         />
       </div>

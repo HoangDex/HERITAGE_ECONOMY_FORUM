@@ -7,10 +7,11 @@
  * - PATCH /api/home/showcase -> Cập nhật một phần (ví dụ mảng `ids`) của section `showcase`
  */
 
+import { getCmsUser } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
-import { revalidatePath } from "next/cache";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
+import { revalidatePageAndPublic } from "@/features/pages/services/page-revalidation";
 import { validateSectionPropsContract } from "@/features/pages/schemas/contracts";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 
@@ -29,17 +30,6 @@ function resolvePageSlug(params: { namepage?: string; slug?: string }, url: stri
   return "home";
 }
 
-function revalidatePageRoutes(slug: string, pageId?: string) {
-  try {
-    revalidatePath("/admin/pages");
-    if (pageId) revalidatePath(`/admin/pages/${pageId}`);
-    revalidatePath(`/${slug}`);
-    if (slug === "home") revalidatePath("/");
-  } catch {
-    // Ignore revalidate warnings outside request context
-  }
-}
-
 export async function GET(request: NextRequest, context: SectionRouteContext) {
   try {
     const rawParams = await context.params;
@@ -47,12 +37,12 @@ export async function GET(request: NextRequest, context: SectionRouteContext) {
     const sectionKey = rawParams.section.trim();
 
     const page = await pageService.getPageBySlug(pageSlug);
-    if (!page) {
+    if (!page?.isPublished) {
       return apiError(`Không tìm thấy trang: ${pageSlug}`, 404);
     }
 
     const sectionProps = page.props[sectionKey];
-    if (!sectionProps) {
+    if (!sectionProps || sectionProps.isVisible === false) {
       return apiError(
         `Không tìm thấy section '${sectionKey}' trong trang '${pageSlug}'`,
         404
@@ -82,6 +72,9 @@ async function handleUpsertSection(
   context: SectionRouteContext,
   isPartial = false
 ) {
+  const user = await getCmsUser();
+  if (!user) return apiError("Vui lòng đăng nhập vào CMS", 401);
+
   try {
     const rawParams = await context.params;
     const pageSlug = resolvePageSlug(rawParams, request.url);
@@ -116,17 +109,24 @@ async function handleUpsertSection(
       return apiValidationError(contractCheck.error);
     }
 
+    const patch = contractCheck.data as UniversalSectionProps;
+    const contentOnly = user.role !== "ADMIN";
+    if (contentOnly && (patch.order !== undefined || patch.isVisible !== undefined)) {
+      return apiError("Chỉ Admin có quyền thay đổi bố cục và trạng thái hiển thị.", 403);
+    }
+
     const updatedPage = await pageService.updateSectionByKey(
       pageSlug,
       sectionKey,
-      contractCheck.data as UniversalSectionProps
+      patch,
+      contentOnly
     );
 
     if (!updatedPage) {
       return apiError(`Không tìm thấy trang '${pageSlug}' để cập nhật section '${sectionKey}'`, 404);
     }
 
-    revalidatePageRoutes(updatedPage.slug, updatedPage.id);
+    revalidatePageAndPublic(updatedPage.slug, updatedPage.id);
 
     return apiSuccess(
       {

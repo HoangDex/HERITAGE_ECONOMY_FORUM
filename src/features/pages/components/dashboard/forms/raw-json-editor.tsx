@@ -12,12 +12,13 @@ interface RawJsonEditorProps {
 export function RawJsonEditor({ rawJson, jsonError, onChange }: RawJsonEditorProps) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs text-[#5c554b]">
-        <span>Chỉnh sửa trực tiếp dữ liệu JSON schema của khối section:</span>
-        <span className="font-mono text-[11px] text-[#76232D]">JSON Format</span>
-      </div>
+      <label htmlFor="cms-section-json" className="block text-sm font-semibold">Dữ liệu JSON của khối</label>
 
       <textarea
+        id="cms-section-json"
+        aria-invalid={!!jsonError}
+        aria-describedby={jsonError ? "cms-section-json-error" : undefined}
+        spellCheck={false}
         rows={18}
         value={rawJson}
         onChange={(e) => onChange(e.target.value)}
@@ -26,7 +27,7 @@ export function RawJsonEditor({ rawJson, jsonError, onChange }: RawJsonEditorPro
       />
 
       {jsonError && (
-        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+        <div id="cms-section-json-error" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
           <span>{jsonError}</span>
         </div>

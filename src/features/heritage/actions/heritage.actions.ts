@@ -5,6 +5,8 @@
 
 "use server";
 
+import { getCmsUser } from "@/features/auth/services/cms-session";
+
 import { revalidatePath } from "next/cache";
 import { createHeritageSchema, type CreateHeritageInput } from "../schemas/heritage.schema";
 import { heritageService } from "../services/heritage.service";
@@ -17,6 +19,7 @@ import type { HeritageProject } from "../types/heritage.types";
 export async function createHeritageProjectAction(
   input: CreateHeritageInput
 ): Promise<ApiResponse<HeritageProject>> {
+  if (!(await getCmsUser())) return { success: false, error: "Vui lòng đăng nhập vào CMS" };
   // 1. Validate dữ liệu qua Zod Schema
   const validation = createHeritageSchema.safeParse(input);
   if (!validation.success) {
@@ -51,6 +54,7 @@ export async function createHeritageProjectAction(
  * Server Action: Xóa dự án di sản
  */
 export async function deleteHeritageProjectAction(id: string): Promise<ApiResponse<null>> {
+  if (!(await getCmsUser())) return { success: false, error: "Vui lòng đăng nhập vào CMS" };
   if (!id) {
     return { success: false, error: "Thiếu mã định danh dự án" };
   }

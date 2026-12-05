@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Admin Portal | HEF CMS",
+  title: "Quản trị nội dung HEF",
 };
 
 export default function AdminRootPage() {

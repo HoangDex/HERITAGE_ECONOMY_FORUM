@@ -19,7 +19,7 @@ export function mapAwardsPropsToPageData(
   const criteriaSec = (safeProps.criteria || {}) as Record<string, unknown>;
   const processSec = (safeProps.process || {}) as Record<string, unknown>;
   const councilSec = (safeProps.council || {}) as Record<string, unknown>;
-  const parsedNominees = AwardsNomineesSectionSchema.safeParse(safeProps.nominees);
+  const parsedNominees = AwardsNomineesSectionSchema.strip().safeParse(safeProps.nominees);
 
   const heroActions = Array.isArray(heroSec.actions)
     ? (heroSec.actions as AwardActionLink[])
@@ -48,10 +48,10 @@ export function mapAwardsPropsToPageData(
     ? (criteriaSec.items as Array<Record<string, unknown>>)
     : Array.isArray(criteriaSec.cards)
       ? (criteriaSec.cards as Array<Record<string, unknown>>)
-      : [];
+      : undefined;
 
   const criteriaList: AwardCriteria[] =
-    rawCriteria.length > 0
+    rawCriteria
       ? rawCriteria.map((item, idx) => {
           const fallback = MOCK_AWARDS_DATA.criteriaList[idx] || MOCK_AWARDS_DATA.criteriaList[0];
           const weightStr = String(item.weight ?? item.badge ?? "");
@@ -92,10 +92,10 @@ export function mapAwardsPropsToPageData(
     ? (processSec.steps as Array<Record<string, unknown>>)
     : Array.isArray(processSec.cards)
       ? (processSec.cards as Array<Record<string, unknown>>)
-      : [];
+      : undefined;
 
   const processSteps: AwardProcessStep[] =
-    rawSteps.length > 0
+    rawSteps
       ? rawSteps.map((step, idx) => {
           const fallback = MOCK_AWARDS_DATA.processSteps[idx] || MOCK_AWARDS_DATA.processSteps[0];
           return {

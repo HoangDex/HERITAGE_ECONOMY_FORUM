@@ -1,9 +1,10 @@
-import { Metadata } from "next";
-import { contactService, ContactPageView } from "@/features/contact";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Liên hệ & Tiếp nhận Yêu cầu | Heritage Economy Forum",
   description:
     "Cổng tiếp nhận đăng ký tham dự, đăng ký diễn giả, đề xuất dự án, tài trợ và hợp tác chiến lược cùng Diễn đàn Kinh tế Di sản.",
@@ -13,8 +14,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ContactPage() {
-  const data = await contactService.getContactPageData();
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("contact", defaultMetadata);
+}
 
-  return <ContactPageView data={data} />;
+export default async function ContactPage() {
+  const page = await requirePublicPage("contact");
+  return <CmsPageContent page={page} />;
 }

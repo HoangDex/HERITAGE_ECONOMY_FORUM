@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { HefIcon, type IconName } from "@/components/icons";
+import { HefIcon } from "@/components/icons";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
 import type { AwardCategory } from "../types/awards.types";
@@ -11,17 +11,6 @@ interface AwardsCategoriesSectionProps {
   description?: string;
   categories: AwardCategory[];
 }
-
-const categoryIcons = [
-  "Sparkles",
-  "Landmark",
-  "Cpu",
-  "Building2",
-  "Users",
-  "Shield",
-  "Award",
-  "HeartHandshake",
-] satisfies IconName[];
 
 export function AwardsCategoriesSection({
   title,
@@ -45,12 +34,12 @@ export function AwardsCategoriesSection({
     <section id="hang-muc" className="scroll-mt-24 py-12 sm:py-16">
       <div className="container mx-auto flex max-w-7xl flex-col gap-5 px-4 sm:px-8">
         <header className="space-y-2">
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#132A24] sm:text-4xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             <TranslatedText>{title || "Hạng mục đề cử"}</TranslatedText>
           </h2>
           {description && (
-            <details className="max-w-3xl text-sm text-[#5c554b]">
-              <summary className="w-fit cursor-pointer font-semibold text-[#0D4838] hover:underline">
+            <details className="max-w-3xl text-sm text-brand-subtle-text">
+              <summary className="w-fit cursor-pointer font-semibold text-brand-primary-text hover:underline">
                 <UiText>Giới thiệu hạng mục</UiText>
               </summary>
               <p className="mt-2 leading-relaxed">
@@ -75,15 +64,15 @@ export function AwardsCategoriesSection({
                     setActiveId(isActive ? null : category.id);
                   }}
                   className={cn(
-                    "flex h-full min-h-20 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-3 text-left text-[#0D4838] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0D4838] sm:px-4",
+                    "flex h-full min-h-20 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-3 text-left text-brand-primary-text transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hef-jade sm:px-4",
                     isActive
-                      ? "border-[#C29B57] bg-[#F5EFE5]"
-                      : "border-[#dfd7c8] bg-white hover:border-[#C29B57] hover:bg-[#F7F5EE]"
+                      ? "border-hef-gold bg-hef-ivory"
+                      : "border-brand-divider bg-card hover:border-hef-gold hover:bg-background"
                   )}
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#0D4838]/10">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-hef-jade/10">
                     <HefIcon
-                      name={categoryIcons.find((icon) => icon === category.iconName) ?? "Award"}
+                      name={category.iconName} fallback="Award"
                       size="sm"
                       aria-hidden="true"
                     />
@@ -109,14 +98,14 @@ export function AwardsCategoriesSection({
           role="region"
           aria-labelledby={activeCategory ? `${panelId}-title` : undefined}
           hidden={!activeCategory}
-          className="scroll-mt-24 rounded-2xl border border-[#C29B57]/50 bg-white p-4 sm:p-6"
+          className="scroll-mt-24 rounded-2xl border border-hef-gold/50 bg-card p-4 sm:p-6"
         >
           {activeCategory && (
             <>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <h3
                   id={`${panelId}-title`}
-                  className="min-w-0 text-lg leading-snug font-bold wrap-break-word text-[#0D4838] sm:text-xl"
+                  className="min-w-0 text-lg leading-snug font-bold wrap-break-word text-brand-primary-text sm:text-xl"
                 >
                   <TranslatedText>{activeCategory.title}</TranslatedText>
                 </h3>
@@ -126,7 +115,7 @@ export function AwardsCategoriesSection({
                     setActiveId(null);
                     activeButton.current?.focus();
                   }}
-                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-[#0D4838] hover:bg-[#F5EFE5] focus-visible:outline-2 focus-visible:outline-[#0D4838]"
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-brand-primary-text hover:bg-hef-ivory focus-visible:outline-2 focus-visible:outline-hef-jade"
                 >
                   <HefIcon name="X" size="xs" aria-hidden="true" />
                   <UiText>Đóng</UiText>
@@ -134,13 +123,13 @@ export function AwardsCategoriesSection({
               </div>
               <div
                 className={cn(
-                  "grid gap-4 text-sm leading-relaxed text-[#5c554b]",
+                  "grid gap-4 text-sm leading-relaxed text-brand-subtle-text",
                   activeCategory.targetAudience && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
                 )}
               >
                 <div className="max-w-3xl space-y-2">
                   {activeCategory.subtitle && (
-                    <p className="font-semibold text-[#0D4838]">
+                    <p className="font-semibold text-brand-primary-text">
                       <TranslatedText>{activeCategory.subtitle}</TranslatedText>
                     </p>
                   )}
@@ -151,8 +140,8 @@ export function AwardsCategoriesSection({
                   )}
                 </div>
                 {activeCategory.targetAudience && (
-                  <div className="rounded-xl bg-[#F7F5EE] px-4 py-3">
-                    <p className="font-semibold text-[#0D4838]">
+                  <div className="rounded-xl bg-background px-4 py-3">
+                    <p className="font-semibold text-brand-primary-text">
                       <UiText>Đối tượng trọng tâm:</UiText>
                     </p>
                     <p className="mt-1">

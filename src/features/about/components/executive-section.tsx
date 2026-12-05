@@ -4,7 +4,7 @@ import type { ExecutiveDepartment, Person } from "../types/about.types";
 import { PeopleSection } from "./people-section";
 
 interface ExecutiveSectionProps {
-  head: Person;
+  head?: Person;
   advisor?: Person;
   deputies: Person[];
   departments: ExecutiveDepartment[];
@@ -26,7 +26,7 @@ export function ExecutiveSection({
     <PeopleSection
       id="executive"
       title="Ban Điều Hành"
-      className="border-b bg-[#F7F5EE]/40"
+      className="border-b bg-background/40"
       lead={head}
       leadTitle="Trưởng Ban Điều Hành"
       groups={[

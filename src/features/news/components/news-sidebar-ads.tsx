@@ -7,7 +7,7 @@ import styles from "./news-sidebar-ads.module.css";
 
 const adSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 32vw";
 const linkClass =
-  "group relative flex min-w-0 overflow-hidden rounded-2xl border border-[#DFD8C8] focus-visible:ring-2 focus-visible:ring-[#0D4838] focus-visible:ring-offset-2 focus-visible:outline-none";
+  "group relative flex min-w-0 overflow-hidden rounded-2xl border border-border focus-visible:ring-2 focus-visible:ring-hef-jade focus-visible:ring-offset-2 focus-visible:outline-none";
 const imageClass =
   "object-cover transition-transform duration-300 motion-safe:group-hover:scale-105";
 
@@ -17,7 +17,7 @@ export function NewsSidebarAds() {
       <h3
         className={cn(
           styles.label,
-          "px-1 text-xs font-semibold tracking-wider text-[#5C6E67] uppercase"
+          "px-1 text-xs font-semibold tracking-wider text-brand-support-text uppercase"
         )}
       >
         <UiText>Quảng cáo</UiText>
@@ -26,7 +26,7 @@ export function NewsSidebarAds() {
         <Link
           href="/projects"
           prefetch={false}
-          className={cn(linkClass, "min-h-44 items-end bg-[#0D4838] p-4 text-white lg:min-h-0")}
+          className={cn(linkClass, "min-h-44 items-end bg-hef-jade p-4 text-primary-foreground lg:min-h-0")}
         >
           <Image
             src="/videos/ninh-binh-intro.webp"
@@ -35,7 +35,7 @@ export function NewsSidebarAds() {
             sizes={adSizes}
             className={imageClass}
           />
-          <span className="absolute inset-0 bg-linear-to-t from-[#041D16]/95 via-[#041D16]/55 to-transparent" />
+          <span className="absolute inset-0 bg-linear-to-t from-brand-deep/95 via-brand-deep/55 to-transparent" />
           <span className="relative flex w-full items-end justify-between gap-3">
             <span className="font-serif text-lg leading-tight font-bold">
               <UiText>Khám phá các dự án di sản</UiText>
@@ -43,7 +43,7 @@ export function NewsSidebarAds() {
             <HefIcon
               name="ArrowUpRight"
               size="sm"
-              className="shrink-0 text-[#E4C788]"
+              className="shrink-0 text-brand-accent-light"
               aria-hidden="true"
             />
           </span>
@@ -52,9 +52,9 @@ export function NewsSidebarAds() {
         <Link
           href="/contact?loai=tham-du#contact-form"
           prefetch={false}
-          className={cn(linkClass, "min-h-28 items-stretch bg-white text-[#0D4838] lg:min-h-0")}
+          className={cn(linkClass, "min-h-28 items-stretch bg-card text-brand-primary-text lg:min-h-0")}
         >
-          <span className="relative w-2/5 shrink-0 overflow-hidden bg-[#EAE5D9]">
+          <span className="relative w-2/5 shrink-0 overflow-hidden bg-muted">
             <Image
               src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&h=420&q=80"
               alt=""
@@ -74,7 +74,7 @@ export function NewsSidebarAds() {
         <Link
           href="/forum#timeline"
           prefetch={false}
-          className={cn(linkClass, "min-h-48 flex-col bg-[#F5EFE5] text-[#0D4838] lg:min-h-0")}
+          className={cn(linkClass, "min-h-48 flex-col bg-hef-ivory text-brand-primary-text lg:min-h-0")}
         >
           <span className="relative min-h-0 flex-1 overflow-hidden">
             <Image
@@ -85,7 +85,7 @@ export function NewsSidebarAds() {
               className="object-contain transition-transform duration-300 motion-safe:group-hover:scale-105"
             />
           </span>
-          <span className="flex items-center justify-between gap-2 border-t border-[#DFD8C8] bg-white px-4 py-3 text-sm font-bold">
+          <span className="flex items-center justify-between gap-2 border-t border-border bg-card px-4 py-3 text-sm font-bold">
             <UiText>Xem chương trình</UiText>
             <HefIcon name="ArrowUpRight" size="sm" className="shrink-0" aria-hidden="true" />
           </span>
@@ -96,11 +96,11 @@ export function NewsSidebarAds() {
           prefetch={false}
           className={cn(
             linkClass,
-            "min-h-40 items-stretch border-[#C29B57]/50 bg-[#073327] text-white lg:min-h-0"
+            "min-h-40 items-stretch border-hef-gold/50 bg-hef-jade-dark text-white lg:min-h-0"
           )}
         >
           <span className="flex w-3/5 min-w-0 flex-col justify-center gap-2 p-4">
-            <HefIcon name="Award" size="md" className="text-[#E4C788]" aria-hidden="true" />
+            <HefIcon name="Award" size="md" className="text-brand-accent-light" aria-hidden="true" />
             <span className="font-serif text-base leading-tight font-bold">
               <UiText>Giải thưởng Phát triển Bền vững Chủ động</UiText>
             </span>

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { ImageField } from "@/features/media/components/image-field";
 import { Input } from "@/components/ui/input";
-import { FolderKanban, MapPin, ChevronDown, ChevronUp, TrendingUp, Users, ShieldCheck } from "lucide-react";
+import { FolderKanban, MapPin, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ProjectItem {
   id?: string;
@@ -204,19 +205,11 @@ export function ProjectsSectionForm({ propsData, onChange }: ProjectsSectionForm
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
-                          Đường Dẫn Ảnh (Thumbnail URL)
-                        </label>
-                        <Input
-                          value={String(proj.thumbnailUrl || "")}
-                          onChange={(e) => updateProject(idx, "thumbnailUrl", e.target.value)}
-                          placeholder="https://..."
-                          className="h-8 text-xs bg-white"
-                        />
+                        <ImageField label="Ảnh đại diện" value={String(proj.thumbnailUrl || "")} onChange={(url) => updateProject(idx, "thumbnailUrl", url)} />
                       </div>
                       <div>
                         <label className="text-[11px] font-bold text-[#292929] block mb-1">
-                          Slug Trang Chi Tiết
+                          Tên trong đường dẫn trang chi tiết
                         </label>
                         <Input
                           value={String(proj.slug || "")}

@@ -14,27 +14,31 @@ interface AboutBannerProps {
   activeTab?: AboutTab;
   onSelectTab?: (tab: AboutTab) => void;
   lastUpdated?: string;
+  content?: { badge?: string; title?: string; description?: string };
 }
 
-export function AboutBanner({ lastUpdated }: AboutBannerProps) {
+export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
   return (
     <PageHero contentClassName="space-y-4">
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#C29B57]/20 border border-[#C29B57]/40 text-[#C29B57] text-xs font-semibold mb-4 backdrop-blur-xs">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-hef-gold/20 border border-hef-gold/40 text-hef-gold text-xs font-semibold mb-4 backdrop-blur-xs">
         <HefIcon name="ShieldCheck" size="xs" variant="gold" />
         <span>
-          <UiText>ĐỀ ÁN DIỄN ĐÀN KINH TẾ DI SẢN (HEF) • MỤC 06</UiText>
+          <TranslatedText>
+            {content?.badge || "ĐỀ ÁN DIỄN ĐÀN KINH TẾ DI SẢN (HEF) • MỤC 06"}
+          </TranslatedText>
         </span>
       </div>
 
       <h1 className={pageHeroTitle}>
-        <UiText>GIỚI THIỆU – VỀ DIỄN ĐÀN</UiText>
+        <TranslatedText>{content?.title || "GIỚI THIỆU – VỀ DIỄN ĐÀN"}</TranslatedText>
       </h1>
 
       <p className={pageHeroDescription}>
         <TranslatedText>
-          Nền tảng kết nối liên ngành nhằm nghiên cứu, nhận diện và phát huy các giá trị di sản
+          {content?.description ||
+            `Nền tảng kết nối liên ngành nhằm nghiên cứu, nhận diện và phát huy các giá trị di sản
           trong phát triển kinh tế, văn hóa và xã hội; lấy di sản làm nguồn lực sáng tạo và cộng
-          đồng làm chủ thể phát triển.
+          đồng làm chủ thể phát triển.`}
         </TranslatedText>
       </p>
 

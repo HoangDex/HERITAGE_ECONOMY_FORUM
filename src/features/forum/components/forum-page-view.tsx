@@ -13,6 +13,10 @@
 
 "use client";
 
+import {
+  PublicPageSections,
+  type PublicSectionLayout,
+} from "@/features/pages/components/public-page-sections";
 import { Compass, Calendar, MapPin, Users, ShieldCheck } from "lucide-react";
 import { ForumHero } from "./forum-hero";
 import { ForumOutcomesSection } from "./forum-outcomes-section";
@@ -21,16 +25,22 @@ import { ForumTimelineSection } from "./forum-timeline-section";
 import { ForumSpeakersSection } from "./forum-speakers-section";
 import { ForumResourcesSection } from "./forum-resources-section";
 import { ForumPartnersSection } from "./forum-partners-section";
+import type { PartnerLogoItem } from "@/components/common/partner-logo-card";
+import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { ForumFaqSection } from "./forum-faq-section";
 import { FadeIn, InteractiveCard } from "@/components/animations";
 import type { ForumEdition } from "../types/forum-edition.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
 interface ForumPageViewProps {
+  sections?: PublicSectionLayout;
+  previewSection?: string;
   edition: ForumEdition;
+  sponsors?: PartnerLogoItem[];
+  content?: PagePropsMap;
 }
 
-export function ForumPageView({ edition }: ForumPageViewProps) {
+export function ForumPageView({ edition, sections, previewSection, sponsors, content }: ForumPageViewProps) {
   const isConcluded = edition.status === "concluded";
 
   // Cấu trúc Schema.org Event chuẩn SEO (Timezone Asia/Ho_Chi_Minh)
@@ -73,117 +83,109 @@ export function ForumPageView({ edition }: ForumPageViewProps) {
 
   return (
     <div className="space-y-0 pb-16">
-      {/* Schema.org Event JSON-LD */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd).replace(/</g, "\\u003c") }}
       />
+      <PublicPageSections
+        sections={sections}
+        previewSection={previewSection}
+        blocks={{
+          hero: (
+            <>
+              <ForumHero edition={edition} content={content?.hero} />
+              <section
+                id="tong-quan"
+                className="py-12 sm:py-16 bg-brand-soft scroll-mt-28 border-b border-brand-divider"
+              >
+                <div className="container mx-auto px-4 sm:px-8 max-w-6xl space-y-8">
+                  <FadeIn direction="up" className="text-center max-w-3xl mx-auto space-y-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text text-xs font-semibold uppercase tracking-wider">
+                      <Compass className="w-3.5 h-3.5 text-hef-gold" />
+                      <span>
+                        <UiText>Giới Thiệu Chuyên Mục Kỳ Diễn Đàn</UiText>
+                      </span>
+                    </div>
+                    <h2 className="text-2xl sm:text-4xl font-serif font-bold text-foreground tracking-tight">
+                      <UiText>Không Gian Hội Tụ Tri Thức &amp; Sáng Kiến Di Sản</UiText>
+                    </h2>
+                    <p className="text-sm sm:text-base text-brand-subtle-text leading-relaxed">
+                      <TranslatedText>
+                        Các kỳ Diễn đàn Kinh tế Di sản là không gian hội tụ những góc nhìn nghiên
+                        cứu, kinh nghiệm thực tiễn và sáng kiến hợp tác nhằm nhận diện các cơ hội,
+                        thách thức và giải pháp phát triển từ nguồn lực di sản.
+                      </TranslatedText>
+                    </p>
+                  </FadeIn>
 
-      {/* 1. BANNER KỲ DIỄN ĐÀN */}
-      <ForumHero edition={edition} />
+                  {/* 4 Thẻ chỉ số tổng quan kỳ diễn đàn */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <InteractiveCard>
+                      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-brand-divider shadow-2xs space-y-1.5 text-center">
+                        <Calendar className="w-5 h-5 text-hef-gold mx-auto" />
+                        <span className="text-[11px] font-mono text-brand-caption uppercase tracking-wider block">
+                          <UiText>Thời Gian</UiText>
+                        </span>
+                        <p className="text-xs sm:text-sm font-serif font-bold text-foreground">
+                          <TranslatedText>{edition.datesText}</TranslatedText>
+                        </p>
+                      </div>
+                    </InteractiveCard>
 
-      {/* 2. PHẦN TỔNG QUAN & GIỚI THIỆU CHUYÊN MỤC (#tong-quan) */}
-      <section
-        id="tong-quan"
-        className="py-12 sm:py-16 bg-[#FDFBF7] scroll-mt-28 border-b border-[#dfd7c8]"
-      >
-        <div className="container mx-auto px-4 sm:px-8 max-w-6xl space-y-8">
-          <FadeIn direction="up" className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D4838]/10 text-[#0D4838] text-xs font-semibold uppercase tracking-wider">
-              <Compass className="w-3.5 h-3.5 text-[#C29B57]" />
-              <span>
-                <UiText>Giới Thiệu Chuyên Mục Kỳ Diễn Đàn</UiText>
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#132A24] tracking-tight">
-              <UiText>Không Gian Hội Tụ Tri Thức &amp; Sáng Kiến Di Sản</UiText>
-            </h2>
-            <p className="text-sm sm:text-base text-[#5c554b] leading-relaxed">
-              <TranslatedText>
-                Các kỳ Diễn đàn Kinh tế Di sản là không gian hội tụ những góc nhìn nghiên cứu, kinh
-                nghiệm thực tiễn và sáng kiến hợp tác nhằm nhận diện các cơ hội, thách thức và giải
-                pháp phát triển từ nguồn lực di sản.
-              </TranslatedText>
-            </p>
-          </FadeIn>
+                    <InteractiveCard>
+                      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-brand-divider shadow-2xs space-y-1.5 text-center">
+                        <MapPin className="w-5 h-5 text-hef-gold mx-auto" />
+                        <span className="text-[11px] font-mono text-brand-caption uppercase tracking-wider block">
+                          <UiText>Địa Điểm</UiText>
+                        </span>
+                        <p
+                          className="text-xs sm:text-sm font-serif font-bold text-foreground truncate"
+                          title={edition.venueName}
+                        >
+                          <TranslatedText>{edition.venueName}</TranslatedText>
+                        </p>
+                      </div>
+                    </InteractiveCard>
 
-          {/* 4 Thẻ chỉ số tổng quan kỳ diễn đàn */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <InteractiveCard>
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#dfd7c8] shadow-2xs space-y-1.5 text-center">
-                <Calendar className="w-5 h-5 text-[#C29B57] mx-auto" />
-                <span className="text-[11px] font-mono text-[#7D7063] uppercase tracking-wider block">
-                  <UiText>Thời Gian</UiText>
-                </span>
-                <p className="text-xs sm:text-sm font-serif font-bold text-[#132A24]">
-                  <TranslatedText>{edition.datesText}</TranslatedText>
-                </p>
-              </div>
-            </InteractiveCard>
+                    <InteractiveCard>
+                      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-brand-divider shadow-2xs space-y-1.5 text-center">
+                        <Users className="w-5 h-5 text-hef-gold mx-auto" />
+                        <span className="text-[11px] font-mono text-brand-caption uppercase tracking-wider block">
+                          <UiText>Quy Mô</UiText>
+                        </span>
+                        <p className="text-xs sm:text-sm font-serif font-bold text-foreground">
+                          <TranslatedText>800+ Đại biểu</TranslatedText>
+                        </p>
+                      </div>
+                    </InteractiveCard>
 
-            <InteractiveCard>
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#dfd7c8] shadow-2xs space-y-1.5 text-center">
-                <MapPin className="w-5 h-5 text-[#C29B57] mx-auto" />
-                <span className="text-[11px] font-mono text-[#7D7063] uppercase tracking-wider block">
-                  <UiText>Địa Điểm</UiText>
-                </span>
-                <p
-                  className="text-xs sm:text-sm font-serif font-bold text-[#132A24] truncate"
-                  title={edition.venueName}
-                >
-                  <TranslatedText>{edition.venueName}</TranslatedText>
-                </p>
-              </div>
-            </InteractiveCard>
-
-            <InteractiveCard>
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#dfd7c8] shadow-2xs space-y-1.5 text-center">
-                <Users className="w-5 h-5 text-[#C29B57] mx-auto" />
-                <span className="text-[11px] font-mono text-[#7D7063] uppercase tracking-wider block">
-                  <UiText>Quy Mô</UiText>
-                </span>
-                <p className="text-xs sm:text-sm font-serif font-bold text-[#132A24]">
-                  <TranslatedText>800+ Đại biểu</TranslatedText>
-                </p>
-              </div>
-            </InteractiveCard>
-
-            <InteractiveCard>
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#dfd7c8] shadow-2xs space-y-1.5 text-center">
-                <ShieldCheck className="w-5 h-5 text-[#C29B57] mx-auto" />
-                <span className="text-[11px] font-mono text-[#7D7063] uppercase tracking-wider block">
-                  <UiText>Nghị Sự</UiText>
-                </span>
-                <p className="text-xs sm:text-sm font-serif font-bold text-[#132A24]">
-                  <TranslatedText>04 Phiên Chuyên Đề</TranslatedText>
-                </p>
-              </div>
-            </InteractiveCard>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. NỘI DUNG CHI TIẾT KỲ DIỄN ĐÀN */}
-      {/* Kỳ đã kết thúc: Ưu tiên hiển thị Kết quả & Tuyên bố chung ngay sau Tổng quan (PRD) */}
-      {isConcluded && <ForumOutcomesSection edition={edition} />}
-
-      {/* CÁC PHIÊN NGHỊ SỰ CHUYÊN ĐỀ (#cac-phien) */}
-      <ForumSessionsSection sessions={edition.sessions} />
-
-      {/* LỊCH TRÌNH TIMELINE (#timeline) */}
-      <ForumTimelineSection timeline={edition.timeline} />
-
-      {/* DIỄN GIẢ TIÊU BIỂU (#dien-gia) */}
-      <ForumSpeakersSection speakers={edition.speakers} sessions={edition.sessions} />
-
-      {/* THƯ VIỆN & TÀI LIỆU (#tai-lieu) */}
-      <ForumResourcesSection resources={edition.resources} />
-
-      {/* BAN TỔ CHỨC & ĐỐI TÁC (#doi-tac) */}
-      <ForumPartnersSection />
-
-      {/* HỎI ĐÁP FAQ (#faq) */}
-      <ForumFaqSection />
+                    <InteractiveCard>
+                      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-brand-divider shadow-2xs space-y-1.5 text-center">
+                        <ShieldCheck className="w-5 h-5 text-hef-gold mx-auto" />
+                        <span className="text-[11px] font-mono text-brand-caption uppercase tracking-wider block">
+                          <UiText>Nghị Sự</UiText>
+                        </span>
+                        <p className="text-xs sm:text-sm font-serif font-bold text-foreground">
+                          {String(edition.sessions.length).padStart(2, "0")} <UiText>Phiên Chuyên Đề</UiText>
+                        </p>
+                      </div>
+                    </InteractiveCard>
+                  </div>
+                </div>
+              </section>
+              {isConcluded && <ForumOutcomesSection edition={edition} />}
+            </>
+          ),
+          sessions: <ForumSessionsSection sessions={edition.sessions} content={content?.sessions} />,
+          timeline: <ForumTimelineSection timeline={edition.timeline} content={content?.timeline} />,
+          speakers: (
+            <ForumSpeakersSection speakers={edition.speakers} sessions={edition.sessions} content={content?.speakers} />
+          ),
+          resources: <ForumResourcesSection resources={edition.resources} content={content?.resources} />,
+          partners: <ForumPartnersSection sponsors={sponsors} />,
+          faq: <ForumFaqSection content={content?.faq} />,
+        }}
+      />
     </div>
   );
 }

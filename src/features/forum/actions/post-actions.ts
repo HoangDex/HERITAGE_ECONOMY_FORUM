@@ -7,7 +7,10 @@ import type { Post, Comment } from "../types/post";
 import { INITIAL_POSTS } from "@/lib/mock-data";
 import { postService } from "@/services";
 
+const closedDiscussion = "Website hiện chỉ công bố thông tin và chương trình diễn đàn.";
+
 export async function createPostAction(input: CreatePostInput): Promise<ApiResponse<Post>> {
+  if (process.env.NODE_ENV === "production") return { success: false, error: closedDiscussion };
   const validated = createPostSchema.safeParse(input);
   if (!validated.success) {
     return {
@@ -24,7 +27,7 @@ export async function createPostAction(input: CreatePostInput): Promise<ApiRespo
     .replace(/^-+|-+$/g, "");
 
   try {
-    // Lưu vào MySQL thông qua Prisma PostService nếu có database
+    // Lưu vào PostgreSQL thông qua Prisma PostService nếu có database
     const dbPost = await postService.create({
       title: input.title,
       slug: slug || "thao-luan-moi",
@@ -78,6 +81,7 @@ export async function createPostAction(input: CreatePostInput): Promise<ApiRespo
 }
 
 export async function upvotePostAction(postId: string): Promise<ApiResponse<number>> {
+  if (process.env.NODE_ENV === "production") return { success: false, error: closedDiscussion };
   const post = INITIAL_POSTS.find((p) => p.id === postId);
   if (!post) {
     return { success: false, error: "Không tìm thấy bài viết" };
@@ -92,6 +96,7 @@ export async function addCommentAction(
   postId: string,
   content: string
 ): Promise<ApiResponse<Comment>> {
+  if (process.env.NODE_ENV === "production") return { success: false, error: closedDiscussion };
   if (!content || content.trim().length < 5) {
     return { success: false, error: "Ý kiến bình luận phải có ít nhất 5 ký tự" };
   }

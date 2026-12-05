@@ -23,18 +23,19 @@ export interface PartnerRoleGroupProps {
   gridCols?: string;
 }
 
-function getPartnerIcon(name: string, role?: string) {
+function renderPartnerIcon(name: string, role?: string) {
+  const className = "w-4 h-4 text-hef-gold";
   const lower = (name + " " + (role || "")).toLowerCase();
   if (lower.includes("bộ") || lower.includes("unesco") || lower.includes("chỉ đạo")) {
-    return Landmark;
+    return <Landmark className={className} aria-hidden />;
   }
   if (lower.includes("tập đoàn") || lower.includes("ngân hàng") || lower.includes("tài trợ")) {
-    return Sparkles;
+    return <Sparkles className={className} aria-hidden />;
   }
   if (lower.includes("bảo tồn") || lower.includes("di tích") || lower.includes("di sản")) {
-    return ShieldCheck;
+    return <ShieldCheck className={className} aria-hidden />;
   }
-  return Building2;
+  return <Building2 className={className} aria-hidden />;
 }
 
 interface PartnerLogoCardProps {
@@ -53,27 +54,26 @@ interface PartnerLogoCardProps {
 export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProps) {
   const name = useOrganizationName(partner.name);
   const shortName = useOrganizationName(partner.shortName ?? partner.name);
-  const [imgError, setImgError] = useState(false);
-  const FallbackIcon = getPartnerIcon(partner.name, partner.roleLabel || partner.categoryLabel);
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
 
   const cardContent = (
     <div
       className={`group relative flex items-center justify-center w-full h-10 sm:h-12 md:h-14 lg:h-16 transition-transform duration-300 hover:scale-108 cursor-pointer ${className}`}
       title={name}
     >
-      {!imgError && partner.logoUrl ? (
+      {partner.logoUrl && partner.logoUrl !== failedLogoUrl ? (
         <Image
           src={partner.logoUrl}
           alt={name}
           width={180}
           height={64}
           className="h-9 sm:h-11 md:h-13 lg:h-15 w-auto max-w-[90px] sm:max-w-[120px] md:max-w-[140px] lg:max-w-[160px] object-contain transition-all duration-300 filter group-hover:brightness-105"
-          onError={() => setImgError(true)}
+          onError={() => setFailedLogoUrl(partner.logoUrl)}
         />
       ) : (
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/5 hover:bg-black/10 transition-colors">
-          <FallbackIcon className="w-4 h-4 text-[#C29B57]" />
-          <span className="text-[10px] sm:text-xs font-bold text-[#0D4838] tracking-tight">
+          {renderPartnerIcon(partner.name, partner.roleLabel || partner.categoryLabel)}
+          <span className="text-[10px] sm:text-xs font-bold text-brand-primary-text tracking-tight">
             {shortName || name}
           </span>
         </div>
@@ -113,7 +113,7 @@ export function PartnerRoleGroup({ role, partners, className = "" }: PartnerRole
 
   return (
     <div className={`space-y-4 text-center ${className}`}>
-      <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
+      <h4 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-brand-caption">
         <TranslatedText>{role}</TranslatedText>
       </h4>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 items-center justify-items-center gap-4 sm:gap-6">

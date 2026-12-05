@@ -5,12 +5,21 @@
  */
 
 import { apiSuccess, apiError } from "@/lib/api-response";
-import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import { masterDataService } from "@/features/pages/services/master-data.service";
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
+import { forumSessionRepository } from "@/features/forum/repositories/forum-session.repository";
+import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
   try {
-    const overview = await masterDataRepository.getOverview();
-    return apiSuccess(overview, {
+    const includeSessions = new URL(request.url).searchParams.get("include") === "forum-sessions";
+    const [overview, forumSessions] = await Promise.all([
+      masterDataService.getMasterDataOverview(false),
+      includeSessions ? forumSessionRepository.list(HEF_2026_EDITION.year) : undefined,
+    ]);
+    return apiSuccess({ ...overview, forumSessions }, {
       message: "Lấy danh mục dữ liệu dùng chung thành công",
     });
   } catch (error) {

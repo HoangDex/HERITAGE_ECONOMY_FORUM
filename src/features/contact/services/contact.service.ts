@@ -2,13 +2,16 @@
  * LAYER 4: SERVICE CHO MODULE LIÊN HỆ
  */
 
+import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { contactRepository } from "../repositories/contact.repository";
 import { contactRequestSchema } from "../schemas/contact.schema";
+import { randomBytes } from "node:crypto";
+import { contactInboxRepository } from "../repositories/contact-inbox.repository";
 import type { ContactPageData, IContactService } from "../types/contact.types";
 
 export class ContactService implements IContactService {
-  async getContactPageData(): Promise<ContactPageData> {
-    return contactRepository.getContactPageData();
+  async getContactPageData(props?: PagePropsMap): Promise<ContactPageData> {
+    return contactRepository.getContactPageData(props);
   }
 
   async submitContact(data: unknown): Promise<{
@@ -22,13 +25,25 @@ export class ContactService implements IContactService {
       return { success: false, message: err };
     }
 
-    const trackingCode = `HEF-REQ-${Math.floor(10000 + Math.random() * 90000)}`;
-    return {
-      success: true,
-      message:
-        "Tiếp nhận thông tin thành công. Ban Thư ký sẽ liên hệ lại với Quý vị trong thời gian sớm nhất.",
-      trackingCode,
-    };
+    const trackingCode = `HEF-REQ-${randomBytes(8).toString("hex").toUpperCase()}`;
+    try {
+      await contactInboxRepository.create(parsed.data, trackingCode, parsed.data.requestType ?? parsed.data.type ?? "");
+      return {
+        success: true,
+        message: "Yêu cầu của Quý vị đã được ghi nhận vào hệ thống tiếp nhận chính thức.",
+        trackingCode,
+      };
+    } catch {
+      return { success: false, message: "Hệ thống chưa lưu được yêu cầu. Vui lòng thử lại sau." };
+    }
+  }
+
+  getInbox() {
+    return contactInboxRepository.list();
+  }
+
+  markProcessed(id: string) {
+    return contactInboxRepository.markProcessed(id);
   }
 }
 

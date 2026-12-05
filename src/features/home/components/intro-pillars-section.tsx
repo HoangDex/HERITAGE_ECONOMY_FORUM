@@ -5,10 +5,10 @@
 
 "use client";
 
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Compass, CheckCircle2 } from "lucide-react";
+import { Compass, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HefIcon } from "@/components/icons";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
@@ -58,14 +58,14 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* CỘT TRÁI (40% DESKTOP): GIỚI THIỆU NHANH & ĐỊNH HƯỚNG */}
           <FadeIn direction="right" className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D4838]/10 text-[#0D4838] dark:text-[#C29B57] text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold text-xs font-bold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5" />
               <span>
                 <UiText>Định Vị Diễn Đàn</UiText>
               </span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#0D4838] dark:text-[#F5EFE5] leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-brand-primary-text dark:text-hef-ivory leading-tight">
               <UiText>Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản</UiText>
             </h2>
 
@@ -73,7 +73,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
               <TranslatedText>{intro.content}</TranslatedText>
             </p>
 
-            <div className="p-4 rounded-xl bg-muted/50 border-l-4 border-[#C29B57] border border-border/60">
+            <div className="p-4 rounded-xl bg-muted/50 border-l-4 border-hef-gold border border-border/60">
               <p className="text-xs sm:text-sm italic text-foreground/90 font-medium">
                 &ldquo;<TranslatedText>{intro.subContent}</TranslatedText>&rdquo;
               </p>
@@ -83,12 +83,12 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
               <Link href="/gioi-thieu">
                 <Button
                   variant="outline"
-                  className="border-[#0D4838] text-[#0D4838] dark:text-[#C29B57] hover:bg-[#0D4838]/10 gap-2 cursor-pointer"
+                  className="border-hef-jade text-brand-primary-text dark:text-hef-gold hover:bg-hef-jade/10 gap-2 cursor-pointer"
                 >
                   <span>
                     <UiText>Tìm hiểu tôn chỉ & cơ cấu tổ chức</UiText>
                   </span>
-                  <ArrowRight className="w-4 h-4" />
+                  <HefIcon name={intro.actionIcon} fallback="ArrowRight" size="sm" aria-hidden />
                 </Button>
               </Link>
             </div>
@@ -101,7 +101,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
               src="/videos/ninh-binh-intro.mp4"
               poster="/videos/ninh-binh-intro.webp"
               aria-label={language?.t(videoLabel) ?? videoLabel}
-              className="block aspect-video w-full rounded-2xl border border-border bg-[#132A24] object-contain shadow-sm"
+              className="block aspect-video w-full rounded-2xl border border-border bg-foreground object-contain shadow-sm"
               muted
               playsInline
               preload="metadata"
@@ -110,7 +110,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
 
           <div className="min-w-0 space-y-4 lg:col-span-full">
             <div className="flex items-center justify-between pb-2 border-b border-border">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#C29B57]">
+              <span className="text-xs font-bold uppercase tracking-widest text-hef-gold">
                 <UiText>Nền Tảng Hành Động</UiText>
               </span>
               <span className="text-xs text-muted-foreground">
@@ -121,11 +121,11 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
             <div className="snap-x snap-proximity overflow-x-auto pt-1 pb-3 lg:overflow-visible">
               <StaggerContainer className="grid grid-flow-col auto-cols-[minmax(15rem,80%)] gap-4 sm:auto-cols-[minmax(15rem,36%)] lg:auto-cols-fr">
                 {pillars.map((pillar) => {
-                  const image = PILLAR_IMAGES[Number(pillar.orderNumber)];
+                  const image = pillar.imageUrl ?? PILLAR_IMAGES[Number(pillar.orderNumber)];
 
                   return (
                     <StaggerItem key={pillar.id} className="min-w-0 snap-start">
-                      <InteractiveCard className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-[#C29B57] hover:shadow-md">
+                      <InteractiveCard className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-hef-gold hover:shadow-md">
                         {image && (
                           <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-muted">
                             <Image
@@ -140,23 +140,23 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
                         <div className="flex flex-1 flex-col justify-between p-5 lg:p-4 xl:p-5">
                           <div>
                             <div className="flex items-center justify-between mb-3">
-                              <div className="w-10 h-10 rounded-lg bg-[#0D4838]/10 text-[#0D4838] dark:text-[#C29B57] flex items-center justify-center group-hover:bg-[#0D4838] group-hover:text-white transition-colors">
+                              <div className="w-10 h-10 rounded-lg bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold flex items-center justify-center group-hover:bg-hef-jade group-hover:text-primary-foreground transition-colors">
                                 <HefIcon
-                                  name={pillar.iconName as ComponentProps<typeof HefIcon>["name"]}
+                                  name={pillar.iconName}
                                   size="sm"
                                   variant="current"
                                 />
                               </div>
-                              <span className="text-xs font-mono font-bold text-[#C29B57]">
+                              <span className="text-xs font-mono font-bold text-hef-gold">
                                 <UiText>TRỤ CỘT </UiText>
                                 <TranslatedText>{pillar.orderNumber}</TranslatedText>
                               </span>
                             </div>
 
-                            <h3 className="text-base sm:text-lg font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors">
+                            <h3 className="text-base sm:text-lg font-serif font-bold text-foreground group-hover:text-brand-primary-text dark:group-hover:text-hef-gold transition-colors">
                               <TranslatedText>{pillar.title}</TranslatedText>
                             </h3>
-                            <p className="text-xs text-[#C29B57] font-semibold mb-2">
+                            <p className="text-xs text-hef-gold font-semibold mb-2">
                               <TranslatedText>{pillar.subtitle}</TranslatedText>
                             </p>
 
@@ -165,7 +165,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
                             </p>
                           </div>
 
-                          <div className="mt-4 pt-2 border-t border-border/50 flex items-center gap-1.5 text-[11px] text-[#0D4838] dark:text-[#C29B57] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="mt-4 pt-2 border-t border-border/50 flex items-center gap-1.5 text-[11px] text-brand-primary-text dark:text-hef-gold font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <UiText> Chuẩn mực thực thi HEF</UiText>
                           </div>

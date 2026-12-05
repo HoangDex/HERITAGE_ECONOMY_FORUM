@@ -1,7 +1,8 @@
-import { Metadata } from "next";
-import { awardsService, AwardsPageView } from "@/features/awards";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Giải thưởng Phát triển Bền vững Chủ động | Heritage Economy Forum",
   description:
     "Kiến tạo giá trị – Phụng sự vị nhân sinh. Tìm hiểu 08 hạng mục, bộ tiêu chí định lượng và quy trình 7 bước xét chọn Giải thưởng Phát triển Bền vững Chủ động 2026.",
@@ -12,8 +13,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AwardsPage() {
-  const data = await awardsService.getAwardsPageData();
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("awards", defaultMetadata);
+}
 
-  return <AwardsPageView data={data} />;
+export default async function AwardsPage() {
+  const page = await requirePublicPage("awards");
+  return <CmsPageContent page={page} />;
 }

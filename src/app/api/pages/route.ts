@@ -4,16 +4,12 @@
  * Định dạng phản hồi chuẩn toàn cục: StandardApiResponse<PageEntity[]>
  */
 
-import { NextRequest } from "next/server";
 import { apiSuccess, apiError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const publishedOnly = searchParams.get("published") !== "false";
-
-    const pages = await pageService.getAllPages(publishedOnly);
+    const pages = await pageService.getAllPages(true);
 
     return apiSuccess(pages, {
       message: "Lấy danh sách trang thành công",

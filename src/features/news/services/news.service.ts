@@ -2,12 +2,13 @@
  * LAYER 4: SERVICE CHO MODULE TIN TỨC
  */
 
+import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { newsRepository } from "../repositories/news.repository";
 import type { NewsCategorySlug, NewsItem, NewsPageData, INewsService } from "../types/news.types";
 
 export class NewsService implements INewsService {
-  async getNewsPageData(): Promise<NewsPageData> {
-    return newsRepository.getNewsPageData();
+  async getNewsPageData(props?: PagePropsMap): Promise<NewsPageData> {
+    return newsRepository.getNewsPageData(props);
   }
 
   async getArticle(slug: string): Promise<NewsItem | null> {

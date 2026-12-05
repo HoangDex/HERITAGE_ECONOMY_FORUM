@@ -1,8 +1,10 @@
 /**
  * LAYER 1: TYPES & INTERFACES CHO DANH MỤC DỮ LIỆU DÙNG CHUNG (MASTER DATA CATALOGS)
- * Các thực thể lưu trữ dưới CSDL quan hệ MySQL và được tái sử dụng xuyên suốt trên nhiều Trang.
+ * Các thực thể lưu trữ dưới CSDL quan hệ PostgreSQL và được tái sử dụng xuyên suốt trên nhiều Trang.
  * Category và AwardCategory chỉ gồm 2 trường: `id` và `name`.
  */
+
+import type { ForumSessionRecord } from "@/features/forum/types/forum-session.types";
 
 export interface MasterDataCategory {
   id: string;
@@ -31,10 +33,16 @@ export interface MasterDataProject {
   annualRevenue?: string | null;
   jobsCreated: number;
   conservationFundShare?: string | null;
+  ownerOrg?: string | null;
+  websiteUrl?: string | null;
+  highlights?: string[];
+  galleryUrls?: string[];
+  isFeatured?: boolean;
   pageSlug?: string | null;
   pageName?: string | null;
   reusedPages: string[];
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface CreateProjectDTO {
@@ -51,6 +59,8 @@ export interface CreateProjectDTO {
   ownerOrg?: string;
   websiteUrl?: string;
   thumbnailUrl?: string;
+  highlights?: string[];
+  galleryUrls?: string[];
   pageSlug?: string;
   pageName?: string;
   isFeatured?: boolean;
@@ -72,6 +82,7 @@ export interface MasterDataOrganization {
     roleLabel: string;
   }>;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface CreateOrganizationDTO {
@@ -108,6 +119,9 @@ export interface MasterDataNews {
   pageName?: string | null;
   reusedPages: string[];
   publishedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  content?: string | null;
 }
 
 export interface CreateNewsDTO {
@@ -124,6 +138,7 @@ export interface CreateNewsDTO {
   pageSlug?: string;
   pageName?: string;
   publishedAt?: string;
+  content?: string;
 }
 
 export type UpdateNewsDTO = Partial<CreateNewsDTO>;
@@ -160,6 +175,9 @@ export interface MasterDataAward {
   theme: string;
   nominationDeadline: string;
   isOpen: boolean;
+  rulesUrl?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
   categories: MasterDataAwardCategory[];
   reusedPages: string[];
 }
@@ -170,6 +188,8 @@ export interface CreateAwardDTO {
   theme: string;
   nominationDeadline: string;
   isOpen?: boolean;
+  rulesUrl?: string;
+  categoryIds?: string[];
   categories?: Array<{
     name: string;
   }>;
@@ -179,6 +199,8 @@ export interface CreateAwardDTO {
 export type UpdateAwardDTO = Partial<CreateAwardDTO>;
 
 export interface MasterDataOverview {
+  forumSessions?: ForumSessionRecord[];
+  forumEditions?: Array<{ id: string; name: string }>;
   projects: MasterDataProject[];
   projectCategories?: MasterDataProjectCategory[];
   organizations: MasterDataOrganization[];
@@ -197,7 +219,7 @@ export interface MasterDataOverview {
 }
 
 export interface IMasterDataRepository {
-  getOverview(): Promise<MasterDataOverview>;
+  getOverview(allowFallback?: boolean): Promise<MasterDataOverview>;
 
   // Project Categories (ProjectCategory: { id, name })
   getProjectCategories(): Promise<MasterDataProjectCategory[]>;
@@ -236,7 +258,7 @@ export interface IMasterDataRepository {
 
   // News CRUD
   getNews(): Promise<MasterDataNews[]>;
-  getNewsById(id: string): Promise<MasterDataNews | null>;
+  getNewsById(id: string, includeContent?: boolean): Promise<MasterDataNews | null>;
   createNews(dto: CreateNewsDTO): Promise<MasterDataNews>;
   updateNews(id: string, dto: UpdateNewsDTO): Promise<MasterDataNews | null>;
   deleteNews(id: string): Promise<boolean>;
@@ -257,7 +279,7 @@ export interface IMasterDataRepository {
 }
 
 export interface IMasterDataService {
-  getMasterDataOverview(): Promise<MasterDataOverview>;
+  getMasterDataOverview(allowFallback?: boolean): Promise<MasterDataOverview>;
 
   // Project Categories ({ id, name })
   getProjectCategories(): Promise<MasterDataProjectCategory[]>;
@@ -296,7 +318,7 @@ export interface IMasterDataService {
 
   // News
   getNews(): Promise<MasterDataNews[]>;
-  getNewsById(id: string): Promise<MasterDataNews | null>;
+  getNewsById(id: string, includeContent?: boolean): Promise<MasterDataNews | null>;
   createNews(dto: CreateNewsDTO): Promise<MasterDataNews>;
   updateNews(id: string, dto: UpdateNewsDTO): Promise<MasterDataNews | null>;
   deleteNews(id: string): Promise<boolean>;

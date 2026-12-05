@@ -3,6 +3,7 @@
  * Quản trị thêm section hoặc sắp xếp lại thứ tự section trong trang
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
 import { addSectionSchema, reorderSectionsSchema } from "@/features/pages/schemas/page.schema";
@@ -16,6 +17,9 @@ interface RouteContext {
  * Thêm một Section mới vào trang
  */
 export async function POST(request: Request, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -44,6 +48,9 @@ export async function POST(request: Request, context: RouteContext) {
  * Sắp xếp lại thứ tự (reorder) các Section trong trang
  */
 export async function PUT(request: Request, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();

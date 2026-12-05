@@ -8,9 +8,14 @@ export const NewsHeroSectionSchema = z
   })
   .strict();
 
-export const NewsFeaturedSectionSchema = z
-  .string()
-  .min(1, "ID bài viết featured_news không được để trống");
+export const NewsFeaturedSectionSchema = z.union([
+  z.string().min(1, "ID bài viết featured_news không được để trống"),
+  z.object({
+    id: z.string().min(1).optional(),
+    ids: z.array(z.string().min(1)).optional(),
+    visibleIds: z.array(z.string()).nullish(),
+  }),
+]);
 
 export const NewsFilterCategoryGroupSchema = z
   .object({
@@ -24,6 +29,7 @@ export const NewsFilterCategoryGroupSchema = z
 export const NewsFilterSectionSchema = z
   .object({
     categories: z.array(NewsFilterCategoryGroupSchema),
+    visibleIds: z.array(z.string()).nullish(),
   })
   .strict();
 

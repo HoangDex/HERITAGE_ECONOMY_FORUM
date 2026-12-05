@@ -4,11 +4,13 @@ export const AwardsActionLinkSchema = z
   .object({
     label: z.string().min(1, "Nhãn nút không được để trống"),
     href: z.string().min(1, "Đường dẫn không được để trống"),
+    icon: z.string().max(100).optional(),
   })
   .strict();
 
 export const AwardsHeroSectionSchema = z
   .object({
+    awardId: z.string().nullish(),
     title: z.string().min(1, "Tiêu đề giải thưởng là bắt buộc"),
     subtitle: z.string().min(1, "Tiêu đề phụ tiếng Anh là bắt buộc"),
     quote: z.string().min(1, "Thông điệp / slogan là bắt buộc"),
@@ -22,6 +24,8 @@ export const AwardsCategoriesSectionSchema = z
     title: z.string().min(1, "Tiêu đề mục hạng mục là bắt buộc"),
     description: z.string().min(1, "Mô tả mục hạng mục là bắt buộc"),
     awards: z.array(z.unknown()),
+    visibleIds: z.array(z.string()).nullish(),
+    categoryIcons: z.record(z.string(), z.string().max(100)).optional(),
   })
   .strict();
 
@@ -72,7 +76,7 @@ export const AwardsNomineeSchema = z.object({
   badge: z.enum(["Cá nhân", "Tập thể"]),
   description: z.string().trim().min(1),
   subtitle: z.string().trim().min(1),
-  imageUrl: z.string().trim().regex(/^(?:\/(?!\/)|https?:\/\/)/),
+  imageUrl: z.string().trim().refine((value) => value === "" || /^(?:\/(?!\/)|https?:\/\/)/.test(value)),
 });
 
 export const AwardsNomineesSectionSchema = z

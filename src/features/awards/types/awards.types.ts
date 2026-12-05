@@ -30,6 +30,7 @@ export interface AwardProcessStep {
 }
 
 export interface AwardActionLink {
+  icon?: string;
   label: string;
   href: string;
 }

@@ -50,20 +50,21 @@ const SPONSOR_PARTNERS: PartnerLogoItem[] = [
   },
 ];
 
-export function ForumPartnersSection() {
+export function ForumPartnersSection({ sponsors = SPONSOR_PARTNERS }: { sponsors?: PartnerLogoItem[] }) {
+  if (sponsors.length === 0) return null;
   return (
-    <section id="doi-tac" className="py-12 sm:py-16 bg-white border-t border-[#E8DFD1]/60 scroll-mt-24">
+    <section id="doi-tac" className="py-12 sm:py-16 bg-card border-t border-brand-divider/60 scroll-mt-24">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ĐƠN VỊ TÀI TRỢ & ĐỒNG HÀNH CHIẾN LƯỢC */}
-        {SPONSOR_PARTNERS.length > 0 && (
+        {sponsors.length > 0 && (
           <FadeIn direction="up" className="space-y-6 text-center">
-            <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
+            <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-brand-caption">
               <UiText>Đơn Vị Tài Trợ &amp; Đồng Hành</UiText>
             </h3>
 
             {/* Lưới 5 đơn vị: 1 hàng 5 cột đối xứng trên tablet/desktop (sm:grid-cols-5); trên mobile là 3 + 2 */}
             <div className="grid grid-cols-6 sm:grid-cols-5 items-center justify-items-center gap-4 sm:gap-6 lg:gap-8 max-w-4xl mx-auto pt-1">
-              {SPONSOR_PARTNERS.map((partner, idx) => (
+              {sponsors.map((partner, idx) => (
                 <div
                   key={partner.id}
                   className={`w-full flex justify-center ${

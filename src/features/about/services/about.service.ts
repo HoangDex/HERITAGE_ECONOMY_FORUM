@@ -3,6 +3,8 @@
  * Phân loại, đóng gói dữ liệu và thực thi nghiệp vụ thẩm định hồ sơ nhân sự, đối tác
  */
 
+import type { PagePropsMap } from "@/features/pages/types/page.types";
+import { pageRepository } from "@/features/pages/repositories/page.repository";
 import { aboutRepository } from "../repositories/about.repository";
 import type {
   IAboutService,
@@ -14,11 +16,12 @@ import type {
 } from "../types/about.types";
 
 export class AboutService implements IAboutService {
-  async getAboutPageData(): Promise<AboutPageData> {
+  async getAboutPageData(override?: PagePropsMap): Promise<AboutPageData> {
+    const props = override ?? (await pageRepository.findBySlug("about"))?.props;
     const [visionMission, councilGroup, executiveGroup, partners] = await Promise.all([
-      aboutRepository.getVisionMission(),
-      this.getCouncilMembersGrouped(),
-      this.getExecutiveBoardGrouped(),
+      aboutRepository.getVisionMission(props),
+      this.getCouncilMembersGrouped(props),
+      this.getExecutiveBoardGrouped(props),
       aboutRepository.getPartners(),
     ]);
 
@@ -61,11 +64,11 @@ export class AboutService implements IAboutService {
 
     return {
       visionMission,
-      president: councilGroup.president || defaultPresident,
+      president: councilGroup.president ?? (props?.council?.visibleIds == null ? defaultPresident : undefined),
       vicePresidents: councilGroup.vicePresidents,
       councilMembers: councilGroup.councilMembers,
       scientificAdvisors: councilGroup.scientificAdvisors,
-      executiveHead: executiveGroup.head || defaultHead,
+      executiveHead: executiveGroup.head ?? (props?.executive?.visibleIds == null ? defaultHead : undefined),
       executiveAdvisor: executiveGroup.advisor || undefined,
       executiveDeputies: executiveGroup.deputies,
       executiveDepartments: executiveGroup.departments,
@@ -74,13 +77,13 @@ export class AboutService implements IAboutService {
     };
   }
 
-  async getCouncilMembersGrouped(): Promise<{
+  async getCouncilMembersGrouped(props?: PagePropsMap): Promise<{
     president: Person | null;
     vicePresidents: Person[];
     councilMembers: Person[];
     scientificAdvisors: Person[];
   }> {
-    const councilMembers = await aboutRepository.getCouncilMembers();
+    const councilMembers = await aboutRepository.getCouncilMembers(props);
 
     let president: Person | null = null;
     const vicePresidents: Person[] = [];
@@ -107,15 +110,15 @@ export class AboutService implements IAboutService {
     };
   }
 
-  async getExecutiveBoardGrouped(): Promise<{
+  async getExecutiveBoardGrouped(props?: PagePropsMap): Promise<{
     head: Person | null;
     advisor: Person | null;
     deputies: Person[];
     departments: ExecutiveDepartment[];
   }> {
     const [executiveMembers, departments] = await Promise.all([
-      aboutRepository.getExecutiveMembers(),
-      aboutRepository.getExecutiveDepartments(),
+      aboutRepository.getExecutiveMembers(props),
+      aboutRepository.getExecutiveDepartments(props),
     ]);
 
     let head: Person | null = null;

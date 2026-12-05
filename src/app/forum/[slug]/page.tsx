@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { forumService, ForumPageView } from "@/features/forum";
+import { forumService } from "@/features/forum";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { requirePublicPage } from "@/features/pages/services/public-page.service";
 
 interface ForumPageProps {
   params: Promise<{ slug: string }>;
@@ -44,7 +46,7 @@ export default async function ForumEditionPage({ params }: ForumPageProps) {
   if (!isNaN(numYear) && numYear >= 2000 && numYear <= 2100) {
     const edition = await forumService.getEdition(numYear);
     if (edition) {
-      return <ForumPageView edition={edition} />;
+      return <CmsPageContent page={await requirePublicPage("forum")} forumEdition={edition} />;
     }
   }
 
@@ -54,7 +56,7 @@ export default async function ForumEditionPage({ params }: ForumPageProps) {
     (e) => e.year.toString() === slug || e.title.toLowerCase().includes(slug.toLowerCase())
   );
   if (matched) {
-    return <ForumPageView edition={matched} />;
+    return <CmsPageContent page={await requirePublicPage("forum")} forumEdition={matched} />;
   }
 
   notFound();

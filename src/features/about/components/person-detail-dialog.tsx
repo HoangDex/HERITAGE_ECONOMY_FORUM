@@ -43,7 +43,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl bg-card border-2 border-[#C29B57]/40 shadow-2xl p-6 sm:p-8"
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl bg-card border-2 border-hef-gold/40 shadow-2xl p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Nút đóng Modal */}
@@ -58,7 +58,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Cột Trái: Ảnh chân dung tỉ lệ 4:5 */}
           <div className="md:col-span-5 flex flex-col items-center">
-            <div className="relative w-full aspect-[4/5] rounded-lg overflow-hidden border-2 border-[#C29B57]/50 shadow-md bg-muted">
+            <div className="relative w-full aspect-[4/5] rounded-lg overflow-hidden border-2 border-hef-gold/50 shadow-md bg-muted">
               <Image
                 src={person.avatarUrl}
                 alt={portraitAlt(person.fullName, person.altText || person.fullName)}
@@ -68,14 +68,14 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
                 priority
               />
               <div className="absolute top-2 left-2">
-                <Badge className="bg-[#0D4838] text-white border border-[#C29B57]/40">
+                <Badge className="bg-hef-jade text-primary-foreground border border-hef-gold/40">
                   <TranslatedText>{person.academicTitle}</TranslatedText>
                 </Badge>
               </div>
             </div>
 
             <div className="w-full mt-3 flex items-center justify-between text-xs text-muted-foreground px-1">
-              <span className="flex items-center gap-1 text-[#C29B57]">
+              <span className="flex items-center gap-1 text-hef-gold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <UiText> Hồ sơ đã xác nhận</UiText>
               </span>
@@ -92,13 +92,13 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <HefIcon name="Award" size="sm" variant="gold" />
-                <span className="text-xs font-semibold tracking-wider uppercase text-[#C29B57]">
+                <span className="text-xs font-semibold tracking-wider uppercase text-hef-gold">
                   <UiText>{person.councilRole ? "Hội đồng Diễn đàn" : "Ban Điều hành HEF"}</UiText>
                 </span>
               </div>
               <h2
                 id="person-dialog-title"
-                className="text-2xl sm:text-3xl font-bold font-serif text-[#0D4838] dark:text-[#F5EFE5] leading-tight"
+                className="text-2xl sm:text-3xl font-bold font-serif text-brand-primary-text dark:text-hef-ivory leading-tight"
               >
                 {personName(person.fullName)}
               </h2>
@@ -110,7 +110,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             {/* Thông tin đơn vị & lĩnh vực */}
             <div className="space-y-2 text-sm bg-muted/50 p-3.5 rounded-lg border border-border">
               <div className="flex items-start gap-2.5">
-                <Building2 className="w-4 h-4 text-[#C29B57] shrink-0 mt-0.5" />
+                <Building2 className="w-4 h-4 text-hef-gold shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs text-muted-foreground block">
                     <UiText>Đơn vị công tác:</UiText>
@@ -122,12 +122,12 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Briefcase className="w-4 h-4 text-[#C29B57] shrink-0 mt-0.5" />
+                <Briefcase className="w-4 h-4 text-hef-gold shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs text-muted-foreground block">
                     <UiText>Lĩnh vực chuyên môn:</UiText>
                   </span>
-                  <span className="font-medium text-[#0D4838] dark:text-[#C29B57]">
+                  <span className="font-medium text-brand-primary-text dark:text-hef-gold">
                     <TranslatedText>{person.expertiseField}</TranslatedText>
                   </span>
                 </div>
@@ -166,7 +166,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
             {/* Tham luận & Công trình nghiên cứu liên quan */}
             {person.papers && person.papers.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0D4838] dark:text-[#C29B57] flex items-center gap-1.5 mb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text dark:text-hef-gold flex items-center gap-1.5 mb-2">
                   <BookOpen className="w-4 h-4" />
                   <UiText> Tham luận & Đề tài liên quan (</UiText>
                   {person.papers.length})
@@ -177,7 +177,7 @@ export function PersonDetailDialog({ person, isOpen, onClose }: PersonDetailDial
                       key={idx}
                       className="text-xs text-muted-foreground flex items-start gap-2 bg-background p-2 rounded border border-border/60"
                     >
-                      <span className="w-4 h-4 rounded-full bg-[#C29B57]/20 text-[#C29B57] flex items-center justify-center shrink-0 font-bold text-[10px]">
+                      <span className="w-4 h-4 rounded-full bg-hef-gold/20 text-hef-gold flex items-center justify-center shrink-0 font-bold text-[10px]">
                         {idx + 1}
                       </span>
                       <span className="leading-tight italic text-foreground/90">

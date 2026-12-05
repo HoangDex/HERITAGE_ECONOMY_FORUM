@@ -3,6 +3,7 @@
  * Route Handler quản trị chi tiết dự án theo ID/Slug
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { apiSuccess, apiError } from "@/lib/api-response";
 import { heritageService } from "@/features/heritage/services/heritage.service";
 
@@ -26,6 +27,9 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const deleted = await heritageService.removeProject(id);

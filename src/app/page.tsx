@@ -1,11 +1,11 @@
-import { Metadata } from "next";
-import { awardsService } from "@/features/awards";
-import { homeService, HomePageView } from "@/features/home";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
 // Tối ưu hóa hiệu năng render: Kích hoạt Incremental Static Regeneration (ISR) mỗi 60s
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Diễn đàn Kinh tế Di sản | Heritage Economy Forum",
   description:
     "Di sản kiến tạo giá trị – Phát triển hướng tương lai. Nền tảng kết nối tri thức, nguồn lực và sáng kiến phát huy giá trị di sản, thúc đẩy kinh tế sáng tạo và phát triển bền vững.",
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HomePage() {
-  const [data, awards] = await Promise.all([
-    homeService.getHomePageData(),
-    awardsService.getAwardsPageData(),
-  ]);
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("home", defaultMetadata);
+}
 
-  return <HomePageView initialData={data} awardCategories={awards.categories} />;
+export default async function HomePage() {
+  const page = await requirePublicPage("home");
+  return <CmsPageContent page={page} />;
 }

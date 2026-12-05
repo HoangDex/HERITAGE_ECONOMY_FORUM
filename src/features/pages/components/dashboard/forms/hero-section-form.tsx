@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
+import { ImageField } from "@/features/media/components/image-field";
 import { Input } from "@/components/ui/input";
 import {
   Sparkles,
-  MessageSquare,
   Link as LinkIcon,
   Image as ImageIcon,
   Video,
@@ -49,12 +49,12 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
       <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#76232D] uppercase tracking-wider">
           <Sparkles className="w-4 h-4 text-[#C29B57]" />
-          <span>Nhóm 1: Nhận Diện & Tiêu Đề Hero Banner</span>
+          <span>Tên và lời giới thiệu đầu trang</span>
         </div>
 
         <div>
           <label className="text-xs font-bold text-[#292929] block mb-1">
-            Huy Hiệu Đầu Trang (Badge Text)
+            Dòng chữ nhỏ phía trên tiêu đề
           </label>
           <Input
             value={String(propsData.badgeText || "")}
@@ -103,7 +103,7 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
 
         <div>
           <label className="text-xs font-bold text-[#292929] block mb-1">
-            Đoạn Văn Mô Tả Hero
+            Đoạn mô tả
           </label>
           <textarea
             rows={3}
@@ -125,12 +125,12 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-bold text-[#292929] block mb-1">
-              Đường Dẫn Video Nền (MP4 URL / Local File)
+              Đường dẫn video nền
             </label>
             <Input
               value={String(propsData.videoUrl || "")}
               onChange={(e) => onChange("videoUrl", e.target.value)}
-              placeholder="URL hoặc đường dẫn video nền"
+              placeholder="Dán đường dẫn video nền"
               className="h-9 text-xs bg-white"
             />
           </div>
@@ -157,15 +157,7 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">
-              Đường Dẫn Ảnh Poster / Banner URL
-            </label>
-            <Input
-              value={String(propsData.imageUrl || "")}
-              onChange={(e) => onChange("imageUrl", e.target.value)}
-              placeholder="https://images.unsplash.com/..."
-              className="h-9 text-xs bg-white"
-            />
+            <ImageField label="Ảnh nền" value={String(propsData.imageUrl || "")} onChange={(url) => onChange("imageUrl", url)} />
           </div>
           <div>
             <label className="text-xs font-bold text-[#292929] block mb-1">
@@ -318,13 +310,13 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
       <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#76232D] uppercase tracking-wider">
           <LinkIcon className="w-4 h-4 text-[#C29B57]" />
-          <span>Nhóm 5: Các Nút Kêu Gọi Hành Động (CTA Buttons)</span>
+          <span>Các nút đầu trang</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="p-3 bg-white rounded-lg border border-[#dfd7c8]/60 space-y-2">
             <span className="text-xs font-bold text-[#76232D] block">
-              Nút Hành Động Chính (Primary CTA)
+              Nút chính
             </span>
             <Input
               value={String(primaryCta.label || "")}
@@ -342,7 +334,7 @@ export function HeroSectionForm({ propsData, onChange }: HeroSectionFormProps) {
 
           <div className="p-3 bg-white rounded-lg border border-[#dfd7c8]/60 space-y-2">
             <span className="text-xs font-bold text-[#0D4838] block">
-              Nút Hành Động Phụ (Secondary CTA)
+              Nút phụ
             </span>
             <Input
               value={String(secondaryCta.label || "")}

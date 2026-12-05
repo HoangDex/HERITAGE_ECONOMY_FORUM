@@ -12,6 +12,7 @@ import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
 interface ProjectsDirectoryViewProps {
   initialProjects: HeritageProject[];
+  curated?: boolean;
 }
 
 const PROJECT_GROUPS = [
@@ -24,18 +25,42 @@ const PROJECT_GROUPS = [
 
 const ITEMS_PER_PAGE = 6;
 
-export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryViewProps) {
+function matchesGroup(item: HeritageProject, group: string) {
+  switch (group) {
+    case "di-san-nghe-thuat":
+      return /Nghệ thuật|Thủ công|Gốm|Lụa/.test(item.category);
+    case "kinh-te-cong-dong":
+      return /Cộng đồng|Kinh tế|Du lịch/.test(item.category);
+    case "di-san-so":
+      return /Số|Công nghệ/.test(item.category) || /số hóa|3D/.test(item.description);
+    case "khong-gian-di-san":
+      return /Không gian|Đô thị|UNESCO/.test(item.category);
+    default:
+      return true;
+  }
+}
+
+export function ProjectsDirectoryView({ initialProjects, curated = false }: ProjectsDirectoryViewProps) {
   const language = useLanguage();
   const translateLabel = (text: string) => language?.t(text) ?? text;
   const [selectedGroup, setSelectedGroup] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [projects, setProjects] = useState<HeritageProject[]>(initialProjects);
-  const [totalItems, setTotalItems] = useState<number>(initialProjects.length);
+  const [fetchedProjects, setProjects] = useState<HeritageProject[]>(initialProjects);
+  const [fetchedTotal, setTotalItems] = useState<number>(initialProjects.length);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Trang Mô hình & Dự án (/projects) không lưu mảng `ids` trong Page.props mà gọi API `/api/projects` có phân trang
+  const term = searchQuery.trim().toLocaleLowerCase("vi");
+  const matches = curated ? initialProjects.filter((item) =>
+    matchesGroup(item, selectedGroup) &&
+    (!term || `${item.name} ${item.location} ${item.description}`.toLocaleLowerCase("vi").includes(term))
+  ) : undefined;
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const projects = matches?.slice(start, start + ITEMS_PER_PAGE) ?? fetchedProjects;
+  const totalItems = matches?.length ?? fetchedTotal;
+
   useEffect(() => {
+    if (curated) return;
     let isMounted = true;
     const controller = new AbortController();
 
@@ -58,42 +83,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
 
         if (isMounted && Array.isArray(json.data)) {
           const rawList = json.data as HeritageProject[];
-          const groupFiltered =
-            selectedGroup === "all"
-              ? rawList
-              : rawList.filter((item) => {
-                  if (selectedGroup === "di-san-nghe-thuat") {
-                    return (
-                      item.category.includes("Nghệ thuật") ||
-                      item.category.includes("Thủ công") ||
-                      item.category.includes("Gốm") ||
-                      item.category.includes("Lụa")
-                    );
-                  }
-                  if (selectedGroup === "kinh-te-cong-dong") {
-                    return (
-                      item.category.includes("Cộng đồng") ||
-                      item.category.includes("Kinh tế") ||
-                      item.category.includes("Du lịch")
-                    );
-                  }
-                  if (selectedGroup === "di-san-so") {
-                    return (
-                      item.category.includes("Số") ||
-                      item.category.includes("Công nghệ") ||
-                      item.description.includes("số hóa") ||
-                      item.description.includes("3D")
-                    );
-                  }
-                  if (selectedGroup === "khong-gian-di-san") {
-                    return (
-                      item.category.includes("Không gian") ||
-                      item.category.includes("Đô thị") ||
-                      item.category.includes("UNESCO")
-                    );
-                  }
-                  return true;
-                });
+          const groupFiltered = rawList.filter((item) => matchesGroup(item, selectedGroup));
 
           setProjects(groupFiltered);
           setTotalItems(
@@ -119,7 +109,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
       isMounted = false;
       controller.abort();
     };
-  }, [currentPage, selectedGroup, searchQuery, initialProjects]);
+  }, [currentPage, selectedGroup, searchQuery, initialProjects, curated]);
 
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
 
@@ -127,7 +117,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
     <section id="danh-muc-du-an" className="py-12 scroll-mt-20">
       <div className="container mx-auto px-4 sm:px-8 max-w-7xl space-y-8">
         {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#DFD8C8]">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-border">
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
             {PROJECT_GROUPS.map((group) => (
               <button
@@ -139,8 +129,8 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 }}
                 className={`px-3.5 py-1.5 rounded-xs text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
                   selectedGroup === group.id
-                    ? "bg-[#0D4838] text-white"
-                    : "bg-white text-[#5A6B63] border border-[#DFD8C8] hover:border-[#0D4838]"
+                    ? "bg-hef-jade text-primary-foreground"
+                    : "bg-card text-brand-detail-text border border-border hover:border-hef-jade"
                 }`}
               >
                 <UiText>{group.label}</UiText>
@@ -149,7 +139,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
           </div>
 
           <div className="relative w-full md:w-72 shrink-0">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#5A6B63]" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-brand-detail-text" />
             <Input
               placeholder={translateLabel("Tìm theo tên, địa phương...")}
               value={searchQuery}
@@ -157,7 +147,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-9 bg-white border-[#DFD8C8] rounded-xs text-xs h-9"
+              className="pl-9 bg-card border-border rounded-xs text-xs h-9"
             />
           </div>
         </div>
@@ -173,10 +163,10 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                     className="group block h-full cursor-pointer"
                   >
                     <InteractiveCard className="h-full">
-                      <div className="border border-[#DFD8C8] bg-white hover:shadow-md transition-all h-full flex flex-col justify-between hover:border-[#0D4838] overflow-hidden rounded-xs">
+                      <div className="border border-border bg-card hover:shadow-md transition-all h-full flex flex-col justify-between hover:border-hef-jade overflow-hidden rounded-xs">
                         {/* Project Image Banner */}
                         {proj.imageUrl ? (
-                          <div className="relative w-full aspect-[16/10] bg-[#DFD8C8]/30 overflow-hidden">
+                          <div className="relative w-full aspect-[16/10] bg-border/30 overflow-hidden">
                             <Image
                               src={proj.imageUrl}
                               alt={proj.name}
@@ -188,14 +178,14 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
 
                             {/* Badges on Image */}
                             <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                              <Badge className="bg-[#0D4838] text-[#F7F5EE] text-[11px] font-semibold border border-white/20 rounded-xs">
+                              <Badge className="bg-hef-jade text-primary-foreground text-[11px] font-semibold border border-white/20 rounded-xs">
                                 <TranslatedText>{proj.category}</TranslatedText>
                               </Badge>
                               <Badge
                                 className={`text-[10px] font-bold rounded-xs ${
                                   proj.status === "Đang vận hành"
                                     ? "bg-emerald-700 text-white"
-                                    : "bg-[#C29B57] text-[#132A24]"
+                                    : "bg-hef-gold text-secondary-foreground"
                                 }`}
                               >
                                 <TranslatedText>{proj.status}</TranslatedText>
@@ -204,7 +194,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
 
                             {/* Location pin on image */}
                             <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-xs text-white/95 font-medium drop-shadow-sm">
-                              <MapPin className="w-3.5 h-3.5 text-[#C29B57] shrink-0" />
+                              <MapPin className="w-3.5 h-3.5 text-hef-gold shrink-0" />
                               <span>
                                 <TranslatedText>{proj.location}</TranslatedText>
                               </span>
@@ -213,12 +203,12 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                         ) : (
                           <div className="p-5 pb-0">
                             <div className="flex items-center justify-between gap-2">
-                              <Badge className="bg-[#0D4838] text-white text-[11px] font-medium rounded-xs">
+                              <Badge className="bg-hef-jade text-primary-foreground text-[11px] font-medium rounded-xs">
                                 <TranslatedText>{proj.category}</TranslatedText>
                               </Badge>
                               <Badge
                                 variant="outline"
-                                className="text-[10px] border-[#C29B57] text-[#0D4838] font-semibold rounded-xs"
+                                className="text-[10px] border-hef-gold text-brand-primary-text font-semibold rounded-xs"
                               >
                                 <TranslatedText>{proj.status}</TranslatedText>
                               </Badge>
@@ -227,41 +217,41 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                         )}
 
                         <div className="p-5 pb-3 space-y-2">
-                          <h3 className="text-lg font-serif font-bold text-[#132A24] group-hover:text-[#0D4838] transition-colors leading-snug line-clamp-2">
+                          <h3 className="text-lg font-serif font-bold text-foreground group-hover:text-brand-primary-text transition-colors leading-snug line-clamp-2">
                             <TranslatedText>{proj.name}</TranslatedText>
                           </h3>
 
-                          <p className="text-xs text-[#5A6B63] line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-brand-detail-text line-clamp-2 leading-relaxed">
                             <TranslatedText>{proj.description}</TranslatedText>
                           </p>
                         </div>
 
                         <div className="p-5 pt-0 space-y-3">
                           {/* Economic Factsheet */}
-                          <div className="grid grid-cols-3 gap-2 p-3 rounded-xs bg-[#EFECE1] border border-[#DFD8C8] text-center">
+                          <div className="grid grid-cols-3 gap-2 p-3 rounded-xs bg-muted border border-border text-center">
                             <div>
-                              <span className="block text-[10px] text-[#5A6B63] uppercase tracking-wider font-medium">
+                              <span className="block text-[10px] text-brand-detail-text uppercase tracking-wider font-medium">
                                 Doanh thu
                               </span>
-                              <span className="text-xs font-bold text-[#0D4838] truncate block mt-0.5">
+                              <span className="text-xs font-bold text-brand-primary-text truncate block mt-0.5">
                                 <TranslatedText>
                                   {proj.economicMetrics.annualRevenue}
                                 </TranslatedText>
                               </span>
                             </div>
                             <div>
-                              <span className="block text-[10px] text-[#5A6B63] uppercase tracking-wider font-medium">
+                              <span className="block text-[10px] text-brand-detail-text uppercase tracking-wider font-medium">
                                 <UiText>Việc làm</UiText>
                               </span>
-                              <span className="text-xs font-bold text-[#132A24] block mt-0.5">
+                              <span className="text-xs font-bold text-foreground block mt-0.5">
                                 +{proj.economicMetrics.jobsCreated}
                               </span>
                             </div>
                             <div>
-                              <span className="block text-[10px] text-[#5A6B63] uppercase tracking-wider font-medium">
+                              <span className="block text-[10px] text-brand-detail-text uppercase tracking-wider font-medium">
                                 <UiText>Quỹ bảo tồn</UiText>
                               </span>
-                              <span className="text-xs font-bold text-[#9A783B] block mt-0.5">
+                              <span className="text-xs font-bold text-brand-accent-ink block mt-0.5">
                                 <TranslatedText>
                                   {proj.economicMetrics.conservationFundShare}
                                 </TranslatedText>
@@ -269,9 +259,9 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                             </div>
                           </div>
 
-                          <div className="pt-2 flex items-center justify-between text-xs font-semibold text-[#0D4838]">
+                          <div className="pt-2 flex items-center justify-between text-xs font-semibold text-brand-primary-text">
                             <span className="flex items-center gap-1">
-                              <Sparkles className="w-3 h-3 text-[#C29B57]" />
+                              <Sparkles className="w-3 h-3 text-hef-gold" />
                               <UiText>Xem hồ sơ & giải pháp</UiText>
                             </span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -285,16 +275,16 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
             </StaggerContainer>
           </div>
         ) : (
-          <div className="p-12 text-center bg-white rounded-xs border border-[#DFD8C8] text-[#5A6B63] text-sm">
+          <div className="p-12 text-center bg-card rounded-xs border border-border text-brand-detail-text text-sm">
             <UiText>Không tìm thấy dự án nào phù hợp với bộ lọc tìm kiếm.</UiText>
           </div>
         )}
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-6 border-t border-[#DFD8C8]">
-            <span className="text-xs text-[#5A6B63]">
-              <UiText>Trang</UiText> <strong className="text-[#132A24]">{currentPage}</strong> /{" "}
+          <div className="flex items-center justify-between pt-6 border-t border-border">
+            <span className="text-xs text-brand-detail-text">
+              <UiText>Trang</UiText> <strong className="text-foreground">{currentPage}</strong> /{" "}
               {totalPages}
               <UiText> (Tổng</UiText> {totalItems}
               <UiText> dự án)</UiText>
@@ -304,7 +294,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-border bg-card text-foreground hover:border-hef-jade disabled:opacity-40 cursor-pointer rounded-xs"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <UiText>Trước</UiText>
@@ -313,7 +303,7 @@ export function ProjectsDirectoryView({ initialProjects }: ProjectsDirectoryView
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-[#DFD8C8] bg-white text-[#132A24] hover:border-[#0D4838] disabled:opacity-40 cursor-pointer rounded-xs"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-border bg-card text-foreground hover:border-hef-jade disabled:opacity-40 cursor-pointer rounded-xs"
               >
                 <UiText>Sau</UiText>
                 <ChevronRight className="w-3.5 h-3.5" />

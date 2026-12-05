@@ -14,6 +14,7 @@ import {
   AWARDS_RULES_SUMMARY_URL,
   DEFAULT_AWARDS_NOMINEES,
 } from "@/features/awards/data/awards-content.data";
+import { defaultContactRequestOptions } from "@/features/contact/data/contact-request-types";
 
 // ========================================================
 // 1. TRANG DIỄN ĐÀN (FORUM - /forum)
@@ -141,6 +142,7 @@ export const DEFAULT_FORUM_PROPS: PagePropsMap = {
       },
     ],
   },
+  partners: { order: 6 },
   faq: {
     badge: "HỎI ĐÁP THƯỜNG GẶP",
     title: "Câu Hỏi Thường Gặp Dành Cho Đại Biểu",
@@ -406,14 +408,7 @@ export const DEFAULT_CONTACT_PROPS: PagePropsMap = {
     fields: {
       type: {
         label: "Nhóm Yêu Cầu *",
-        options: [
-          "Đăng ký tham dự Đại biểu",
-          "Hợp tác Chiến lược & Phát triển",
-          "Tài trợ & Đồng hành Diễn đàn",
-          "Đề xuất Dự án / Mô hình Di sản",
-          "Giải thưởng Phát triển Bền vững",
-          "Yêu cầu / Ý kiến khác",
-        ],
+        options: defaultContactRequestOptions,
       },
       fullName: {
         label: "Họ và tên *",

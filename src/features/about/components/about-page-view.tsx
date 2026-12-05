@@ -5,6 +5,10 @@
 
 "use client";
 
+import {
+  PublicPageSections,
+  type PublicSectionLayout,
+} from "@/features/pages/components/public-page-sections";
 import React from "react";
 import { AboutBanner } from "./about-banner";
 import { VisionMissionSection } from "./vision-mission-section";
@@ -17,47 +21,47 @@ import type { AboutPageData } from "../types/about.types";
 import type { HomePartner } from "@/features/home";
 
 interface AboutPageViewProps {
+  sections?: PublicSectionLayout;
+  previewSection?: string;
+  banner?: { badge?: string; title?: string; description?: string };
   initialData: AboutPageData;
   homePartners: HomePartner[];
 }
 
-export function AboutPageView({ initialData, homePartners }: AboutPageViewProps) {
+export function AboutPageView({ initialData, homePartners, sections, banner, previewSection }: AboutPageViewProps) {
   const { selectedPerson, isModalOpen, openPersonModal, closePersonModal } = useAbout();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* 1. BANNER GIỚI THIỆU */}
-      <AboutBanner lastUpdated={initialData.lastUpdated} />
-
-      <main className="flex-1">
-        {/* 2. MỤC 6.1: TẦM NHÌN – SỨ MỆNH – GIÁ TRỊ CỐT LÕI */}
-        <VisionMissionSection data={initialData.visionMission} />
-
-        {/* 3. MỤC 6.2: HỘI ĐỒNG DIỄN ĐÀN */}
-        <CouncilSection
-          president={initialData.president}
-          vicePresidents={initialData.vicePresidents}
-          councilMembers={initialData.councilMembers}
-          scientificAdvisors={initialData.scientificAdvisors}
-          onOpenPersonModal={openPersonModal}
-          showFullViewLink={true}
-        />
-
-        {/* 4. MỤC 6.3: BAN ĐIỀU HÀNH & CƠ CẤU CHUYÊN TRÁCH */}
-        <ExecutiveSection
-          head={initialData.executiveHead}
-          advisor={initialData.executiveAdvisor}
-          deputies={initialData.executiveDeputies}
-          departments={initialData.executiveDepartments}
-          onOpenPersonModal={openPersonModal}
-          showFullViewLink={true}
-        />
-
-        {/* 5. MỤC 6.4: MẠNG LƯỚI ĐỐI TÁC ĐỒNG HÀNH & CTA */}
-        <PartnersSection partners={homePartners} />
-      </main>
-
-      {/* MODAL CHI TIẾT HỒ SƠ NHÂN SỰ CHUẨN 4:5 */}
+      <PublicPageSections
+        sections={sections}
+        previewSection={previewSection}
+        blocks={{
+          banner: <AboutBanner lastUpdated={initialData.lastUpdated} content={banner} />,
+          vision: <VisionMissionSection data={initialData.visionMission} />,
+          council: (
+            <CouncilSection
+              president={initialData.president}
+              vicePresidents={initialData.vicePresidents}
+              councilMembers={initialData.councilMembers}
+              scientificAdvisors={initialData.scientificAdvisors}
+              onOpenPersonModal={openPersonModal}
+              showFullViewLink={true}
+            />
+          ),
+          executive: (
+            <ExecutiveSection
+              head={initialData.executiveHead}
+              advisor={initialData.executiveAdvisor}
+              deputies={initialData.executiveDeputies}
+              departments={initialData.executiveDepartments}
+              onOpenPersonModal={openPersonModal}
+              showFullViewLink={true}
+            />
+          ),
+          partners: <PartnersSection partners={homePartners} />,
+        }}
+      />
       <PersonDetailDialog person={selectedPerson} isOpen={isModalOpen} onClose={closePersonModal} />
     </div>
   );

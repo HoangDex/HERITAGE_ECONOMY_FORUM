@@ -37,6 +37,7 @@ export interface ForumTimelineSlot {
   title: string;
   speakerOrChair: string;
   room: string;
+  dayLabel?: string;
   sessionOrder: number;
 }
 

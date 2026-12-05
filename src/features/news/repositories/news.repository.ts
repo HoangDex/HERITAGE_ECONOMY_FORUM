@@ -3,7 +3,6 @@
  */
 
 import type {
-  NewsCategory,
   NewsItem,
   NewsPageData,
   NewsFilterCategoryGroup,
@@ -13,9 +12,11 @@ import type {
   NewsCategorySlug,
 } from "../types/news.types";
 import { prisma } from "@/lib/prisma";
+import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
-import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import { selectVisibleItems } from "@/features/pages/data/visible-items";
 import { CATEGORIES, MOCK_NEWS_ARTICLES } from "../data/news-fallback.data";
+import { sanitizeNewsContent } from "../services/news-content";
 
 export { CATEGORIES, MOCK_NEWS_ARTICLES };
 
@@ -112,7 +113,7 @@ export class NewsRepository implements INewsRepository {
     return { hero, featuredNewsId, filterCategories };
   }
 
-  private resolveFeaturedArticle(allArticles: NewsItem[], featuredNewsId: string): NewsItem {
+  private resolveFeaturedArticle(allArticles: NewsItem[], featuredNewsId: string): NewsItem | null {
     const normalizedId = featuredNewsId.toLowerCase();
     const matched = allArticles.find(
       (a) =>
@@ -120,7 +121,7 @@ export class NewsRepository implements INewsRepository {
         a.slug.toLowerCase() === normalizedId ||
         (normalizedId === "news_1" && (a.id === "news_feat_1" || a.id === "news-1"))
     );
-    return matched || allArticles.find((a) => a.isFeatured) || allArticles[0];
+    return matched || allArticles.find((a) => a.isFeatured) || allArticles[0] || null;
   }
 
   async getPaginatedNews(params?: {
@@ -154,9 +155,7 @@ export class NewsRepository implements INewsRepository {
       } else if (category && category !== "all" && category !== "Tất cả") {
         const matchSlug = article.category === category;
         const matchId = String(article.categoryId) === String(category);
-        const matchName = article.categoryName
-          .toLowerCase()
-          .includes(category.toLowerCase());
+        const matchName = article.categoryName.toLowerCase().includes(category.toLowerCase());
         if (!matchSlug && !matchId && !matchName) return false;
       }
 
@@ -183,26 +182,32 @@ export class NewsRepository implements INewsRepository {
     };
   }
 
-  async getNewsPageData(): Promise<NewsPageData> {
+  async getNewsPageData(override?: PagePropsMap): Promise<NewsPageData> {
     try {
-      const pageEntity = await pageRepository.findBySlug("news").catch(() => null);
+      const props = override ?? (await pageRepository.findBySlug("news").catch(() => null))?.props;
       const { hero, featuredNewsId, filterCategories } = this.extractNewsPageProps(
-        pageEntity?.props as Record<string, unknown> | undefined
+        props
       );
       const allArticles = await this.getAllArticles();
+      const visibleIds = (props?.filter ?? props?.feed)?.visibleIds;
+      const directoryArticles = visibleIds == null ? undefined
+        : selectVisibleItems(allArticles, visibleIds, ({ id, slug }) => [id, slug])
+          .map((article) => ({ ...article, content: "", contentJson: undefined }));
 
       const featured = this.resolveFeaturedArticle(allArticles, featuredNewsId);
-      const latest = allArticles.filter((a) => a.slug !== featured.slug);
-      const newsPagination = await this.getPaginatedNews({ page: 1, limit: 6 });
+      const latest = allArticles.filter((a) => a.slug !== featured?.slug);
+      const topSelection = (props?.featured_news ?? props?.featured)?.visibleIds;
+      const newsPagination = directoryArticles ? undefined : await this.getPaginatedNews({ page: 1, limit: 6 });
 
       return {
         hero,
         featuredNewsId,
         featuredArticle: featured,
-        topSideArticles: latest.slice(0, 5),
+        topSideArticles: topSelection == null ? latest.slice(0, 5) : selectVisibleItems(latest, topSelection, ({ id, slug }) => [id, slug]),
         latestArticles: latest,
         categories: CATEGORIES,
         filterCategories,
+        directoryArticles,
         newsPagination,
       };
     } catch {
@@ -232,6 +237,7 @@ export class NewsRepository implements INewsRepository {
   async getAllArticles(): Promise<NewsItem[]> {
     try {
       const dbNews = await prisma.news.findMany({
+        where: { status: "PUBLISHED" },
         include: {
           category: true,
           contentDetail: true,
@@ -239,43 +245,38 @@ export class NewsRepository implements INewsRepository {
         orderBy: { publishedAt: "desc" },
       });
 
-      if (dbNews.length > 0) {
-        return dbNews.map((n) => {
-          const mockMatch = MOCK_NEWS_ARTICLES.find(
-            (m) => m.slug.toLowerCase() === n.slug.toLowerCase() || m.id === n.id
-          );
-          return {
-            id: n.id,
-            slug: n.slug,
-            title: n.title,
-            sapo: n.excerpt,
-            content:
-              n.contentDetail?.contentHtml ||
-              mockMatch?.content ||
-              `## ${n.title}\n\n${n.excerpt}`,
-            contentJson:
-              (n.contentDetail?.contentJson as Record<string, unknown> | undefined) ||
-              mockMatch?.contentJson,
-            coverImage:
-              n.coverImageUrl ||
-              mockMatch?.coverImage ||
-              "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&h=630&q=80",
-            categoryId: n.category?.id ?? n.categoryId,
-            category: mockMatch?.category || "nghien-cuu-chinh-sach",
-            categoryName: n.category?.name || "Chính Sách & Nghiên Cứu",
-            author: {
-              name: n.authorName || "Ban Biên Tập HEF",
-              title: n.authorTitle || "Văn phòng Thường trực",
-              organization: "Heritage Economy Forum",
-            },
-            publishedAt: (n.publishedAt || n.createdAt).toISOString(),
-            readingMinutes: n.readingTimeMinutes || 5,
-            tags: mockMatch?.tags || ["Tin tức", n.category?.name || "Diễn đàn"],
-          };
-        });
-      }
+      return dbNews.map((n) => {
+        const mockMatch = MOCK_NEWS_ARTICLES.find(
+          (m) => m.slug.toLowerCase() === n.slug.toLowerCase() || m.id === n.id
+        );
+        return {
+          id: n.id,
+          slug: n.slug,
+          title: n.title,
+          sapo: n.excerpt,
+          content:
+            sanitizeNewsContent(n.contentDetail?.contentHtml ?? mockMatch?.content ?? `## ${n.title}\n\n${n.excerpt}`),
+          contentJson:
+            (n.contentDetail?.contentJson as Record<string, unknown> | undefined) ||
+            mockMatch?.contentJson,
+          coverImage:
+            (n.coverImageUrl ?? mockMatch?.coverImage) ||
+            "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&h=630&q=80",
+          categoryId: n.category?.id ?? n.categoryId,
+          category: mockMatch?.category || "nghien-cuu-chinh-sach",
+          categoryName: n.category?.name || "Chính Sách & Nghiên Cứu",
+          author: {
+            name: n.authorName || "Ban Biên Tập HEF",
+            title: n.authorTitle || "Văn phòng Thường trực",
+            organization: "Heritage Economy Forum",
+          },
+          publishedAt: (n.publishedAt || n.createdAt).toISOString(),
+          readingMinutes: n.readingTimeMinutes || 5,
+          tags: mockMatch?.tags || ["Tin tức", n.category?.name || "Diễn đàn"],
+        };
+      });
     } catch {
-      // Fallback sang in-memory nếu chưa kết nối MySQL
+      // Fallback sang in-memory nếu chưa kết nối PostgreSQL
     }
 
     return MOCK_NEWS_ARTICLES;
@@ -287,51 +288,9 @@ export class NewsRepository implements INewsRepository {
     const normalizedSlug = decodeURIComponent(slug).trim().toLowerCase();
     const all = await this.getAllArticles();
 
-    // 1. Tìm chính xác theo slug (case-insensitive) hoặc theo ID
-    const found = all.find(
+    return all.find(
       (a) => a.slug.toLowerCase() === normalizedSlug || a.id.toLowerCase() === normalizedSlug
-    );
-    if (found) return found;
-
-    // 2. Tìm kiếm dự phòng theo substring nếu slug có thể bị cắt hoặc khác dấu gạch nối
-    const fuzzy = all.find(
-      (a) =>
-        a.slug.toLowerCase().includes(normalizedSlug) ||
-        normalizedSlug.includes(a.slug.toLowerCase())
-    );
-    if (fuzzy) return fuzzy;
-
-    // 3. Fallback tìm trực tiếp từ masterDataRepository
-    try {
-      const masterItem = await masterDataRepository.getNewsById(slug).catch(() => null);
-      if (masterItem) {
-        return {
-          id: masterItem.id,
-          slug: masterItem.slug,
-          title: masterItem.title,
-          sapo: masterItem.excerpt,
-          content: `## ${masterItem.title}\n\n${masterItem.excerpt}\n\nNội dung đang được cập nhật.`,
-          coverImage:
-            masterItem.coverImageUrl ||
-            "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&h=630&q=80",
-          categoryId: masterItem.category?.id ?? 1,
-          category: "hoat-dong",
-          categoryName: masterItem.category?.name || masterItem.categoryName,
-          author: {
-            name: masterItem.authorName || "Ban Biên Tập HEF",
-            title: masterItem.authorTitle || "Văn phòng Thường trực",
-            organization: "Heritage Economy Forum",
-          },
-          publishedAt: masterItem.publishedAt || new Date().toISOString(),
-          readingMinutes: masterItem.readingTimeMinutes || 5,
-          tags: ["Tin tức", masterItem.category?.name || masterItem.categoryName],
-        };
-      }
-    } catch {
-      // Ignored
-    }
-
-    return null;
+    ) ?? null;
   }
 
   async getRelatedArticles(currentSlug: string, category: NewsCategorySlug): Promise<NewsItem[]> {

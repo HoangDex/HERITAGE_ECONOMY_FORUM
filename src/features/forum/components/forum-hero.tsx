@@ -21,20 +21,26 @@ import { cn } from "@/lib/utils";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import type { ForumEdition } from "../types/forum-edition.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 
 interface ForumHeroProps {
   edition: ForumEdition;
+  content?: UniversalSectionProps;
 }
 
-export function ForumHero({ edition }: ForumHeroProps) {
+export function ForumHero({ edition, content }: ForumHeroProps) {
   const isConcluded = edition.status === "concluded";
+  const registration = content?.actions ? content.actions[0] : {
+    label: "Đăng ký tham dự",
+    href: "/contact?loai=tham-du#contact-form",
+  };
 
   return (
     <PageHero contentClassName="space-y-5">
       {/* Hàng trên: Huy hiệu kỳ diễn đàn 2026 & Badge trạng thái */}
       <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <Badge className="bg-[#0D4838] text-white text-xs font-semibold px-3.5 py-1 rounded-full">
-          <UiText>Kỳ 2026 • Kế hoạch</UiText>
+        <Badge className="bg-hef-jade text-primary-foreground text-xs font-semibold px-3.5 py-1 rounded-full">
+          <TranslatedText>{content?.badge ?? "Kỳ 2026 • Kế hoạch"}</TranslatedText>
         </Badge>
 
         {/* Trạng thái xác nhận lịch của kỳ 2026 */}
@@ -67,13 +73,14 @@ export function ForumHero({ edition }: ForumHeroProps) {
       </h1>
 
       {/* Chủ đề chính */}
-      <p className={pageHeroDescription + " font-serif italic text-[#F5E3BC]"}>
+      <p className={pageHeroDescription + " font-serif italic text-brand-accent-soft"}>
         “<TranslatedText>{edition.theme}</TranslatedText>”
       </p>
+      {content?.description && <p className={pageHeroDescription}><TranslatedText>{content.description}</TranslatedText></p>}
 
       {/* Cảnh báo ghi chú kế hoạch 18/11/2026 theo đúng PRD */}
       {!edition.isDateConfirmed && (
-        <div className="mx-auto flex max-w-2xl items-start gap-2 rounded-xl border border-amber-200 bg-white/90 p-3 text-xs text-amber-900">
+        <div className="mx-auto flex max-w-2xl items-start gap-2 rounded-xl border border-amber-200 bg-card/90 p-3 text-xs text-amber-900">
           <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
             <strong>
@@ -90,29 +97,29 @@ export function ForumHero({ edition }: ForumHeroProps) {
 
       {/* Khối thông số nhanh tinh gọn (Quick Info Pills) */}
       <div className="flex flex-wrap justify-center gap-2.5 pt-1 text-xs">
-        <div className="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-[#dfd7c8] shadow-2xs text-[#132A24] font-medium">
-          <Calendar className="w-4 h-4 text-[#C29B57] shrink-0" />
+        <div className="inline-flex items-center gap-2 bg-card px-3.5 py-2 rounded-xl border border-brand-divider shadow-2xs text-foreground font-medium">
+          <Calendar className="w-4 h-4 text-hef-gold shrink-0" />
           <span>
             <TranslatedText>{edition.datesText}</TranslatedText>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-[#dfd7c8] shadow-2xs text-[#132A24] font-medium">
-          <MapPin className="w-4 h-4 text-[#C29B57] shrink-0" />
+        <div className="inline-flex items-center gap-2 bg-card px-3.5 py-2 rounded-xl border border-brand-divider shadow-2xs text-foreground font-medium">
+          <MapPin className="w-4 h-4 text-hef-gold shrink-0" />
           <span>
             <TranslatedText>{edition.venueName}</TranslatedText>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-[#dfd7c8] shadow-2xs text-[#132A24] font-medium">
-          <Users className="w-4 h-4 text-[#C29B57] shrink-0" />
+        <div className="inline-flex items-center gap-2 bg-card px-3.5 py-2 rounded-xl border border-brand-divider shadow-2xs text-foreground font-medium">
+          <Users className="w-4 h-4 text-hef-gold shrink-0" />
           <span>
             <TranslatedText>{edition.scaleDescription}</TranslatedText>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-[#dfd7c8] shadow-2xs text-[#132A24] font-medium">
-          <Building className="w-4 h-4 text-[#C29B57] shrink-0" />
+        <div className="inline-flex items-center gap-2 bg-card px-3.5 py-2 rounded-xl border border-brand-divider shadow-2xs text-foreground font-medium">
+          <Building className="w-4 h-4 text-hef-gold shrink-0" />
           <span>
             <TranslatedText>{edition.organizer}</TranslatedText>
           </span>
@@ -121,16 +128,16 @@ export function ForumHero({ edition }: ForumHeroProps) {
 
       {/* Nút hành động chính (Wireframe Mobile: Full width, Desktop: Inline) */}
       <div className="flex flex-col flex-wrap justify-center gap-3 pt-2 sm:flex-row sm:items-center">
-        {!isConcluded ? (
+        {!isConcluded ? registration && (
           <Link
-            href="/contact?loai=tham-du#contact-form"
+            href={registration.href}
             className={cn(
               buttonVariants({ size: "default" }),
-              "w-full sm:w-auto bg-[#0D4838] hover:bg-[#073327] text-white gap-2 shadow-sm font-semibold h-11 px-6 justify-center cursor-pointer"
+              "w-full sm:w-auto bg-hef-jade hover:bg-hef-jade-dark text-primary-foreground gap-2 shadow-sm font-semibold h-11 px-6 justify-center cursor-pointer"
             )}
           >
             <span>
-              <UiText>Đăng ký tham dự</UiText>
+              <TranslatedText>{registration.label}</TranslatedText>
             </span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -139,7 +146,7 @@ export function ForumHero({ edition }: ForumHeroProps) {
             href="#ket-qua"
             className={cn(
               buttonVariants({ size: "default" }),
-              "w-full sm:w-auto bg-[#0D4838] hover:bg-[#073327] text-white gap-2 shadow-sm font-semibold h-11 px-6 justify-center cursor-pointer"
+              "w-full sm:w-auto bg-hef-jade hover:bg-hef-jade-dark text-primary-foreground gap-2 shadow-sm font-semibold h-11 px-6 justify-center cursor-pointer"
             )}
           >
             <span>
@@ -154,7 +161,7 @@ export function ForumHero({ edition }: ForumHeroProps) {
           href="#timeline"
           className={cn(
             buttonVariants({ size: "default", variant: "outline" }),
-            "w-full sm:w-auto border-white/65 bg-white/10 text-white hover:bg-white/20 hover:text-white font-semibold h-11 px-5 justify-center cursor-pointer"
+            "w-full sm:w-auto border-white/65 bg-card/10 text-white hover:bg-card/20 hover:text-white font-semibold h-11 px-5 justify-center cursor-pointer"
           )}
         >
           <UiText>Xem chương trình</UiText>
@@ -164,7 +171,7 @@ export function ForumHero({ edition }: ForumHeroProps) {
           href="#tai-lieu"
           className={cn(
             buttonVariants({ size: "default", variant: "ghost" }),
-            "w-full sm:w-auto text-white hover:bg-white/15 hover:text-white font-medium h-11 px-4 justify-center cursor-pointer"
+            "w-full sm:w-auto text-white hover:bg-card/15 hover:text-white font-medium h-11 px-4 justify-center cursor-pointer"
           )}
         >
           <UiText>Tải tài liệu</UiText>

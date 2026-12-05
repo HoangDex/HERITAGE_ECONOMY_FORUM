@@ -4,6 +4,7 @@
  * cũng như tương thích ngược với mảng `sections`.
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
@@ -21,7 +22,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const cleanSlug = slug.toLowerCase().trim();
 
     const page = await pageService.getPageBySlug(cleanSlug);
-    if (!page) {
+    if (!page?.isPublished) {
       return apiError(`Không tìm thấy trang với slug: ${slug}`, 404);
     }
 
@@ -30,8 +31,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         id: page.id,
         slug: page.slug,
         name: page.name,
-        props: page.props,
-        sections: page.sections,
+        props: Object.fromEntries(Object.entries(page.props).filter(([, value]) => value?.isVisible !== false)),
+        sections: page.sections.filter(({ isVisible }) => isVisible),
       },
       {
         message: `Lấy cấu trúc Props & Sections của trang ${page.name} thành công`,
@@ -46,6 +47,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { slug } = await context.params;
     const cleanSlug = slug.toLowerCase().trim();
@@ -71,7 +75,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       return apiValidationError(validation.error);
     }
 
-    const updatedPage = await pageRepository.updatePropsBySlug(cleanSlug, validation.data);
+    const updatedPage = await pageRepository.updatePropsBySlug(cleanSlug, validation.data, page.updatedAt);
+    if (!updatedPage) return apiError("Không tìm thấy trang", 404);
     return apiSuccess(updatedPage?.props || validation.data, {
       message: `Cập nhật cấu trúc Props của trang ${page.name} thành công`,
     });

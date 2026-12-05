@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageService, PageContentEditor } from "@/features/pages";
 
 export const metadata = {
-  title: "Cấu Hình Khối Section Trang | HEF Admin CMS",
+  title: "Sửa nội dung trang | Quản trị HEF",
   description: "Quản trị thứ tự, hiển thị và dữ liệu JSON các khối section động",
 };
 

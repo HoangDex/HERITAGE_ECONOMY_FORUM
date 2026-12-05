@@ -69,7 +69,7 @@ export function ForumStickyNav() {
   return (
     <nav
       aria-label={translateLabel("Mục lục nội trang Kỳ Diễn đàn")}
-      className="sticky top-16 sm:top-[72px] z-30 w-full bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#dfd7c8] shadow-xs"
+      className="sticky top-16 sm:top-[72px] z-30 w-full bg-brand-soft/95 backdrop-blur-md border-b border-brand-divider shadow-xs"
     >
       <div className="container mx-auto px-4 sm:px-8 max-w-6xl">
         <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-3 overflow-x-auto py-2.5 no-scrollbar text-xs sm:text-sm font-medium">
@@ -84,11 +84,11 @@ export function ForumStickyNav() {
                 onClick={(e) => handleNavClick(e, link.id)}
                 className={`whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full transition-all cursor-pointer ${
                   isActive
-                    ? "bg-[#0D4838] text-white shadow-xs font-semibold"
-                    : "bg-white/80 hover:bg-white text-[#5c554b] hover:text-[#0D4838] border border-[#dfd7c8]/80 hover:border-[#C29B57]/60"
+                    ? "bg-hef-jade text-primary-foreground shadow-xs font-semibold"
+                    : "bg-card/80 hover:bg-card text-brand-subtle-text hover:text-brand-primary-text border border-brand-divider/80 hover:border-hef-gold/60"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#C29B57]" : "text-[#7D7063]"}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-hef-gold" : "text-brand-caption"}`} />
                 <span>
                   <UiText>{link.label}</UiText>
                 </span>

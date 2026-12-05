@@ -1,6 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { MOCK_AWARDS_DATA } from "@/features/awards/data/awards-fallback.data";
+import { fallbackPersons } from "@/features/about/data/about-fallback.data";
+import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
+import { getForumSessionAssignments } from "@/features/forum/data/forum-program";
+import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
+import { cn } from "@/lib/utils";
+import { ImageField } from "@/features/media/components/image-field";
+import { HefIcon } from "@/components/icons/hef-icon";
+import { IconPicker } from "@/components/icons/icon-picker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,9 +21,9 @@ import {
   Link2,
   BarChart3,
   LayoutGrid,
-  Check,
   FileText,
-  Info,
+  ChevronDown,
+  type LucideIcon,
 } from "lucide-react";
 import type {
   ActionItem,
@@ -26,7 +36,8 @@ import type { MasterDataOverview } from "../../../types/master-data.types";
 import { ForumSessionAssignmentsForm } from "./forum-session-assignments-form";
 
 interface GenericSectionFormProps {
-  sectionKey?: string;
+  pageSlug: string;
+  sectionKey: string;
   propsData: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
 }
@@ -34,140 +45,392 @@ interface GenericSectionFormProps {
 interface CatalogOption {
   id: string;
   label: string;
-  subLabel: string;
-  schemaName: string;
+  detail?: string;
+  aliases?: string[];
+  rosterMember?: boolean;
+  image?: { url?: string | null; contain?: boolean };
 }
 
-export function GenericSectionForm({
-  sectionKey = "",
-  propsData,
-  onChange,
-}: GenericSectionFormProps) {
+function CatalogChoices({ options, ids, onChange, label = "Nội dung hiển thị", single = false }: {
+  options: CatalogOption[] | undefined;
+  ids: string[];
+  onChange: (ids: string[]) => void;
+  label?: string;
+  single?: boolean;
+}) {
+  const [filter, setFilter] = useState("");
+  const name = useId();
+  if (!options) return <p className="text-sm text-muted-foreground">Đang tải danh sách…</p>;
+  if (!options.length) return <p className="text-sm text-muted-foreground">Danh mục chưa có mục nào để chọn.</p>;
+
+  const choices = options.map((option) => ({ ...option, values: [option.id, ...(option.aliases ?? [])] }));
+  const missing = ids.filter((id) => !choices.some(({ values }) => values.includes(id)));
+  const searchable = options.length > 7;
+  const term = filter.trim().toLocaleLowerCase("vi");
+  const filtered = searchable && term
+    ? choices.filter(({ label, detail }) => `${label} ${detail ?? ""}`.toLocaleLowerCase("vi").includes(term))
+    : choices;
+
+  return (
+    <fieldset className="min-w-0 space-y-2">
+      <legend className="sr-only">{label}</legend>
+      {searchable && (
+        <Input value={filter} onChange={(event) => setFilter(event.target.value)} type="search" placeholder="Tìm theo tên" aria-label={`Tìm ${label.toLowerCase()}`} />
+      )}
+      <ul className="max-h-80 space-y-1.5 overflow-y-auto pr-1">
+        {filtered.map(({ id, label, detail, values, image }) => {
+          const checked = ids.some((value) => values.includes(value));
+          return (
+            <li key={id}>
+              <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-sm transition-colors", checked ? "border-primary/40 bg-primary/5" : "border-border bg-card hover:border-primary/50")}>
+                {image && <ContentThumbnail {...image} className="h-11 w-15" sizes="60px" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-snug font-medium">{label}</span>
+                  {detail && <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>}
+                </span>
+                <input
+                  type={single ? "radio" : "checkbox"}
+                  name={single ? name : undefined}
+                  checked={checked}
+                  className="size-4 shrink-0 accent-primary"
+                  onChange={(event) => onChange(single ? [id] : event.target.checked
+                    ? [...ids, id]
+                    : ids.filter((value) => !values.includes(value)))}
+                />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {!filtered.length && <p className="text-sm text-muted-foreground">Không tìm thấy nội dung phù hợp.</p>}
+      {missing.length > 0 && !single && (
+        <p className="text-xs text-muted-foreground">
+          {missing.length} mục đã chọn không còn trong danh sách.{" "}
+          <button type="button" className="font-medium text-primary underline" onClick={() => onChange(ids.filter((id) => !missing.includes(id)))}>
+            Bỏ các mục này
+          </button>
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+function CatalogVisibility({ options, selected, defaults, error, onChange }: {
+  options?: CatalogOption[];
+  selected?: string[] | null;
+  defaults: string[];
+  error: boolean;
+  onChange: (ids: string[] | null) => void;
+}) {
+  if (error) return <p role="alert" className="text-sm text-muted-foreground">Chưa tải được danh sách. Thử tải lại trang.</p>;
+  const manual = selected != null;
+
+  return (
+    <div className="space-y-2">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" checked={manual} disabled={!options} className="size-4 accent-primary"
+          onChange={(event) => onChange(event.target.checked ? defaults : null)} />
+        Tự chọn mục hiển thị
+      </label>
+      <p className="text-xs text-muted-foreground">
+        {manual ? selected.length === 0 ? "Chưa chọn mục nào. Danh sách trên web sẽ trống." : `Đã chọn ${selected.length} mục. Bỏ dấu tích để ẩn mục.`
+          : "Website dùng danh sách hiện tại. Bật tùy chọn để chọn từng mục."}
+      </p>
+      {manual && <CatalogChoices options={options} ids={selected} onChange={onChange} />}
+    </div>
+  );
+}
+
+function catalogChoices(catalog: MasterDataOverview | null, key: string, page: string, section: UniversalSectionProps): CatalogOption[] | undefined {
+  if (!catalog) return undefined;
+
+  switch (key) {
+    case "featured":
+    case "featured_news":
+    case "news":
+      return catalog.news.filter(({ status }) => status === "PUBLISHED").map((item) => ({
+        id: item.id,
+        label: item.title,
+        detail: item.categoryName,
+        image: { url: item.coverImageUrl },
+        aliases: item.id === "news_feat_1" ? [item.slug, "news_1", "news-1"] : [item.slug],
+      }));
+    case "showcase":
+      return catalog.projects.map((item) => ({
+        id: item.id, label: item.name, detail: item.location, aliases: [item.slug],
+        image: { url: item.thumbnailUrl || item.galleryUrls?.[0] },
+      }));
+    case "partners":
+      return catalog.organizations.filter(({ category }) => {
+        const sponsor = category === "STRATEGIC" || category === "MEDIA";
+        return page === "about" ? !sponsor : page === "forum" ? sponsor : true;
+      }).map((item) => ({
+        id: item.id, label: item.name, detail: item.categoryLabel,
+        image: { url: item.logoUrl, contain: true },
+      }));
+    case "council":
+    case "executive": {
+      const persons = fallbackPersons.filter((person) => person.isApproved && (key === "council" ? person.councilRole : person.executiveRole));
+      return [
+        ...catalog.speakers.map((item) => {
+          const person = persons.find(({ fullName }) => fullName.toLocaleLowerCase("vi") === item.name.toLocaleLowerCase("vi"));
+          return {
+            id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl },
+            aliases: person ? [item.slug, person.id, `spk_${item.id}`] : [item.slug, `spk_${item.id}`],
+            rosterMember: Boolean(person),
+          };
+        }),
+        ...persons.filter(({ fullName }) => !catalog.speakers.some(({ name }) => name.toLocaleLowerCase("vi") === fullName.toLocaleLowerCase("vi")))
+          .map((item) => ({ id: item.id, label: item.fullName, detail: item.positionTitle, image: { url: item.avatarUrl }, rosterMember: true })),
+      ];
+    }
+    case "speakers": {
+      const profiles = catalog.speakers.map((item) => ({
+        id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug, `spk_${item.id}`],
+      }));
+      const fallback = HEF_2026_EDITION.speakers;
+      return [...profiles, ...fallback.filter(({ slug }) => !profiles.some(({ aliases }) => aliases.includes(slug)))
+        .filter((speaker, index, list) => list.findIndex(({ id }) => id === speaker.id) === index)
+        .map((item) => ({ id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug] }))];
+    }
+    case "sessions": {
+      const managed = (catalog.forumSessions ?? []).filter(({ editionYear }) => editionYear === HEF_2026_EDITION.year)
+        .map((session) => ({ session, speakerIds: session.speakerIds }));
+      return [...getForumSessionAssignments(section), ...managed].map(({ session, speakerIds }) => {
+        const avatar = catalog.speakers.find(({ id, slug }) => speakerIds.includes(id) || speakerIds.includes(slug))?.avatarUrl;
+        return { id: session.id, label: session.title, detail: session.timeRange, image: avatar ? { url: avatar } : undefined };
+      });
+    }
+    case "categories": {
+      const categories = (catalog.awardCategories ?? catalog.awards.flatMap((award) => award.categories))
+        .map((item) => ({ id: item.id, label: item.name }));
+      return [...categories, ...MOCK_AWARDS_DATA.categories.filter(({ id }) => !categories.some((item) => item.id === id))
+        .map((item) => ({ id: item.id, label: item.title }))];
+    }
+    default:
+      return [];
+  }
+}
+
+const catalogLinks: Record<string, { tab: string; label: string }> = {
+  news: { tab: "news", label: "Sửa bài viết" },
+  showcase: { tab: "projects", label: "Sửa dự án" },
+  partners: { tab: "organizations", label: "Sửa tên và logo của đơn vị" },
+  speakers: { tab: "speakers", label: "Sửa tên và ảnh diễn giả" },
+  sessions: { tab: "forum-sessions", label: "Sửa thông tin phiên" },
+  council: { tab: "speakers", label: "Sửa tên và ảnh thành viên" },
+  executive: { tab: "speakers", label: "Sửa tên và ảnh thành viên" },
+  categories: { tab: "award-categories", label: "Sửa hạng mục giải thưởng" },
+};
+
+const textFields = [
+  { key: "badge", label: "Dòng chữ nhỏ phía trên tiêu đề" },
+  { key: "subBadge", label: "Dòng chữ nhấn mạnh" },
+  { key: "quote", label: "Thông điệp hoặc trích dẫn" },
+  { key: "description", label: "Đoạn mô tả" },
+  { key: "note", label: "Ghi chú" },
+  { key: "imageUrl", label: "Ảnh nền" },
+  { key: "videoUrl", label: "Đường dẫn video" },
+  { key: "address", label: "Địa chỉ" },
+  { key: "hotline", label: "Số điện thoại" },
+  { key: "email", label: "Email" },
+  { key: "workingHours", label: "Giờ làm việc" },
+  { key: "consentText", label: "Dòng chữ xác nhận trước khi gửi" },
+  { key: "submitLabel", label: "Chữ trên nút gửi" },
+] as const;
+
+function EditorPanel({ title, icon: Icon, addLabel, onAdd, children }: {
+  title: string;
+  icon: LucideIcon;
+  addLabel?: string;
+  onAdd?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-muted/25 p-3 @sm:p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <Icon className="size-4" aria-hidden />
+          {title}
+        </h3>
+        {onAdd && (
+          <Button type="button" size="sm" variant="outline" onClick={onAdd}>
+            <Plus className="size-4" aria-hidden />
+            {addLabel}
+          </Button>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function ContentInput({ label, value, onChange, multiline = false }: {
+  label: string;
+  value?: string;
+  onChange: (value: string) => void;
+  multiline?: boolean;
+}) {
+  return (
+    <label className="grid min-w-0 content-start gap-1.5 text-xs font-semibold">
+      {label}
+      {multiline ? (
+        <textarea rows={3} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-input bg-card p-2 text-sm font-normal" />
+      ) : (
+        <Input value={value ?? ""} onChange={(event) => onChange(event.target.value)} className="h-10 bg-card text-sm font-normal" />
+      )}
+    </label>
+  );
+}
+
+function RemoveItem({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" size="icon" variant="ghost" className="size-9 shrink-0 text-destructive" aria-label={label} title={label} onClick={onClick}>
+      <Trash2 className="size-4" aria-hidden />
+    </Button>
+  );
+}
+
+export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }: GenericSectionFormProps) {
   const [catalog, setCatalog] = useState<MasterDataOverview | null>(null);
+  const [catalogError, setCatalogError] = useState(false);
+  const chooseArticle = pageSlug === "news" && ["featured", "featured_news"].includes(sectionKey);
+  const isSessions = sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS";
+  const catalogKey = isSessions ? "sessions" : sectionKey;
+  const catalogLink = pageSlug === "awards" && sectionKey === "council" ? undefined : catalogLinks[catalogKey];
+  const projectDirectory = pageSlug === "projects" && sectionKey === "directory";
+  const chooseAward = pageSlug === "awards" && sectionKey === "hero";
+  const newsDirectory = pageSlug === "news" && ["filter", "feed"].includes(sectionKey);
+  const usesCatalog = chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
 
   useEffect(() => {
-    let mounted = true;
-    fetch("/api/catalog")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (mounted && json?.data) {
-          setCatalog(json.data as MasterDataOverview);
-        }
+    if (!usesCatalog) return;
+    const controller = new AbortController();
+    fetch(isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Catalog unavailable");
+        return response.json();
       })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
+      .then(({ data }) => {
+        if (!data) throw new Error("Catalog unavailable");
+        setCatalog(data as MasterDataOverview);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalogError(true);
+      });
+    return () => controller.abort();
+  }, [usesCatalog, isSessions]);
 
-  // Xác định danh sách bản ghi Catalog phù hợp để chọn `ids: string[]` cho section
-  const getCatalogOptionsForKey = (hintKey: string): CatalogOption[] => {
-    if (!catalog) return [];
-    const k = hintKey.toLowerCase();
-
-    if (k.includes("news")) {
-      return catalog.news.map((n) => ({
-        id: n.id,
-        label: n.title,
-        subLabel: `${n.categoryName} • ID: ${n.id}`,
-        schemaName: "News",
-      }));
-    }
-    if (k.includes("showcase") || k.includes("project") || k.includes("мо-hình")) {
-      return catalog.projects.map((p) => ({
-        id: p.id,
-        label: p.name,
-        subLabel: `${p.location} • ${p.category} • ID: ${p.id}`,
-        schemaName: "HeritageProject",
-      }));
-    }
-    if (k.includes("partner") || k.includes("org") || k.includes("tổ chức") || k.includes("tài trợ")) {
-      return catalog.organizations.map((o) => ({
-        id: o.id,
-        label: o.name,
-        subLabel: `${o.shortName || ""} • ${o.categoryLabel} • ID: ${o.id}`,
-        schemaName: "Organization",
-      }));
-    }
-    if (k.includes("speaker") || k.includes("council") || k.includes("executive")) {
-      return catalog.speakers.map((s) => ({
-        id: s.id,
-        label: s.name,
-        subLabel: `${s.title} • ${s.organization} • ID: ${s.id}`,
-        schemaName: "Speaker",
-      }));
-    }
-    if (k.includes("categor")) {
-      const awardCats = catalog.awardCategories || catalog.awards.flatMap((a) => a.categories);
-      return awardCats.map((c) => ({
-        id: c.id,
-        label: c.name,
-        subLabel: `ID: ${c.id}`,
-        schemaName: "AwardCategory",
-      }));
-    }
-    if (k.includes("award") || k.includes("giải thưởng")) {
-      return catalog.awards.map((a) => ({
-        id: a.id,
-        label: a.name,
-        subLabel: `Năm ${a.year} • ID: ${a.id}`,
-        schemaName: "Award",
-      }));
-    }
-
-    // Tổng hợp tất cả nếu không khớp cụ thể
-    return [
-      ...catalog.projects.map((p) => ({
-        id: p.id,
-        label: `[Project] ${p.name}`,
-        subLabel: `${p.location} • ID: ${p.id}`,
-        schemaName: "HeritageProject",
-      })),
-      ...catalog.news.map((n) => ({
-        id: n.id,
-        label: `[News] ${n.title}`,
-        subLabel: `${n.categoryName} • ID: ${n.id}`,
-        schemaName: "News",
-      })),
-      ...catalog.organizations.map((o) => ({
-        id: o.id,
-        label: `[Partner] ${o.name}`,
-        subLabel: `${o.categoryLabel} • ID: ${o.id}`,
-        schemaName: "Organization",
-      })),
-      ...catalog.speakers.map((s) => ({
-        id: s.id,
-        label: `[Speaker] ${s.name}`,
-        subLabel: `${s.title} • ID: ${s.id}`,
-        schemaName: "Speaker",
-      })),
-    ];
-  };
-
-  const ids = (Array.isArray(propsData.ids) ? propsData.ids : []) as string[];
+  const ids = Array.isArray(propsData.ids) ? propsData.ids.map(String) : [];
+  const selected = (propsData as UniversalSectionProps).visibleIds;
   const actions = (Array.isArray(propsData.actions) ? propsData.actions : []) as ActionItem[];
   const stats = (Array.isArray(propsData.stats) ? propsData.stats : []) as StatItem[];
-  const cards = (Array.isArray(propsData.cards) ? propsData.cards : []) as CardItem[];
-  const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
-
-  const isPaginatedFullFeed =
-    sectionKey === "feed" || sectionKey === "directory";
-
-  const toggleIdInList = (currentIds: string[], targetId: string): string[] => {
-    if (currentIds.includes(targetId)) {
-      return currentIds.filter((id) => id !== targetId);
+  const contactFaq = pageSlug === "contact" && sectionKey === "faq";
+  const questions = (propsData as UniversalSectionProps).questions;
+  const rawCards = Array.isArray(propsData.cards)
+    ? propsData.cards as CardItem[]
+    : contactFaq
+      ? (questions ?? []).map(({ question, answer }) => ({ title: question, description: answer } as CardItem))
+      : [];
+  const cards = isSessions ? rawCards.map((card, index) => ({
+    ...card,
+    id: card.id ?? `session-${index + 1}`,
+  })) : rawCards;
+  const updateCards = (items: CardItem[]) => {
+    if (contactFaq) {
+      onChange("questions", items.map(({ title, description }) => ({ question: title, answer: description ?? "" })));
+    } else {
+      onChange("cards", items);
     }
-    return [...currentIds, targetId];
   };
+  const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
+  const fields = textFields.filter(({ key }) => {
+    if (!Object.hasOwn(propsData, key)) return false;
+    if (pageSlug === "projects" && sectionKey === "cta") return false;
+    if (pageSlug !== "about") return true;
+    if (sectionKey === "banner") return key === "badge" || key === "description";
+    return !["council", "executive", "partners"].includes(sectionKey);
+  });
+  const options = catalogChoices(catalog, projectDirectory ? "showcase" : newsDirectory ? "news" : catalogKey, pageSlug, propsData as UniversalSectionProps);
+  const preferredIds = sectionKey === "partners" ? groups.flatMap((group) => group.ids ?? []).map(String)
+    : sectionKey === "showcase" ? groups[1]?.ids?.map(String) ?? [] : [];
+  const legacyIds = preferredIds.length ? preferredIds : ids;
+  const chooseRoster = pageSlug === "about" && ["council", "executive"].includes(sectionKey);
+  const defaults = chooseRoster
+    ? options?.filter((item) => item.rosterMember || legacyIds.some((id) => id === item.id || item.aliases?.includes(id))).map(({ id }) => id) ?? []
+    : legacyIds.length && sectionKey !== "speakers"
+    ? legacyIds.flatMap((id) => {
+        const match = options?.find((option) => option.id === id || option.aliases?.includes(id));
+        return match ? [match.id] : [];
+      })
+    : options?.map(({ id }) => id) ?? [];
+  const showActionIcons = (pageSlug === "home" && ["hero", "pillars", "event", "news"].includes(sectionKey))
+    || (pageSlug === "awards" && sectionKey === "hero");
+  const categoryIcons = (propsData as UniversalSectionProps).categoryIcons ?? {};
+  const awardCategories = selected != null || ids.length > 0
+    ? options?.filter(({ id }) => (selected ?? ids).includes(id)) ?? []
+    : MOCK_AWARDS_DATA.categories.map((item) => ({ id: item.id, label: item.title }));
+  const showCardIcons = pageSlug === "home" && ["pillars", "cta"].includes(sectionKey)
+    || pageSlug === "about" && sectionKey === "vision";
+  const catalogHeading = sectionKey === "council" || sectionKey === "executive"
+    ? "Chọn thành viên hiển thị"
+    : sectionKey === "showcase" ? "Chọn dự án hiển thị" : "Chọn nội dung hiển thị";
+  const visibility = <CatalogVisibility options={options} selected={selected} defaults={defaults} error={catalogError} onChange={(value) => onChange("visibleIds", value)} />;
 
-  const catalogOptions = getCatalogOptionsForKey(sectionKey);
+  if (chooseArticle) {
+    const currentId = typeof propsData.id === "string" ? propsData.id : ids[0] ?? "";
+    const sideOptions = options?.filter(({ id, aliases }) => id !== currentId && !aliases?.includes(currentId));
+    return (
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold">Bài viết hiển thị nổi bật</h3>
+        {catalogError ? <p role="alert" className="text-sm text-muted-foreground">Chưa tải được danh sách bài viết. Thử tải lại trang.</p>
+          : <CatalogChoices options={options} ids={currentId ? [currentId] : []} label="Bài viết nổi bật" single onChange={([id]) => onChange("id", id)} />}
+        <div className="space-y-2 border-t border-border pt-3">
+          <h3 className="text-sm font-semibold">Bài viết bên cạnh tin nổi bật</h3>
+          <CatalogVisibility options={sideOptions} selected={selected} defaults={sideOptions?.slice(0, 5).map(({ id }) => id) ?? []}
+            error={catalogError} onChange={(value) => onChange("visibleIds", value)} />
+        </div>
+        <Link className="inline-block text-sm font-medium text-primary underline" href="/admin/data?tab=news">Sửa nội dung bài viết trong Danh mục</Link>
+      </div>
+    );
+  }
+
+  if (projectDirectory) {
+    return (
+      <div className="space-y-3 text-sm">
+        <h3 className="font-semibold">Dự án hiển thị trong danh sách</h3>
+        {visibility}
+        <Link className="inline-block font-medium text-primary underline" href="/admin/data?tab=projects">Quản lý dự án trong Danh mục</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
+      {chooseAward && (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/25 p-3">
+          <label className="grid gap-1 text-sm font-semibold">
+            Kỳ giải thưởng hiển thị
+            <select
+              className="h-10 rounded-lg border border-input bg-card px-2 font-normal"
+              value={(propsData as UniversalSectionProps).awardId ?? ""}
+              disabled={!catalog}
+              onChange={(event) => onChange("awardId", event.target.value || null)}
+            >
+              <option value="">Dùng tiêu đề và nội dung của trang</option>
+              {catalog?.awards.map(({ id, name, year }) => <option key={id} value={id}>{year} · {name}</option>)}
+            </select>
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Khi chọn một kỳ, trang lấy tên, chủ đề và quy chế của kỳ đó.
+          </p>
+          <Link className="text-xs font-medium text-primary underline" href="/admin/data?tab=awards">Quản lý kỳ giải thưởng</Link>
+        </div>
+      )}
       {(sectionKey === "criteria" || sectionKey === "AWARDS_CRITERIA" || sectionKey === "AWARDS_RULES") && (
         <div className="space-y-2 rounded-xl border border-border p-4">
           <label className="block space-y-1 text-sm">
-            <span>Đường dẫn PDF quy chế</span>
+            <span>Đường dẫn đến tệp quy chế</span>
             <Input
               value={(propsData.action as ActionItem | undefined)?.href || ""}
               onChange={(event) =>
@@ -180,603 +443,206 @@ export function GenericSectionForm({
           </label>
         </div>
       )}
-      {(sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS") && (
+      {fields.length > 0 && (
+        <EditorPanel title="Chữ và hình ảnh" icon={FileText}>
+          <div className="grid items-start gap-3 @sm:grid-cols-2">
+            {fields.map(({ key, label }) => {
+              const multiline = key === "description" || key === "consentText";
+              const fullWidth = multiline || ["imageUrl", "videoUrl", "quote", "address"].includes(key);
+              const value = String(propsData[key] ?? "");
+              return (
+                <div key={key} className={fullWidth ? "@sm:col-span-2" : undefined}>
+                  {key === "imageUrl" ? (
+                    <ImageField label={label} value={value} onChange={(value) => onChange(key, value)} />
+                  ) : (
+                    <ContentInput label={label} value={value} multiline={multiline} onChange={(value) => onChange(key, value)} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </EditorPanel>
+      )}
+
+      {catalogLink && (
+        <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <Database className="size-4" aria-hidden />
+            {catalogHeading}
+          </h3>
+          {visibility}
+          <Link className="text-xs font-medium text-primary underline" href={`/admin/data?tab=${catalogLink.tab}`}>
+            {catalogLink.label} trong Danh mục
+          </Link>
+        </div>
+      )}
+      {pageSlug === "home" && sectionKey === "showcase" && (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+          <h3 className="text-sm font-semibold">Hạng mục giải thưởng hiển thị ở Trang chủ</h3>
+          <CatalogVisibility options={catalogChoices(catalog, "categories", pageSlug, {})}
+            selected={(propsData as UniversalSectionProps).awardVisibleIds}
+            defaults={MOCK_AWARDS_DATA.categories.map(({ id }) => id)}
+            error={catalogError} onChange={(value) => onChange("awardVisibleIds", value)} />
+        </div>
+      )}
+      {isSessions && (
         <ForumSessionAssignmentsForm
           section={propsData as UniversalSectionProps}
           catalog={catalog?.speakers ?? []}
           onChange={onChange}
         />
       )}
-      {/* 1. NHÓM TRƯỜNG VĂN BẢN CHUNG (UNIVERSAL SCALAR PROPS) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#DFD8C8] text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-          <FileText className="w-4 h-4 text-[#C29B57]" />
-          <span>1. Thuộc Tính Chung Của Section (Universal Props)</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Nhãn chính (<code className="text-[#0D4838]">badge</code>)
-            </label>
-            <Input
-              value={String(propsData.badge || "")}
-              onChange={(e) => onChange("badge", e.target.value)}
-              placeholder="Nhãn định danh khối..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
+      {newsDirectory && (
+        <div className="space-y-3 rounded-xl border border-border bg-muted/25 p-3">
+          <h3 className="text-sm font-semibold">Bài viết hiển thị trong danh sách có bộ lọc</h3>
+          {visibility}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-primary underline">
+            <Link href="/admin/data?tab=news">Quản lý bài viết trong Danh mục</Link>
+            <Link href="/admin/data?tab=news-categories">Sửa tên chuyên mục</Link>
           </div>
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Nhãn phụ (<code className="text-[#0D4838]">subBadge</code>)
-            </label>
-            <Input
-              value={String(propsData.subBadge || "")}
-              onChange={(e) => onChange("subBadge", e.target.value)}
-              placeholder="Nhãn phụ / trạng thái..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Tiêu đề chính (<code className="text-[#0D4838]">title</code>)
-            </label>
-            <Input
-              value={String(propsData.title || "")}
-              onChange={(e) => onChange("title", e.target.value)}
-              placeholder="Tiêu đề hiển thị..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Tiêu đề phụ (<code className="text-[#0D4838]">subtitle</code>)
-            </label>
-            <Input
-              value={String(propsData.subtitle || "")}
-              onChange={(e) => onChange("subtitle", e.target.value)}
-              placeholder="Tiêu đề phụ..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-            Thông điệp / Trích dẫn (<code className="text-[#0D4838]">quote</code>)
-          </label>
-          <Input
-            value={String(propsData.quote || "")}
-            onChange={(e) => onChange("quote", e.target.value)}
-            placeholder="Di sản kiến tạo giá trị – Phát triển hướng tương lai"
-            className="h-8 text-xs bg-white rounded-xs"
-          />
-        </div>
-
-        <div>
-          <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-            Mô tả (<code className="text-[#0D4838]">description</code>)
-          </label>
-          <textarea
-            rows={2}
-            value={String(propsData.description || "")}
-            onChange={(e) => onChange("description", e.target.value)}
-            placeholder="Nội dung mô tả khối..."
-            className="w-full text-xs p-2 rounded-xs border border-[#DFD8C8] bg-white"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Ghi chú (<code className="text-[#0D4838]">note</code>)
-            </label>
-            <Input
-              value={String(propsData.note || "")}
-              onChange={(e) => onChange("note", e.target.value)}
-              placeholder="Ghi chú chân trang / số lượng..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Ảnh (<code className="text-[#0D4838]">imageUrl</code>)
-            </label>
-            <Input
-              value={String(propsData.imageUrl || "")}
-              onChange={(e) => onChange("imageUrl", e.target.value)}
-              placeholder="https://..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Video (<code className="text-[#0D4838]">videoUrl</code>)
-            </label>
-            <Input
-              value={String(propsData.videoUrl || "")}
-              onChange={(e) => onChange("videoUrl", e.target.value)}
-              placeholder="https://..."
-              className="h-8 text-xs bg-white rounded-xs"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 2. LIÊN KẾT MẢNG ID TỪ SCHEMA DANH MỤC (`ids: string[]`) HOẶC API PHÂN TRANG */}
-      {isPaginatedFullFeed ? (
-        <div className="bg-emerald-50/70 p-4 rounded-xs border border-emerald-300 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-            <Info className="w-4 h-4 text-[#0D4838]" />
-            <span>Chế Độ Tự Động Gọi API Phân Trang Toàn Danh Mục</span>
-          </div>
-          <p className="text-xs text-[#132A24] leading-relaxed">
-            Khối <strong>{sectionKey}</strong> hiển thị toàn bộ danh sách có phân trang nên{" "}
-            <strong>không lưu mảng <code>ids</code></strong> trong <code>Page.props</code>. Giao diện
-            tự động gọi API phân trang (<code>/api/news?page=1&amp;limit=9</code> hoặc{" "}
-            <code>/api/projects?page=1&amp;limit=12</code>).
-          </p>
-        </div>
-      ) : (
-        <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-              <Database className="w-4 h-4 text-[#C29B57]" />
-              <span>
-                2. Mảng ID Tham Chiếu Schema Danh Mục (<code className="lowercase">ids</code>:{" "}
-                {ids.length} mục đã chọn)
-              </span>
-            </div>
-          </div>
-
-          <p className="text-[11px] text-[#5A6B63]">
-            Chỉ lưu mảng <code>ids: string[]</code> của các bản ghi chọn lọc từ Schema tương ứng
-            (News, HeritageProject, Organization, Speaker, Award). Khi hiển thị giao diện sẽ lấy đúng
-            các ID này theo thứ tự.
-          </p>
-
-          {/* Input chỉnh nhanh chuỗi ID cách nhau bằng dấu phẩy */}
-          <div>
-            <label className="text-[11px] font-bold text-[#132A24] block mb-1">
-              Danh sách ID đang lưu (ngăn cách bởi dấu phẩy):
-            </label>
-            <Input
-              value={ids.join(", ")}
-              onChange={(e) => {
-                const parsed = e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean);
-                onChange("ids", parsed);
-              }}
-              placeholder="Ví dụ: her_1, her_3, her_4 hoặc news_feat_1, news_lat_1..."
-              className="h-8 text-xs font-mono bg-white rounded-xs"
-            />
-          </div>
-
-          {/* Danh sách click chọn trực tiếp từ Catalog */}
-          {catalogOptions.length > 0 && (
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              <span className="text-[11px] font-bold text-[#5A6B63] block">
-                Bấm để chọn / bỏ chọn bản ghi từ CSDL:
-              </span>
-              {catalogOptions.map((opt) => {
-                const isSelected = ids.includes(opt.id);
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => onChange("ids", toggleIdInList(ids, opt.id))}
-                    className={`w-full flex items-center justify-between p-2 text-left rounded-xs border text-xs transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-[#0D4838]/10 border-[#0D4838] text-[#132A24]"
-                        : "bg-white border-[#DFD8C8] text-[#5A6B63] hover:border-[#0D4838]"
-                    }`}
-                  >
-                    <div className="min-w-0 pr-2">
-                      <div className="font-bold text-xs truncate">{opt.label}</div>
-                      <div className="text-[10px] opacity-80 truncate">{opt.subLabel}</div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#EFECE1] border border-[#DFD8C8] rounded-xs">
-                        {opt.schemaName}
-                      </span>
-                      <span
-                        className={`w-4 h-4 flex items-center justify-center rounded-xs border ${
-                          isSelected
-                            ? "bg-[#0D4838] border-[#0D4838] text-white"
-                            : "border-[#DFD8C8] bg-white"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3" />}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       )}
 
-      {/* 3. MẢNG NÚT BẤM ĐIỀU HƯỚNG (`actions: ActionItem[]`) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-            <Link2 className="w-4 h-4 text-[#C29B57]" />
-            <span>3. Mảng Nút Hành Động (actions: {actions.length})</span>
+      {pageSlug === "home" && sectionKey === "hero" && (
+        <IconPicker label="Biểu tượng đầu trang" value={String(propsData.icon ?? "")} onChange={(icon) => onChange("icon", icon)} />
+      )}
+      {pageSlug === "awards" && sectionKey === "categories" && awardCategories.length > 0 && (
+        <EditorPanel title="Biểu tượng hạng mục" icon={LayoutGrid}>
+          <div className="grid gap-2 @lg:grid-cols-2">
+            {awardCategories.map(({ id, label }) => (
+              <IconPicker key={id} label={label} value={categoryIcons[id]} onChange={(icon) => onChange("categoryIcons", { ...categoryIcons, [id]: icon })} />
+            ))}
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              onChange("actions", [...actions, { label: "Tìm hiểu thêm", href: "/" }])
-            }
-            className="h-7 text-[11px] rounded-xs border-[#0D4838] text-[#0D4838] cursor-pointer"
-          >
-            <Plus className="w-3 h-3 mr-1" />
-            Thêm nút
-          </Button>
-        </div>
+        </EditorPanel>
+      )}
 
-        {actions.map((act, idx) => (
-          <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-            <Input
-              value={act.label || ""}
-              onChange={(e) => {
-                const next = [...actions];
-                next[idx] = { ...next[idx], label: e.target.value };
-                onChange("actions", next);
-              }}
-              placeholder="Nhãn nút (label)"
-              className="col-span-5 h-8 text-xs bg-white rounded-xs"
-            />
-            <Input
-              value={act.href || ""}
-              onChange={(e) => {
-                const next = [...actions];
-                next[idx] = { ...next[idx], href: e.target.value };
-                onChange("actions", next);
-              }}
-              placeholder="Đường dẫn (href)"
-              className="col-span-6 h-8 text-xs bg-white rounded-xs"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                onChange(
-                  "actions",
-                  actions.filter((_, i) => i !== idx)
-                )
-              }
-              className="col-span-1 h-8 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-xs cursor-pointer"
-              title="Xóa nút"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* 4. MẢNG CHỈ SỐ THỐNG KÊ (`stats: StatItem[]`) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-            <BarChart3 className="w-4 h-4 text-[#C29B57]" />
-            <span>4. Mảng Chỉ Số / Thông Tin (stats: {stats.length})</span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              onChange("stats", [...stats, { value: "100+", label: "Chỉ số mới" }])
-            }
-            className="h-7 text-[11px] rounded-xs border-[#0D4838] text-[#0D4838] cursor-pointer"
-          >
-            <Plus className="w-3 h-3 mr-1" />
-            Thêm chỉ số
-          </Button>
-        </div>
-
-        {stats.map((st, idx) => (
-          <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-            <Input
-              value={st.value || ""}
-              onChange={(e) => {
-                const next = [...stats];
-                next[idx] = { ...next[idx], value: e.target.value };
-                onChange("stats", next);
-              }}
-              placeholder="Giá trị (value)"
-              className="col-span-5 h-8 text-xs bg-white rounded-xs"
-            />
-            <Input
-              value={st.label || ""}
-              onChange={(e) => {
-                const next = [...stats];
-                next[idx] = { ...next[idx], label: e.target.value };
-                onChange("stats", next);
-              }}
-              placeholder="Nhãn (label)"
-              className="col-span-6 h-8 text-xs bg-white rounded-xs"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                onChange(
-                  "stats",
-                  stats.filter((_, i) => i !== idx)
-                )
-              }
-              className="col-span-1 h-8 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-xs cursor-pointer"
-              title="Xóa chỉ số"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* 5. MẢNG THẺ NỘI DUNG TÙY BIẾN (`cards: CardItem[]`) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-            <LayoutGrid className="w-4 h-4 text-[#C29B57]" />
-            <span>5. Mảng Thẻ Nội Dung (cards: {cards.length} thẻ)</span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              onChange("cards", [
-                ...cards,
-                {
-                  badge: `THẺ 0${cards.length + 1}`,
-                  title: "Tiêu đề thẻ mới",
-                  subtitle: "",
-                  description: "Mô tả nội dung chi tiết của thẻ...",
-                },
-              ])
-            }
-            className="h-7 text-[11px] rounded-xs border-[#0D4838] text-[#0D4838] cursor-pointer"
-          >
-            <Plus className="w-3 h-3 mr-1" />
-            Thêm thẻ (Card)
-          </Button>
-        </div>
-
-        <div className="space-y-2.5">
-          {cards.map((card, idx) => (
-            <div
-              key={idx}
-              className="p-3 bg-white rounded-xs border border-[#DFD8C8] space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#0D4838]">
-                  Card #{idx + 1}: {card.title || card.badge || "Thẻ nội dung"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChange(
-                      "cards",
-                      cards.filter((_, i) => i !== idx)
-                    )
-                  }
-                  className="text-xs text-red-600 hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  Xóa thẻ
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Input
-                  value={card.badge || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], badge: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Nhãn (badge)"
-                  className="h-8 text-xs rounded-xs"
-                />
-                <Input
-                  value={card.title || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], title: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Tiêu đề (title)"
-                  className="h-8 text-xs rounded-xs"
-                />
-                <Input
-                  value={card.subtitle || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], subtitle: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Tiêu đề phụ (subtitle)"
-                  className="h-8 text-xs rounded-xs"
-                />
-              </div>
-
-              <textarea
-                rows={2}
-                value={card.description || ""}
-                onChange={(e) => {
-                  const next = [...cards];
-                  next[idx] = { ...next[idx], description: e.target.value };
-                  onChange("cards", next);
-                }}
-                placeholder="Mô tả thẻ (description)..."
-                className="w-full text-xs p-2 rounded-xs border border-[#DFD8C8]"
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Input
-                  value={card.note || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], note: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Ghi chú (note)"
-                  className="h-8 text-xs rounded-xs"
-                />
-                <Input
-                  value={card.actionLabel || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], actionLabel: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Nhãn nút (actionLabel)"
-                  className="h-8 text-xs rounded-xs"
-                />
-                <Input
-                  value={card.href || ""}
-                  onChange={(e) => {
-                    const next = [...cards];
-                    next[idx] = { ...next[idx], href: e.target.value };
-                    onChange("cards", next);
-                  }}
-                  placeholder="Liên kết (href)"
-                  className="h-8 text-xs rounded-xs"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 6. MẢNG NHÓM CON (`groups: GroupItem[]`) - HỖ TRỢ CẢ `ids` VÀ `cards` BÊN TRONG GROUP */}
-      {groups.length > 0 && (
-        <div className="bg-[#FDFBF7] p-4 rounded-xs border border-[#DFD8C8] space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#DFD8C8]">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-              <Layers className="w-4 h-4 text-[#C29B57]" />
-              <span>6. Các Nhóm Con Trong Section (groups: {groups.length})</span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {groups.map((grp, gIdx) => {
-              const grpIds = Array.isArray(grp.ids) ? grp.ids : [];
-              const grpOptions = getCatalogOptionsForKey(
-                `${sectionKey} ${grp.title || ""} ${grp.badge || ""}`
-              );
-
-              return (
-                <div
-                  key={gIdx}
-                  className="p-3 bg-white rounded-xs border border-[#DFD8C8] space-y-2.5"
-                >
-                  <div className="text-xs font-bold text-[#0D4838]">
-                    Nhóm #{gIdx + 1}: {grp.title || grp.badge || `Group ${gIdx + 1}`}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <Input
-                      value={grp.badge || ""}
-                      onChange={(e) => {
-                        const next = [...groups];
-                        next[gIdx] = { ...next[gIdx], badge: e.target.value };
-                        onChange("groups", next);
-                      }}
-                      placeholder="Nhãn nhóm (badge)"
-                      className="h-8 text-xs rounded-xs"
-                    />
-                    <Input
-                      value={grp.title || ""}
-                      onChange={(e) => {
-                        const next = [...groups];
-                        next[gIdx] = { ...next[gIdx], title: e.target.value };
-                        onChange("groups", next);
-                      }}
-                      placeholder="Tiêu đề nhóm (title)"
-                      className="h-8 text-xs rounded-xs"
-                    />
-                  </div>
-
-                  {grp.description !== undefined && (
-                    <textarea
-                      rows={2}
-                      value={grp.description || ""}
-                      onChange={(e) => {
-                        const next = [...groups];
-                        next[gIdx] = { ...next[gIdx], description: e.target.value };
-                        onChange("groups", next);
-                      }}
-                      placeholder="Mô tả nhóm..."
-                      className="w-full text-xs p-2 rounded-xs border border-[#DFD8C8]"
-                    />
-                  )}
-
-                  {/* Mảng `ids` bên trong từng Group (ví dụ showcase.groups[1].ids hoặc partners.groups[].ids) */}
-                  {(grp.ids !== undefined || sectionKey === "showcase" || sectionKey === "partners") && (
-                    <div className="p-2.5 bg-[#FAF7F2] rounded-xs border border-[#DFD8C8] space-y-2">
-                      <label className="text-[11px] font-bold text-[#0D4838] block">
-                        Mảng ID tham chiếu của nhóm này (<code>groups[{gIdx}].ids</code> -{" "}
-                        {grpIds.length} mục):
-                      </label>
-                      <Input
-                        value={grpIds.join(", ")}
-                        onChange={(e) => {
-                          const parsed = e.target.value
-                            .split(",")
-                            .map((s) => s.trim())
-                            .filter(Boolean);
-                          const next = [...groups];
-                          next[gIdx] = { ...next[gIdx], ids: parsed };
-                          onChange("groups", next);
-                        }}
-                        placeholder="Nhập các ID cách nhau bằng dấu phẩy..."
-                        className="h-8 text-xs font-mono bg-white rounded-xs"
-                      />
-                      {grpOptions.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {grpOptions.map((opt) => {
-                            const active = grpIds.includes(opt.id);
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => {
-                                  const next = [...groups];
-                                  next[gIdx] = {
-                                    ...next[gIdx],
-                                    ids: toggleIdInList(grpIds.map(String), opt.id),
-                                  };
-                                  onChange("groups", next);
-                                }}
-                                className={`px-2 py-1 text-[10px] font-bold rounded-xs border cursor-pointer transition-colors ${
-                                  active
-                                    ? "bg-[#0D4838] text-white border-[#0D4838]"
-                                    : "bg-white text-[#5A6B63] border-[#DFD8C8] hover:border-[#0D4838]"
-                                }`}
-                              >
-                                {opt.label} ({opt.id})
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
+      {Array.isArray(propsData.actions) && (
+        <EditorPanel title="Nút bấm" icon={Link2} addLabel="Thêm nút" onAdd={() => onChange("actions", [...actions, { label: "Tìm hiểu thêm", href: "/" }])}>
+          {actions.map((action, index) => {
+            const update = (patch: Partial<ActionItem>) => onChange("actions", actions.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <div key={index} className="space-y-3 rounded-lg border border-border bg-card p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 text-sm font-semibold text-primary">{action.label || "Nút bấm"}</p>
+                  <RemoveItem label="Xóa nút" onClick={() => onChange("actions", actions.filter((_, position) => position !== index))} />
                 </div>
-              );
-            })}
-          </div>
-        </div>
+                <div className="grid gap-3 @sm:grid-cols-2">
+                  <ContentInput label="Chữ trên nút" value={action.label} onChange={(label) => update({ label })} />
+                  <ContentInput label="Đường dẫn khi bấm nút" value={action.href} onChange={(href) => update({ href })} />
+                </div>
+                {showActionIcons && <IconPicker label="Biểu tượng nút bấm" value={action.icon} onChange={(icon) => update({ icon })} />}
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {Array.isArray(propsData.stats) && (
+        <EditorPanel title="Số liệu và thông tin" icon={BarChart3} addLabel="Thêm chỉ số" onAdd={() => onChange("stats", [...stats, { value: "100+", label: "Chỉ số mới" }])}>
+          {stats.map((stat, index) => {
+            const update = (patch: Partial<StatItem>) => onChange("stats", stats.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <div key={index} className="grid grid-cols-[6.25rem_minmax(0,1fr)_auto] items-end gap-2 @sm:gap-3">
+                <ContentInput label="Số liệu" value={stat.value} onChange={(value) => update({ value })} />
+                <ContentInput label="Tên số liệu" value={stat.label} onChange={(label) => update({ label })} />
+                <RemoveItem label="Xóa chỉ số" onClick={() => onChange("stats", stats.filter((_, position) => position !== index))} />
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {(Array.isArray(propsData.cards) || contactFaq) && (
+        <EditorPanel title="Các ô nội dung" icon={LayoutGrid} addLabel="Thêm ô nội dung" onAdd={() => updateCards([...cards, {
+          ...(isSessions ? { id: `session-${crypto.randomUUID()}` } : {}),
+          badge: `THẺ 0${cards.length + 1}`, title: "Tiêu đề thẻ mới", subtitle: "", description: "Mô tả nội dung chi tiết của thẻ...",
+        }])}>
+          {cards.map((card, index) => {
+            const hasImage = (pageSlug === "home" && sectionKey === "pillars") || Object.hasOwn(card, "imageUrl");
+            const update = (patch: Partial<CardItem>) => updateCards(cards.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <details key={index} open={index === 0} className="group rounded-lg border border-border bg-card">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-2.5 text-sm font-semibold text-primary marker:content-none">
+                  {card.imageUrl ? <ContentThumbnail url={card.imageUrl} className="h-10 w-14" sizes="56px" /> : card.icon && (
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                      <HefIcon name={card.icon} size="sm" aria-hidden />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">{card.title || card.badge || "Ô nội dung"}</span>
+                  <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="space-y-3 border-t border-border p-3">
+                  <div className="grid items-start gap-3 @sm:grid-cols-2">
+                    <ContentInput label="Tiêu đề" value={card.title} onChange={(title) => update({ title })} />
+                    <ContentInput label="Dòng chữ nhỏ" value={card.badge} onChange={(badge) => update({ badge })} />
+                    <ContentInput label={isSessions ? "Giờ và ngày" : "Dòng chữ dưới tiêu đề"} value={card.subtitle} onChange={(subtitle) => update({ subtitle })} />
+                    {isSessions && <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => update({ subBadge })} />}
+                    <ContentInput label="Ghi chú" value={card.note} onChange={(note) => update({ note })} />
+                  </div>
+                  <ContentInput label="Mô tả" value={card.description} multiline onChange={(description) => update({ description })} />
+                  <div className="grid items-start gap-3 @sm:grid-cols-2">
+                    <ContentInput label="Chữ trên nút" value={card.actionLabel} onChange={(actionLabel) => update({ actionLabel })} />
+                    <ContentInput label="Đường dẫn khi bấm nút" value={card.href} onChange={(href) => update({ href })} />
+                  </div>
+                  {showCardIcons && <IconPicker value={card.icon} onChange={(icon) => update({ icon })} />}
+                  {hasImage && <ImageField label="Ảnh minh họa" value={card.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
+                  <div className="flex justify-end">
+                    <RemoveItem label="Xóa ô nội dung" onClick={() => updateCards(cards.filter((_, position) => position !== index))} />
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {groups.length > 0 && (
+        <EditorPanel title="Các nhóm trong phần này" icon={Layers}>
+          {groups.map((group, index) => {
+            const update = (patch: Partial<GroupItem>) => onChange("groups", groups.map((item, position) => position === index ? { ...item, ...patch } : item));
+
+            return (
+              <div key={index} className="space-y-3 rounded-lg border border-border bg-card p-3">
+                <div className="flex items-center gap-3">
+                  {group.imageUrl && <ContentThumbnail url={group.imageUrl} className="h-10 w-14" sizes="56px" />}
+                  <p className="text-sm font-semibold text-primary">{group.title || group.badge || "Nhóm nội dung"}</p>
+                </div>
+                <div className="grid gap-3 @sm:grid-cols-2">
+                  <ContentInput label="Tên nhóm" value={group.title} onChange={(title) => update({ title })} />
+                  <ContentInput label="Dòng chữ nhỏ của nhóm" value={group.badge} onChange={(badge) => update({ badge })} />
+                </div>
+                {group.description !== undefined && <ContentInput label="Mô tả nhóm" value={group.description} multiline onChange={(description) => update({ description })} />}
+                {Object.hasOwn(group, "imageUrl") && <ImageField label="Ảnh minh họa" value={group.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
+                {pageSlug === "forum" && sectionKey === "timeline" && (
+                  <div className="space-y-2">
+                    {(group.cards ?? []).map((card, position) => {
+                      const updateSlot = (patch: Partial<CardItem>) => update({
+                        cards: group.cards?.map((item, slot) => slot === position ? { ...item, ...patch } : item),
+                      });
+                      return (
+                        <div key={position} className="grid gap-2 rounded-lg border border-border p-3 @sm:grid-cols-2">
+                          <ContentInput label="Hoạt động" value={card.title} onChange={(title) => updateSlot({ title })} />
+                          <ContentInput label="Giờ diễn ra" value={card.subtitle} onChange={(subtitle) => updateSlot({ subtitle })} />
+                          <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => updateSlot({ subBadge })} />
+                          <ContentInput label="Người phụ trách" value={card.note} onChange={(note) => updateSlot({ note })} />
+                          <RemoveItem label="Xóa hoạt động" onClick={() => update({ cards: group.cards?.filter((_, slot) => slot !== position) })} />
+                        </div>
+                      );
+                    })}
+                    <Button type="button" size="sm" variant="outline" onClick={() => update({ cards: [...(group.cards ?? []), { title: "", subtitle: "" }] })}>
+                      Thêm hoạt động
+                    </Button>
+                  </div>
+                )}
+                {pageSlug === "home" && sectionKey === "showcase" && group.actions?.map((action, position) => (
+                  <IconPicker key={position} label={`Biểu tượng nút ${action.label}`} value={action.icon} onChange={(icon) => update({
+                    actions: group.actions?.map((item, current) => current === position ? { ...item, icon } : item),
+                  })} />
+                ))}
+              </div>
+            );
+          })}
+        </EditorPanel>
       )}
     </div>
   );

@@ -112,11 +112,11 @@ export interface VisionMission {
  */
 export interface AboutPageData {
   visionMission: VisionMission;
-  president: Person;
+  president?: Person;
   vicePresidents: Person[];
   councilMembers: Person[];
   scientificAdvisors: Person[];
-  executiveHead: Person;
+  executiveHead?: Person;
   executiveAdvisor?: Person;
   executiveDeputies: Person[];
   executiveDepartments: ExecutiveDepartment[];

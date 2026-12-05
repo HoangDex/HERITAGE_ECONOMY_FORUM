@@ -3,6 +3,7 @@
  * Quản lý bảng `project_categories` (chỉ gồm 2 trường: `id` và `name`).
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { masterDataService } from "@/features/pages/services/master-data.service";
@@ -23,6 +24,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const validation = createCategorySchema.safeParse(body);

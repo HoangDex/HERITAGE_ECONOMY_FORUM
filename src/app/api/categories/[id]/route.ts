@@ -3,6 +3,7 @@
  * Cho phép Xem / Sửa (`name`) / Xóa một Category theo `id`.
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { masterDataService } from "@/features/pages/services/master-data.service";
@@ -57,14 +58,23 @@ async function handleUpdate(request: NextRequest, context: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   return handleUpdate(request, context);
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   return handleUpdate(request, context);
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const deleted = await masterDataService.deleteCategory(id);

@@ -56,7 +56,7 @@ export function SpeakerDetailDialog({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FDFBF7] border border-[#C29B57]/50 shadow-2xl rounded-2xl overflow-hidden p-0"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-brand-soft border border-hef-gold/50 shadow-2xl rounded-2xl overflow-hidden p-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Nút đóng */}
@@ -64,7 +64,7 @@ export function SpeakerDetailDialog({
           onClick={onClose}
           type="button"
           aria-label={translateLabel("Đóng cửa sổ")}
-          className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/80 hover:bg-white text-[#132A24] border border-[#dfd7c8] shadow-xs transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-20 p-2 rounded-full bg-card/80 hover:bg-card text-foreground border border-brand-divider shadow-xs transition-colors cursor-pointer"
         >
           <HefIcon name="X" size="sm" aria-hidden="true" />
         </button>
@@ -72,12 +72,13 @@ export function SpeakerDetailDialog({
         {/* Nội dung hồ sơ diễn giả */}
         <div className="flex flex-col sm:flex-row">
           {/* Cột ảnh chân dung 4:5 */}
-          <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden bg-[#0D4838]/10 sm:h-auto sm:min-h-64 sm:w-52">
+          <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden bg-hef-jade/10 sm:h-auto sm:min-h-64 sm:w-52">
             {speaker.avatarUrl ? (
               <Image
                 src={speaker.avatarUrl}
                 alt={portraitAlt(speaker.name)}
                 fill
+                unoptimized
                 className="object-cover object-top"
                 sizes="(max-width: 640px) 100vw, 208px"
               />
@@ -86,7 +87,7 @@ export function SpeakerDetailDialog({
             )}
             {speaker.degree && (
               <div className="absolute top-3 left-3">
-                <Badge className="bg-[#0D4838] text-white font-bold text-xs px-2.5 py-0.5 shadow-sm">
+                <Badge className="bg-hef-jade text-primary-foreground font-bold text-xs px-2.5 py-0.5 shadow-sm">
                   <TranslatedText>{speaker.degree}</TranslatedText>
                 </Badge>
               </div>
@@ -98,14 +99,14 @@ export function SpeakerDetailDialog({
             <div>
               <h3
                 id="speaker-dialog-title"
-                className="text-xl sm:text-2xl font-serif font-bold text-[#0D4838] leading-tight"
+                className="text-xl sm:text-2xl font-serif font-bold text-brand-primary-text leading-tight"
               >
                 {personName(speaker.name)}
               </h3>
-              <p className="text-xs sm:text-sm font-semibold text-[#132A24] mt-0.5">
+              <p className="text-xs sm:text-sm font-semibold text-foreground mt-0.5">
                 <TranslatedText>{speaker.title}</TranslatedText>
               </p>
-              <div className="flex items-center gap-1.5 text-xs text-[#5c554b] mt-1">
+              <div className="flex items-center gap-1.5 text-xs text-brand-subtle-text mt-1">
                 <HefIcon name="Building" size="xs" variant="gold" aria-hidden="true" />
                 <span className="line-clamp-2">
                   <TranslatedText>{speaker.organization}</TranslatedText>
@@ -114,8 +115,8 @@ export function SpeakerDetailDialog({
             </div>
 
             {/* Phiên tham gia */}
-            <div className="space-y-2 rounded-xl border border-[#dfd7c8] bg-white p-3">
-              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[#0D4838]">
+            <div className="space-y-2 rounded-xl border border-brand-divider bg-card p-3">
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-brand-primary-text">
                 <HefIcon name="Calendar" size="xs" variant="gold" aria-hidden="true" />
                 <UiText>Phiên tham gia</UiText>
               </h4>
@@ -126,7 +127,7 @@ export function SpeakerDetailDialog({
                       <ForumSessionLink
                         sessionId={session.id}
                         onFollow={onClose}
-                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-[#F7F5EE] px-2.5 py-2 text-xs text-[#0D4838] hover:underline"
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-background px-2.5 py-2 text-xs text-brand-primary-text hover:underline"
                       >
                         <span>
                           <strong>
@@ -145,7 +146,7 @@ export function SpeakerDetailDialog({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-[#5c554b]">
+                <p className="text-xs text-brand-subtle-text">
                   <UiText>Chưa được phân công phiên</UiText>
                 </p>
               )}
@@ -153,14 +154,14 @@ export function SpeakerDetailDialog({
 
             {/* Chủ đề và tóm tắt bài nói */}
             {speaker.topicSummary && (
-              <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-[#dfd7c8]">
-                <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-[#0D4838]">
+              <div className="space-y-1.5 p-3.5 bg-card rounded-xl border border-brand-divider">
+                <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-brand-primary-text">
                   <HefIcon name="MessageSquareQuote" size="sm" variant="gold" aria-hidden="true" />
                   <span>
                     <UiText>Chủ đề tham luận</UiText>
                   </span>
                 </div>
-                <p className="text-xs text-[#132A24] font-medium leading-relaxed italic">
+                <p className="text-xs text-foreground font-medium leading-relaxed italic">
                   “<TranslatedText>{speaker.topicSummary}</TranslatedText>”
                 </p>
               </div>
@@ -169,22 +170,22 @@ export function SpeakerDetailDialog({
             {/* Tiểu sử tóm tắt */}
             {speaker.bio && (
               <div className="space-y-1">
-                <h4 className="text-[11px] font-mono uppercase font-bold tracking-wider text-[#736a5c]">
+                <h4 className="text-[11px] font-mono uppercase font-bold tracking-wider text-brand-caption">
                   <UiText>Tiểu sử & Kinh nghiệm</UiText>
                 </h4>
-                <p className="text-xs text-[#4A5E57] leading-relaxed line-clamp-3">
+                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
                   <TranslatedText>{speaker.bio}</TranslatedText>
                 </p>
               </div>
             )}
 
             {/* Điều hướng xem hồ sơ chi tiết */}
-            <div className="flex justify-end border-t border-[#dfd7c8] pt-2">
+            <div className="flex justify-end border-t border-brand-divider pt-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={onClose}
-                className="border-[#dfd7c8] hover:bg-[#eae5d9] text-xs h-8 px-3 cursor-pointer"
+                className="border-brand-divider hover:bg-muted text-xs h-8 px-3 cursor-pointer"
               >
                 <UiText>Đóng</UiText>
               </Button>

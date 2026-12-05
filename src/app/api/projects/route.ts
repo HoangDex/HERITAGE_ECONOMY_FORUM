@@ -4,6 +4,7 @@
  * mà gọi trực tiếp API này để lấy tất cả HeritageProject có phân trang và bộ lọc.
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiPaginated, apiSuccess, apiError } from "@/lib/api-response";
 import { heritageRepository } from "@/features/heritage/repositories/heritage.repository";
@@ -47,6 +48,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const created = await masterDataRepository.createProject(body);

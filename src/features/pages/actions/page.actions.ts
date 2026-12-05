@@ -5,7 +5,7 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { getCmsUser } from "@/features/auth/services/cms-session";
 import {
   createPageSchema,
   updatePageSchema,
@@ -18,34 +18,16 @@ import {
   type UpdateSectionInput,
 } from "../schemas/page.schema";
 import { pageService } from "../services/page.service";
+import { revalidatePageAndPublic } from "../services/page-revalidation";
 import type { ApiResponse } from "@/types";
 import type { PageEntity } from "../types/page.types";
-
-/**
- * Hàm hỗ trợ revalidate đồng bộ cả Admin CMS và Website công khai (bao gồm Route `/` cho trang chủ)
- */
-function revalidatePageAndPublic(slug: string, pageId?: string) {
-  try {
-    revalidatePath("/admin/pages");
-    if (pageId) {
-      revalidatePath(`/admin/pages/${pageId}`);
-    }
-    revalidatePath(`/${slug}`);
-    if (slug === "home" || slug === "trang-chu") {
-      revalidatePath("/");
-    }
-    if (slug === "forum") {
-      revalidatePath("/forum/[slug]", "page");
-    }
-  } catch (err) {
-    console.warn("[revalidatePageAndPublic] warning:", err);
-  }
-}
 
 /**
  * Server Action: Tạo mới một trang web
  */
 export async function createPageAction(input: CreatePageInput): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   const validation = createPageSchema.safeParse(input);
   if (!validation.success) {
     return {
@@ -77,6 +59,8 @@ export async function updatePageAction(
   id: string,
   input: UpdatePageInput
 ): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   const validation = updatePageSchema.safeParse(input);
   if (!validation.success) {
     return {
@@ -110,6 +94,8 @@ export async function addSectionAction(
   pageId: string,
   input: AddSectionInput
 ): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   const validation = addSectionSchema.safeParse(input);
   if (!validation.success) {
     return {
@@ -144,6 +130,9 @@ export async function updateSectionAction(
   sectionId: string,
   input: UpdateSectionInput
 ): Promise<ApiResponse<PageEntity>> {
+  const user = await getCmsUser();
+  if (!user) return { success: false, error: "Vui lòng đăng nhập vào CMS" };
+
   const validation = updateSectionSchema.safeParse(input);
   if (!validation.success) {
     return {
@@ -153,6 +142,10 @@ export async function updateSectionAction(
   }
 
   try {
+    const { props, order, isVisible } = validation.data;
+    if (user.role !== "ADMIN" && [order, isVisible, props?.order, props?.isVisible].some((value) => value !== undefined)) {
+      return { success: false, error: "Chỉ Admin có quyền thay đổi bố cục và trạng thái hiển thị." };
+    }
     const updated = await pageService.updateSection(pageId, sectionId, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section" };
 
@@ -177,6 +170,8 @@ export async function reorderSectionsAction(
   pageId: string,
   sectionIds: string[]
 ): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   const validation = reorderSectionsSchema.safeParse({ sectionIds });
   if (!validation.success) {
     return {
@@ -211,6 +206,8 @@ export async function toggleSectionVisibilityAction(
   sectionId: string,
   isVisible: boolean
 ): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   try {
     const updated = await pageService.toggleSection(pageId, sectionId, isVisible);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section" };
@@ -236,6 +233,8 @@ export async function removeSectionAction(
   pageId: string,
   sectionId: string
 ): Promise<ApiResponse<PageEntity>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   try {
     const updated = await pageService.removeSection(pageId, sectionId);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section để xóa" };
@@ -258,6 +257,8 @@ export async function removeSectionAction(
  * Server Action: Xóa trang CMS
  */
 export async function deletePageAction(id: string): Promise<ApiResponse<null>> {
+  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+
   try {
     const page = await pageService.getPageById(id);
     const slug = page?.slug || id;

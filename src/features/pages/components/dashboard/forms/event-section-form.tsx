@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { ImageField } from "@/features/media/components/image-field";
 import { Input } from "@/components/ui/input";
-import { Calendar, MapPin, Sparkles, Users, Clock, ChevronDown, ChevronUp, Image as ImageIcon } from "lucide-react";
+import { Calendar, Sparkles, Clock, ChevronDown, ChevronUp } from "lucide-react";
 
 interface SessionItem {
   id?: string;
@@ -248,15 +249,7 @@ export function EventSectionForm({ propsData, onChange }: EventSectionFormProps)
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-[#292929] block mb-1">
-                        Ảnh Minh Họa Phiên (URL)
-                      </label>
-                      <Input
-                        value={String(s.imageUrl || "")}
-                        onChange={(e) => updateSession(idx, "imageUrl", e.target.value)}
-                        placeholder="https://images.unsplash.com/..."
-                        className="h-8 text-xs bg-white"
-                      />
+                      <ImageField label="Ảnh minh họa phiên" value={String(s.imageUrl || "")} onChange={(url) => updateSession(idx, "imageUrl", url)} />
                     </div>
 
                     <div>

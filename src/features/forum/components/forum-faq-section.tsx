@@ -7,11 +7,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { HelpCircle, ChevronDown, MessageSquare, ArrowRight } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { HelpCircle, ChevronDown, ArrowRight } from "lucide-react";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/animations";
 import { UiText, TranslatedText } from "@/features/i18n/client";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 
 interface FaqItem {
   id: string;
@@ -65,8 +64,14 @@ const FORUM_FAQS: FaqItem[] = [
   },
 ];
 
-export function ForumFaqSection() {
+export function ForumFaqSection({ content }: { content?: UniversalSectionProps }) {
   const [openIds, setOpenIds] = useState<string[]>(["faq_1"]);
+  const faqs = content?.cards?.map((card, index) => ({
+    id: `faq_${index + 1}`,
+    question: card.title,
+    answer: card.description ?? "",
+    category: card.badge ?? "",
+  })) ?? FORUM_FAQS;
 
   const toggleFaq = (id: string) => {
     setOpenIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -75,33 +80,34 @@ export function ForumFaqSection() {
   return (
     <section
       id="faq"
-      className="py-12 sm:py-16 bg-[#FDFBF7] border-t border-[#dfd7c8] scroll-mt-28"
+      className="py-12 sm:py-16 bg-brand-soft border-t border-brand-divider scroll-mt-28"
     >
       <div className="container mx-auto px-4 sm:px-8 max-w-4xl space-y-6">
         {/* Tiêu đề ngắn gọn */}
         <FadeIn direction="up" className="space-y-1.5 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0D4838]/10 text-[#0D4838]">
-            <HelpCircle className="w-3.5 h-3.5 text-[#C29B57]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-hef-jade/10 text-brand-primary-text">
+            <HelpCircle className="w-3.5 h-3.5 text-hef-gold" />
             <span>
-              <UiText>Hỏi Đáp Nhanh</UiText>
+              <TranslatedText>{content?.badge ?? "Hỏi Đáp Nhanh"}</TranslatedText>
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#132A24] tracking-tight">
-            <UiText>Giải Đáp Thắc Mắc Thường Gặp</UiText>
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-foreground tracking-tight">
+            <TranslatedText>{content?.title ?? "Giải Đáp Thắc Mắc Thường Gặp"}</TranslatedText>
           </h2>
+          {content?.subtitle && <p className="text-sm text-brand-subtle-text"><TranslatedText>{content.subtitle}</TranslatedText></p>}
         </FadeIn>
 
         {/* Danh sách Accordion tinh gọn */}
         <StaggerContainer className="space-y-2.5">
-          {FORUM_FAQS.map((faq) => {
+          {faqs.map((faq) => {
             const isOpen = openIds.includes(faq.id);
             return (
               <StaggerItem key={faq.id}>
                 <div
                   className={`rounded-xl border transition-all duration-200 overflow-hidden ${
                     isOpen
-                      ? "bg-white border-[#C29B57] shadow-xs"
-                      : "bg-[#F7F5EE]/60 hover:bg-white border-[#dfd7c8]"
+                      ? "bg-card border-hef-gold shadow-xs"
+                      : "bg-background/60 hover:bg-card border-brand-divider"
                   }`}
                 >
                   <button
@@ -111,16 +117,16 @@ export function ForumFaqSection() {
                     aria-expanded={isOpen}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#C29B57] bg-[#FDFBF7] px-2 py-0.5 rounded border border-[#dfd7c8] shrink-0">
+                      {faq.category && <span className="text-[10px] font-bold uppercase tracking-wider text-hef-gold bg-brand-soft px-2 py-0.5 rounded border border-brand-divider shrink-0">
                         <TranslatedText>{faq.category}</TranslatedText>
-                      </span>
-                      <h3 className="text-xs sm:text-sm font-serif font-bold text-[#132A24] truncate">
+                      </span>}
+                      <h3 className="text-xs sm:text-sm font-serif font-bold text-foreground truncate">
                         <TranslatedText>{faq.question}</TranslatedText>
                       </h3>
                     </div>
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#0D4838]" : "text-[#5c554b]"
+                        isOpen ? "rotate-180 text-brand-primary-text" : "text-brand-subtle-text"
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -128,7 +134,7 @@ export function ForumFaqSection() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 sm:px-4.5 sm:pb-4 text-xs text-[#4A5E57] leading-relaxed border-t border-[#dfd7c8]/50 bg-white">
+                    <div className="px-4 pb-4 sm:px-4.5 sm:pb-4 text-xs text-muted-foreground leading-relaxed border-t border-brand-divider/50 bg-card">
                       <TranslatedText>{faq.answer}</TranslatedText>
                     </div>
                   )}
@@ -139,13 +145,13 @@ export function ForumFaqSection() {
         </StaggerContainer>
 
         {/* Nút liên hệ tinh gọn 1 dòng */}
-        <div className="pt-2 text-center text-xs text-[#5c554b]">
+        <div className="pt-2 text-center text-xs text-brand-subtle-text">
           <span>
             <UiText>Bạn có thắc mắc khác? </UiText>
           </span>
           <Link
             href="/contact?loai=khac#contact-form"
-            className="text-[#0D4838] font-bold hover:underline inline-flex items-center gap-1"
+            className="text-brand-primary-text font-bold hover:underline inline-flex items-center gap-1"
           >
             <span>
               <UiText>Gửi câu hỏi tới Ban Thư ký</UiText>

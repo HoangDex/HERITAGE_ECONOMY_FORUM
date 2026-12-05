@@ -3,6 +3,7 @@
  * Sử dụng chuẩn hóa Response & Datetime Việt Nam (apiSuccess, apiPaginated, apiValidationError, apiError)
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { apiPaginated, apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { heritageService } from "@/features/heritage/services/heritage.service";
 import {
@@ -58,6 +59,9 @@ export async function GET(request: Request) {
  * Tạo mới một mô hình kinh tế di sản
  */
 export async function POST(request: Request) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
 

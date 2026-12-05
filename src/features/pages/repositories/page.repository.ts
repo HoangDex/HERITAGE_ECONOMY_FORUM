@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { seoPropsSchema } from "../schemas/page.schema";
 import {
   pagePropsToSections,
   sectionsToPageProps,
@@ -20,10 +21,11 @@ import { DEFAULT_HEF_PAGES } from "../data/default-pages.data";
 export { DEFAULT_HEF_PAGES };
 
 export class PageRepository implements IPageRepository {
-  private inMemoryPages: PageEntity[] = DEFAULT_HEF_PAGES.map((p) => ({
+  private readonly inMemoryPages: PageEntity[] = DEFAULT_HEF_PAGES.map((p) => ({
     ...p,
     props: { ...p.props },
     sections: pagePropsToSections(p.props),
+    updatedAt: undefined,
   }));
 
   private normalizeProps(rawProps: unknown, slug: string): PagePropsMap {
@@ -32,14 +34,11 @@ export class PageRepository implements IPageRepository {
 
     // Nếu rawProps là object hợp lệ (theo cấu trúc mới: { hero: {...}, pillars: {...}, ... })
     if (rawProps && typeof rawProps === "object" && !Array.isArray(rawProps)) {
-      const entries = Object.entries(rawProps as Record<string, unknown>);
-      if (entries.length > 0) {
-        return rawProps as PagePropsMap;
-      }
+      return rawProps as PagePropsMap;
     }
 
     // Nếu rawProps trong DB cũ là mảng sections: chuyển đổi sang PagePropsMap
-    if (Array.isArray(rawProps) && rawProps.length > 0) {
+    if (Array.isArray(rawProps)) {
       return sectionsToPageProps(rawProps as PageSection[]);
     }
 
@@ -51,14 +50,22 @@ export class PageRepository implements IPageRepository {
     slug: string;
     name: string;
     props: unknown;
+    title?: string | null;
+    description?: string | null;
+    seoProps?: unknown;
+    sortOrder?: number | null;
     isPublished: boolean;
     createdAt?: Date;
     updatedAt?: Date;
   }): PageEntity {
     const defaultPage = DEFAULT_HEF_PAGES.find((p) => p.slug === item.slug);
     const resolvedProps = this.normalizeProps(item.props, item.slug);
+    if (item.slug === "forum" && !resolvedProps.partners && defaultPage?.props.partners) {
+      resolvedProps.partners = defaultPage.props.partners;
+    }
     const resolvedSections = pagePropsToSections(resolvedProps);
     const firstSection = Object.values(resolvedProps)[0];
+    const seo = seoPropsSchema.safeParse(item.seoProps);
 
     return {
       id: item.id,
@@ -66,17 +73,13 @@ export class PageRepository implements IPageRepository {
       name: item.name,
       props: resolvedProps,
       isPublished: item.isPublished,
-      title:
-        defaultPage?.title ||
-        firstSection?.title ||
-        item.name,
+      title: item.title ?? (defaultPage?.title || firstSection?.title || item.name),
       description:
-        defaultPage?.description ||
-        firstSection?.description ||
-        firstSection?.quote,
-      seoProps: defaultPage?.seoProps,
+        item.description ??
+        (defaultPage?.description || firstSection?.description || firstSection?.quote),
+      seoProps: seo.success ? seo.data : defaultPage?.seoProps,
       sections: resolvedSections,
-      order: defaultPage?.order ?? 1,
+      order: item.sortOrder ?? defaultPage?.order ?? 1,
       publishedAt: item.createdAt?.toISOString() || defaultPage?.publishedAt,
       createdAt: item.createdAt?.toISOString(),
       updatedAt: item.updatedAt?.toISOString(),
@@ -89,11 +92,7 @@ export class PageRepository implements IPageRepository {
         where: publishedOnly ? { isPublished: true } : undefined,
         orderBy: { createdAt: "asc" },
       });
-      if (pages.length > 0) {
-        return pages
-          .map((p) => this.mapToEntity(p))
-          .sort((a, b) => a.order - b.order);
-      }
+      return pages.map((p) => this.mapToEntity(p)).sort((a, b) => a.order - b.order);
     } catch {
       // Fallback in-memory
     }
@@ -109,7 +108,7 @@ export class PageRepository implements IPageRepository {
       const page = await prisma.page.findUnique({ where: { id } });
       if (page) return this.mapToEntity(page);
       const pageBySlug = await prisma.page.findUnique({ where: { slug: id } });
-      if (pageBySlug) return this.mapToEntity(pageBySlug);
+      return pageBySlug ? this.mapToEntity(pageBySlug) : null;
     } catch {
       // Fallback
     }
@@ -121,7 +120,7 @@ export class PageRepository implements IPageRepository {
   async findBySlug(slug: string): Promise<PageEntity | null> {
     try {
       const page = await prisma.page.findUnique({ where: { slug } });
-      if (page) return this.mapToEntity(page);
+      return page ? this.mapToEntity(page) : null;
     } catch {
       // Fallback
     }
@@ -135,34 +134,19 @@ export class PageRepository implements IPageRepository {
       data.props ||
       (data.sections && data.sections.length > 0 ? sectionsToPageProps(data.sections) : {});
 
-    try {
-      const page = await prisma.page.create({
-        data: {
-          slug: data.slug,
-          name: data.name,
-          props: initialProps as object,
-          isPublished: data.isPublished ?? true,
-        },
-      });
-      return this.mapToEntity(page);
-    } catch {
-      const newMock: PageEntity = {
-        id: "page_" + Math.random().toString(36).substring(2, 9),
+    const page = await prisma.page.create({
+      data: {
         slug: data.slug,
         name: data.name,
-        props: initialProps,
-        title: data.title || data.name,
+        title: data.title,
         description: data.description,
-        seoProps: data.seoProps,
-        sections: pagePropsToSections(initialProps),
-        isPublished: data.isPublished ?? true,
-        order: data.order || this.inMemoryPages.length + 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      this.inMemoryPages.push(newMock);
-      return newMock;
-    }
+        props: sectionsToPageProps(pagePropsToSections(initialProps)) as object,
+        seoProps: data.seoProps as object | undefined,
+        sortOrder: data.order,
+        isPublished: data.isPublished ?? false,
+      },
+    });
+    return this.mapToEntity(page);
   }
 
   async update(id: string, data: UpdatePageDTO): Promise<PageEntity | null> {
@@ -170,45 +154,42 @@ export class PageRepository implements IPageRepository {
     if (!existing) return null;
 
     const nextProps =
-      data.props ??
-      (data.sections ? sectionsToPageProps(data.sections) : existing.props);
-
-    try {
-      const updated = await prisma.page.update({
-        where: { id: existing.id },
-        data: {
-          name: data.name ?? existing.name,
-          props: nextProps as object,
-          isPublished: data.isPublished ?? existing.isPublished,
-        },
-      });
-      return this.mapToEntity(updated);
-    } catch {
-      const idx = this.inMemoryPages.findIndex((p) => p.id === id || p.slug === id);
-      if (idx === -1) return null;
-      this.inMemoryPages[idx] = {
-        ...this.inMemoryPages[idx],
-        ...data,
-        props: nextProps,
-        sections: pagePropsToSections(nextProps),
-        updatedAt: new Date().toISOString(),
-      };
-      return this.inMemoryPages[idx];
-    }
+      data.props ?? (data.sections ? sectionsToPageProps(data.sections) : undefined);
+    const props =
+      nextProps === undefined
+        ? undefined
+        : (sectionsToPageProps(pagePropsToSections(nextProps)) as object);
+    const update = {
+      name: data.name,
+      props,
+      title: data.title,
+      description: data.description,
+      seoProps: data.seoProps as object | undefined,
+      sortOrder: data.order,
+      isPublished: data.isPublished,
+    };
+    const updated = await prisma.page.upsert({
+      where: { slug: existing.slug },
+      update,
+      create: {
+        ...update,
+        id: existing.id,
+        slug: existing.slug,
+        name: data.name ?? existing.name,
+        props: props ?? (existing.props as object),
+        isPublished: data.isPublished ?? existing.isPublished,
+      },
+    });
+    return this.mapToEntity(updated);
   }
 
   async delete(id: string): Promise<boolean> {
-    try {
-      await prisma.page.delete({ where: { id } });
-      return true;
-    } catch {
-      const idx = this.inMemoryPages.findIndex((p) => p.id === id || p.slug === id);
-      if (idx !== -1) {
-        this.inMemoryPages.splice(idx, 1);
-        return true;
-      }
-      return false;
+    const page = await this.findById(id);
+    if (!page) return false;
+    if (DEFAULT_HEF_PAGES.some(({ slug }) => slug === page.slug)) {
+      throw new Error("Trang hệ thống có thể ngừng xuất bản trong phần cài đặt trang.");
     }
+    return (await prisma.page.deleteMany({ where: { id: page.id } })).count > 0;
   }
 
   async getSectionByKey(slug: string, sectionKey: string): Promise<UniversalSectionProps | null> {
@@ -221,12 +202,14 @@ export class PageRepository implements IPageRepository {
   async updateSectionByKey(
     slug: string,
     sectionKey: string,
-    sectionProps: UniversalSectionProps
+    sectionProps: UniversalSectionProps,
+    existingOnly = false
   ): Promise<PageEntity | null> {
     const page = await this.findBySlug(slug);
     if (!page) return null;
 
-    const currentSection = page.props[sectionKey] || {};
+    const currentSection = page.sections.find((section) => section.id === sectionKey)?.props;
+    if (existingOnly && !currentSection) return null;
     const mergedProps: PagePropsMap = {
       ...page.props,
       [sectionKey]: {
@@ -235,49 +218,34 @@ export class PageRepository implements IPageRepository {
       },
     };
 
-    return this.updatePropsBySlug(page.slug, mergedProps);
+    return this.updatePropsBySlug(page.slug, mergedProps, page.updatedAt);
   }
 
-  async updatePropsBySlug(slug: string, props: PagePropsMap): Promise<PageEntity | null> {
-    // Luôn đồng bộ vào in-memory cache để dev/fallback nhận ngay thay đổi
-    const memIdx = this.inMemoryPages.findIndex((p) => p.slug === slug || p.id === slug);
-    if (memIdx !== -1) {
-      this.inMemoryPages[memIdx] = {
-        ...this.inMemoryPages[memIdx],
-        props,
-        sections: pagePropsToSections(props),
-        updatedAt: new Date().toISOString(),
-      };
-    }
+  async updatePropsBySlug(
+    slug: string,
+    props: PagePropsMap,
+    expectedUpdatedAt?: string
+  ): Promise<PageEntity | null> {
+    if (!expectedUpdatedAt) return this.update(slug, { props });
 
-    try {
-      const updated = await prisma.page.update({
-        where: { slug },
-        data: {
-          props: props as object,
-        },
-      });
-      return this.mapToEntity(updated);
-    } catch {
-      try {
-        const updatedById = await prisma.page.update({
-          where: { id: slug },
-          data: {
-            props: props as object,
-          },
-        });
-        return this.mapToEntity(updatedById);
-      } catch {
-        return memIdx !== -1 ? this.inMemoryPages[memIdx] : null;
-      }
-    }
+    const previous = new Date(expectedUpdatedAt);
+    const result = await prisma.page.updateMany({
+      where: { slug, updatedAt: previous },
+      data: {
+        props: sectionsToPageProps(pagePropsToSections(props)) as object,
+        updatedAt: new Date(Math.max(Date.now(), previous.getTime() + 1)),
+      },
+    });
+    if (result.count === 0)
+      throw new Error("Trang vừa được chỉnh sửa. Tải lại trang trước khi lưu.");
+    return this.findBySlug(slug);
   }
 
   async updateSections(pageId: string, sections: PageSection[]): Promise<PageEntity | null> {
     const page = await this.findById(pageId);
     if (!page) return null;
     const nextProps = sectionsToPageProps(sections);
-    return this.updatePropsBySlug(page.slug, nextProps);
+    return this.updatePropsBySlug(page.slug, nextProps, page.updatedAt);
   }
 
   async updateSectionsBySlug(slug: string, sections: PageSection[]): Promise<PageEntity | null> {

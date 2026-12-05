@@ -2,7 +2,9 @@ import { z } from "zod";
 import { forumSessionItemSchema } from "@/features/pages/schemas/sections/forum-sections.schema";
 import type { MasterDataSpeaker } from "@/features/pages/types/master-data.types";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
+import { selectVisibleItems } from "@/features/pages/data/visible-items";
 import type { Speaker } from "../types/forum-edition.types";
+import type { ForumSessionRecord } from "../types/forum-session.types";
 import { HEF_2026_EDITION } from "./forum-fallback.data";
 
 const legacySessionsSchema = z.array(forumSessionItemSchema);
@@ -24,10 +26,27 @@ export function toForumSpeaker(speaker: MasterDataSpeaker): Speaker {
 
 export function getForumSessionAssignments(section?: UniversalSectionProps) {
   const legacy = legacySessionsSchema.safeParse(section?.sessions);
+  const cards = section?.cards;
   const sessions =
-    legacy.success && legacy.data.length
+    legacy.success
       ? legacy.data
-      : HEF_2026_EDITION.sessions.map((session) => ({ ...session, speakers: [] }));
+      : cards
+        ? cards.map((card, index) => {
+            const fallback = HEF_2026_EDITION.sessions[index];
+            const [time, date] = (card.subtitle ?? "").split("|").map((item) => item.trim());
+            return {
+              id: card.id ?? `session-${index + 1}`,
+              order: index + 1,
+              title: card.title ?? fallback?.title ?? "",
+              subTitle: card.note ?? fallback?.subTitle ?? "",
+              description: card.description ?? fallback?.description ?? "",
+              timeRange: time || fallback?.timeRange || "",
+              date: date?.replace(/^Ngày\s+/i, "") || fallback?.date || "",
+              room: card.subBadge ?? fallback?.room ?? "",
+              speakers: [] as Speaker[],
+            };
+          })
+        : HEF_2026_EDITION.sessions.map((session) => ({ ...session, speakers: [] }));
 
   return sessions.map((session) => {
     const ids =
@@ -42,9 +61,24 @@ export function getForumSessionAssignments(section?: UniversalSectionProps) {
 export function buildForumProgram(
   section: UniversalSectionProps | undefined,
   catalog: Speaker[],
-  featuredIds: Array<string | number>
+  featuredIds: Array<string | number>,
+  managedSessions: ForumSessionRecord[] = [],
+  speakerVisibility?: string[] | null
 ) {
-  const assignments = getForumSessionAssignments(section);
+  const legacyAssignments = getForumSessionAssignments(section);
+  const lastOrder = Math.max(0, ...legacyAssignments.map(({ session }) => session.order));
+  const assignments = [
+    ...legacyAssignments,
+    ...managedSessions.map(({ speakerIds, id, title, subTitle, description, date, timeRange, room }, index) => ({
+      speakerIds,
+      session: {
+        id, title, subTitle, description, timeRange, room,
+        order: lastOrder + index + 1,
+        date: date.split("-").reverse().join("/"),
+        speakers: [] as Speaker[],
+      },
+    })),
+  ];
   const profiles = [
     ...catalog,
     ...assignments.flatMap(({ session }) => session.speakers),
@@ -52,6 +86,7 @@ export function buildForumProgram(
   ];
   const byId = new Map<string, Speaker>();
   const bySlug = new Map<string, Speaker>();
+  const catalogById = new Map(catalog.map((speaker) => [speaker.id, speaker]));
 
   for (const speaker of profiles) {
     const slug = speaker.slug.trim().toLowerCase();
@@ -63,14 +98,15 @@ export function buildForumProgram(
   const resolveSpeaker = (id: string | number) => {
     const key = String(id).trim();
     return (
-      byId.get(key) ?? bySlug.get(key.toLowerCase()) ?? byId.get(key.replace(/^spk_(\d+)$/, "$1"))
+      catalogById.get(key) ?? byId.get(key) ?? bySlug.get(key.toLowerCase()) ?? byId.get(key.replace(/^spk_(\d+)$/, "$1"))
     );
   };
   const resolveSpeakers = (ids: Array<string | number>) =>
     Array.from(new Set(ids.map(resolveSpeaker).filter((speaker) => speaker !== undefined)));
 
   const sessionTitles = new Map<string, string[]>();
-  const sessions = assignments.map(({ session, speakerIds }) => {
+  const visibleAssignments = selectVisibleItems(assignments, section?.visibleIds, ({ session }) => [session.id]);
+  const sessions = visibleAssignments.map(({ session, speakerIds }) => {
     const topics = new Map(
       session.speakers.map((speaker) => [resolveSpeaker(speaker.id)?.id, speaker.topicSummary])
     );
@@ -87,7 +123,7 @@ export function buildForumProgram(
     return { ...session, speakers };
   });
   const selected = resolveSpeakers(featuredIds);
-  const speakers = resolveSpeakers([
+  const speakers = resolveSpeakers(speakerVisibility ?? [
     ...(selected.length ? selected : catalog).map(({ id }) => id),
     ...sessions.flatMap((session) => session.speakers.map(({ id }) => id)),
     ...HEF_2026_EDITION.speakers.map(({ id }) => id),

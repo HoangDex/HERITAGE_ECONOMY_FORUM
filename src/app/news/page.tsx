@@ -1,9 +1,10 @@
-import { Metadata } from "next";
-import { newsService, NewsPageView } from "@/features/news";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Tin tức, Nghiên cứu & Góc nhìn Chuyên gia | Heritage Economy Forum",
   description:
     "Cập nhật các hoạt động mới nhất, công trình nghiên cứu, góc nhìn chuyên gia và mô hình kinh tế di sản văn hóa bền vững.",
@@ -13,8 +14,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function NewsPage() {
-  const data = await newsService.getNewsPageData();
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("news", defaultMetadata);
+}
 
-  return <NewsPageView data={data} />;
+export default async function NewsPage() {
+  const page = await requirePublicPage("news");
+  return <CmsPageContent page={page} />;
 }

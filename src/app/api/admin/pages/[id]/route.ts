@@ -3,6 +3,7 @@
  * Quản trị chi tiết 1 trang động (Xem, Cập nhật thông tin, Xóa)
  */
 
+import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { NextRequest } from "next/server";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 import { pageService } from "@/features/pages/services/page.service";
@@ -13,6 +14,9 @@ interface RouteContext {
 }
 
 export async function GET(_request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const page = await pageService.getPageById(id);
@@ -31,6 +35,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -55,6 +62,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const denied = await cmsApiAccess(true);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const success = await pageService.deletePage(id);

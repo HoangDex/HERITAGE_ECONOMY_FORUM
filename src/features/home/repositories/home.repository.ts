@@ -14,7 +14,8 @@ import type {
 } from "../types/home.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
-import type { UniversalSectionProps } from "@/features/pages/types/page.types";
+import type { PageEntity, UniversalSectionProps } from "@/features/pages/types/page.types";
+import { selectVisibleItems } from "@/features/pages/data/visible-items";
 import { MOCK_NEWS_ARTICLES } from "@/features/news/data/news-fallback.data";
 import { formatDateTimeVN } from "@/lib/format-date";
 import { fallbackHomePageData } from "../data/home-fallback.data";
@@ -58,10 +59,13 @@ export class HomeRepository implements IHomeRepository {
     const groupIds = Array.isArray(section?.groups)
       ? section.groups.flatMap((group) => (Array.isArray(group?.ids) ? group.ids : []))
       : [];
-    const ids = groupIds.length > 0 ? groupIds : Array.isArray(section?.ids) ? section.ids : [];
-    const organizations = ids.length ? await masterDataRepository.getOrganizationsByIds(ids) : [];
+    const manual = section?.visibleIds != null;
+    const ids = section?.visibleIds ?? (groupIds.length > 0 ? groupIds : section?.ids ?? []);
+    const organizations = !ids.length ? [] : manual
+      ? selectVisibleItems(await masterDataRepository.getOrganizations(), section?.visibleIds, ({ id }) => [id])
+      : await masterDataRepository.getOrganizationsByIds(ids);
 
-    if (organizations.length === 0) return fallbackHomePageData.partners;
+    if (!section) return fallbackHomePageData.partners;
 
     return organizations.map((organization, index) => ({
       id: organization.id,
@@ -75,20 +79,21 @@ export class HomeRepository implements IHomeRepository {
     }));
   }
 
-  async getPartners(): Promise<HomePartner[]> {
+  async getPartners(selection?: UniversalSectionProps): Promise<HomePartner[]> {
     try {
+      if (selection?.visibleIds != null) return await this.resolvePartners(selection);
       const page = await pageRepository.findBySlug("home");
       return await this.resolvePartners(page?.props?.partners);
     } catch (error) {
       console.warn("[HomeRepository] Fallback to in-memory partners:", error);
-      return fallbackHomePageData.partners;
+      return selection?.visibleIds != null ? [] : fallbackHomePageData.partners;
     }
   }
 
-  async getHomePageData(): Promise<HomePageData> {
+  async getHomePageData(override?: PageEntity): Promise<HomePageData> {
     try {
-      const page = await pageRepository.findBySlug("home");
-      if (!page || !page.props) {
+      const page = override ?? (await pageRepository.findBySlug("home"));
+      if (!page?.props) {
         return fallbackHome;
       }
 
@@ -104,27 +109,33 @@ export class HomeRepository implements IHomeRepository {
       const showcaseGroups = Array.isArray(showcaseSec.groups) ? showcaseSec.groups : [];
       const awardGroup = showcaseGroups[0] || {};
       const projectGroup = showcaseGroups[1] || {};
-      const projectIds =
-        (Array.isArray(projectGroup.ids) && projectGroup.ids.length > 0
+      const projectIds = showcaseSec.visibleIds ??
+        (Array.isArray(projectGroup.ids)
           ? projectGroup.ids
           : Array.isArray(showcaseSec.ids)
           ? showcaseSec.ids
           : []) as string[];
 
       // 2. Giải tham chiếu `ids` cho Tin tức (news.ids: phần tử đầu là tiêu điểm, các phần tử sau là bài mới)
-      const newsIds = (Array.isArray(newsSec.ids) ? newsSec.ids : []) as string[];
+      const newsIds = newsSec.visibleIds ?? newsSec.ids ?? [];
+      const manualNews = newsSec.visibleIds != null;
 
       const [resolvedMasterProjects, newsFeed, partners] = await Promise.all([
-        projectIds.length > 0
-          ? masterDataRepository.getProjectsByIds(projectIds)
-          : Promise.resolve([]),
-        masterDataRepository.getPublishedNewsFeed(newsIds, LATEST_NEWS_COUNT + 1),
+        !projectIds.length ? Promise.resolve([]) : showcaseSec.visibleIds != null
+          ? masterDataRepository.getProjects().then((items) => selectVisibleItems(items, showcaseSec.visibleIds, ({ id, slug }) => [id, slug]))
+          : masterDataRepository.getProjectsByIds(projectIds),
+        manualNews
+          ? masterDataRepository.getNews().then((items) => ({
+              items: selectVisibleItems(items.filter(({ status }) => status === "PUBLISHED"), newsSec.visibleIds, ({ id, slug }) => [id, slug]),
+              isFallback: false,
+            }))
+          : masterDataRepository.getPublishedNewsFeed(newsIds, LATEST_NEWS_COUNT + 1),
         this.resolvePartners(props.partners),
       ]);
 
       // Map Projects từ danh mục theo mảng `ids`
       const featuredProjects: FeaturedProject[] =
-        resolvedMasterProjects.length > 0
+        showcaseSec.visibleIds != null || Array.isArray(projectGroup.ids) || Array.isArray(showcaseSec.ids)
           ? resolvedMasterProjects.map((p) => ({
               id: p.id,
               name: p.name,
@@ -163,8 +174,8 @@ export class HomeRepository implements IHomeRepository {
       const featured =
         (newsIds.length === 0 && mappedNews.find(({ slug }) => slug === defaultFeatured.slug)) ||
         mappedNews[0] ||
-        defaultFeatured;
-      const featuredNews = [{ ...featured, isFeatured: true }];
+        (newsFeed.isFallback ? defaultFeatured : undefined);
+      const featuredNews = featured ? [{ ...featured, isFeatured: true }] : [];
       const latestNews = uniqueArticles(
         newsFeed.isFallback ? [...mappedNews, ...fallbackNews] : mappedNews,
         featuredNews
@@ -177,7 +188,7 @@ export class HomeRepository implements IHomeRepository {
       const firstHeroCard = heroCards[0];
 
       const parsedMetrics =
-        heroStats.length > 0
+        Array.isArray(heroSec.stats)
           ? heroStats.map((st) => {
               const rawVal = String(st.value || "0");
               const numMatch = rawVal.match(/\d+/);
@@ -196,7 +207,7 @@ export class HomeRepository implements IHomeRepository {
       // Map Pillars universal props -> HomePageData.quickIntro & pillars
       const pillarCards = Array.isArray(pillarsSec.cards) ? pillarsSec.cards : [];
       const resolvedPillars =
-        pillarCards.length > 0
+        Array.isArray(pillarsSec.cards)
           ? pillarCards.map((c, idx) => ({
               id: `pillar_${idx + 1}`,
               orderNumber: (c.badge || `0${idx + 1}`).replace(/[^0-9]/g, "") || `0${idx + 1}`,
@@ -204,6 +215,7 @@ export class HomeRepository implements IHomeRepository {
               subtitle: c.subtitle || "",
               description: c.description || "",
               iconName: c.icon || "BookOpen",
+              imageUrl: c.imageUrl,
             }))
           : fallbackHomePageData.pillars;
 
@@ -215,7 +227,7 @@ export class HomeRepository implements IHomeRepository {
       const agendaCards = Array.isArray(eventAgenda.cards) ? eventAgenda.cards : [];
 
       const resolvedSessions =
-        agendaCards.length > 0
+        Array.isArray(eventAgenda.cards)
           ? agendaCards.map((card, idx) => {
               const fallbackSess =
                 fallbackHomePageData.activeEvent.sessions[idx] ||
@@ -249,25 +261,26 @@ export class HomeRepository implements IHomeRepository {
       return {
         hero: {
           ...fallbackHomePageData.hero,
+          badgeIcon: heroSec.icon,
           badgeText: heroSec.badge || fallbackHomePageData.hero.badgeText,
           title: heroSec.subBadge || fallbackHomePageData.hero.title,
           vietnameseTitle: heroSec.title || fallbackHomePageData.hero.vietnameseTitle,
           slogan: heroSec.quote || heroSec.subtitle || fallbackHomePageData.hero.slogan,
-          description: heroSec.description || fallbackHomePageData.hero.description,
+          description: heroSec.description ?? fallbackHomePageData.hero.description,
           imageUrl:
-            firstHeroCard?.imageUrl || heroSec.imageUrl || fallbackHomePageData.hero.imageUrl,
+            (heroSec.imageUrl ?? firstHeroCard?.imageUrl) || fallbackHomePageData.hero.imageUrl,
           imageAlt:
             firstHeroCard?.imageAlt || heroSec.imageAlt || fallbackHomePageData.hero.imageAlt,
-          videoUrl: heroSec.videoUrl || fallbackHomePageData.hero.videoUrl,
+          videoUrl: heroSec.videoUrl ?? fallbackHomePageData.hero.videoUrl,
           videoTitle: heroSec.videoTitle || fallbackHomePageData.hero.videoTitle,
           locationBadge: firstHeroCard?.title || fallbackHomePageData.hero.locationBadge,
           editionBadge: firstHeroCard?.subBadge || fallbackHomePageData.hero.editionBadge,
           primaryCta: heroActions[0]
-            ? { label: heroActions[0].label, href: heroActions[0].href }
-            : fallbackHomePageData.hero.primaryCta,
+            ? { label: heroActions[0].label, href: heroActions[0].href, icon: heroActions[0].icon }
+            : Array.isArray(heroSec.actions) ? undefined : fallbackHomePageData.hero.primaryCta,
           secondaryCta: heroActions[1]
-            ? { label: heroActions[1].label, href: heroActions[1].href }
-            : fallbackHomePageData.hero.secondaryCta,
+            ? { label: heroActions[1].label, href: heroActions[1].href, icon: heroActions[1].icon }
+            : Array.isArray(heroSec.actions) ? undefined : fallbackHomePageData.hero.secondaryCta,
           metrics: parsedMetrics,
         },
         quickIntro: {
@@ -275,6 +288,7 @@ export class HomeRepository implements IHomeRepository {
           title:
             pillarsSec.title || "Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản",
           content: pillarsSec.description || fallbackHomePageData.quickIntro.content,
+          actionIcon: pillarsSec.actions?.[0]?.icon,
           subContent: pillarsSec.quote || fallbackHomePageData.quickIntro.subContent,
         },
         pillars: resolvedPillars,
@@ -300,6 +314,8 @@ export class HomeRepository implements IHomeRepository {
           registrationUrl:
             eventSec.actions?.[0]?.href || fallbackHomePageData.activeEvent.registrationUrl,
           sessions: resolvedSessions,
+          registrationIcon: eventSec.actions?.[0]?.icon,
+          forumIcon: eventSec.actions?.[1]?.icon,
         },
         award: {
           ...fallbackHomePageData.award,
@@ -311,15 +327,19 @@ export class HomeRepository implements IHomeRepository {
             (awardGroup.subBadge || "").replace(/^Hạn đề cử:\s*/i, "") ||
             fallbackHomePageData.award.nominationDeadline,
           criteria:
-            awardCards.length > 0
+            Array.isArray(awardGroup.cards)
               ? awardCards.map((c) => c.title || "").filter(Boolean)
               : fallbackHomePageData.award.criteria,
+          nominationIcon: awardActions[0]?.icon,
+          regulationsIcon: awardActions[1]?.icon,
           nominationUrl:
             awardActions[0]?.href || fallbackHomePageData.award.nominationUrl,
           regulationsUrl:
             awardActions[1]?.href || fallbackHomePageData.award.regulationsUrl,
         },
         featuredProjects,
+        projectsIcon: projectGroup.actions?.[0]?.icon,
+        newsIcon: newsSec.actions?.[0]?.icon,
         featuredNews,
         latestNews,
         partners,
@@ -331,12 +351,13 @@ export class HomeRepository implements IHomeRepository {
             fallbackHomePageData.conversionCta?.subtitle ||
             "",
           cards:
-            ctaCards.length > 0
+            Array.isArray(ctaSec.cards)
               ? ctaCards.map((c) => ({
                   title: c.title || "",
                   description: c.description || "",
                   ctaText: c.actionLabel || "Tìm hiểu thêm",
                   ctaLink: c.href || "/contact",
+                  icon: c.icon,
                 }))
               : fallbackHomePageData.conversionCta?.cards || [],
         },

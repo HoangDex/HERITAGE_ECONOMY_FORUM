@@ -31,7 +31,7 @@ export function HomeOrganizerLogos({ partners }: HomeOrganizerLogosProps) {
 
   return (
     <FadeIn direction="up" className="space-y-4 text-center">
-      <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
+      <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-brand-caption">
         <UiText>Ban Tổ Chức &amp; Cơ Quan Chủ Trì</UiText>
       </h3>
 
@@ -55,7 +55,7 @@ export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) 
   const sponsorPartners = partners.filter((p) => sponsorCategories.includes(p.category));
 
   return (
-    <section className="py-12 sm:py-16 bg-white border-b border-[#E8DFD1]/60">
+    <section className="py-12 sm:py-16 bg-card border-b border-brand-divider/60">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
         <HomeOrganizerLogos partners={partners} />
 
@@ -63,9 +63,9 @@ export function PartnersSliderSection({ partners }: PartnersSliderSectionProps) 
         {sponsorPartners.length > 0 && (
           <FadeIn
             direction="up"
-            className="space-y-4 text-center pt-8 border-t border-[#E8DFD1]/50"
+            className="space-y-4 text-center pt-8 border-t border-brand-divider/50"
           >
-            <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-[#7D7063]">
+            <h3 className="text-xs sm:text-sm font-sans font-bold uppercase tracking-widest text-brand-caption">
               <UiText>Đơn Vị Tài Trợ &amp; Đồng Hành</UiText>
             </h3>
 

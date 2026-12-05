@@ -1,7 +1,8 @@
-import { Metadata } from "next";
-import { heritageService, ProjectsHero, ProjectsDirectoryView } from "@/features/heritage";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Danh mục Dự án & Mô hình Kinh tế Di sản | Heritage Economy Forum",
   description:
     "Cơ sở dữ liệu các sáng kiến, mô hình thực hành bảo tồn thích ứng và phát triển kinh tế di sản điển hình trên cả nước.",
@@ -12,13 +13,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProjectsPage() {
-  const projects = await heritageService.getProjects();
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("projects", defaultMetadata);
+}
 
-  return (
-    <div className="space-y-0 pb-16">
-      <ProjectsHero />
-      <ProjectsDirectoryView initialProjects={projects} />
-    </div>
-  );
+export default async function ProjectsPage() {
+  const page = await requirePublicPage("projects");
+  return <CmsPageContent page={page} />;
 }

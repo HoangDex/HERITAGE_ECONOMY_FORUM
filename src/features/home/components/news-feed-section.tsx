@@ -10,6 +10,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Newspaper, ArrowRight, Calendar, User, Clock } from "lucide-react";
+import { HefIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn, InteractiveCard } from "@/components/animations";
@@ -19,9 +20,10 @@ import { UiText, TranslatedText, ContributorName } from "@/features/i18n/client"
 interface NewsFeedSectionProps {
   featuredNews: NewsArticle[];
   latestNews: NewsArticle[];
+  actionIcon?: string;
 }
 
-export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionProps) {
+export function NewsFeedSection({ featuredNews, latestNews, actionIcon }: NewsFeedSectionProps) {
   const mainFeatured = featuredNews[0];
 
   return (
@@ -32,13 +34,13 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D4838]/10 text-[#0D4838] dark:text-[#C29B57] text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold text-xs font-bold uppercase tracking-wider mb-2">
               <Newspaper className="w-3.5 h-3.5" />
               <span>
                 <UiText>Góc Nhìn Học Thuật & Hoạt Động</UiText>
               </span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#0D4838] dark:text-[#F5EFE5] leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-brand-primary-text dark:text-hef-ivory leading-tight">
               <UiText>Tin Tức & Phân Tích Chuyên Sâu</UiText>
             </h2>
             <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
@@ -53,12 +55,12 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
             <Button
               variant="outline"
               size="sm"
-              className="border-[#0D4838] text-[#0D4838] dark:text-[#C29B57] hover:bg-[#0D4838]/10 cursor-pointer"
+              className="border-hef-jade text-brand-primary-text dark:text-hef-gold hover:bg-hef-jade/10 cursor-pointer"
             >
               <span>
                 <UiText>Xem tất cả tin tức & bài viết</UiText>
               </span>
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              <HefIcon name={actionIcon} fallback="ArrowRight" size="sm" className="ml-1.5" aria-hidden />
             </Button>
           </Link>
         </FadeIn>
@@ -67,7 +69,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
           {/* BÀI NỔI BẬT LỚN (7 CỘT) */}
           {mainFeatured && (
             <FadeIn direction="right" className="min-w-0 lg:col-span-7">
-              <InteractiveCard className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#C29B57]/40 bg-card shadow-md transition-all hover:shadow-xl">
+              <InteractiveCard className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border-2 border-hef-gold/40 bg-card shadow-md transition-all hover:shadow-xl">
                 <div>
                   <div className="relative w-full aspect-[16/10] bg-muted overflow-hidden">
                     <Image
@@ -78,7 +80,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute top-3 left-3">
-                      <Badge className="bg-[#0D4838] text-white text-xs font-bold px-3 py-1 border border-[#C29B57]/50">
+                      <Badge className="bg-hef-jade text-primary-foreground text-xs font-bold px-3 py-1 border border-hef-gold/50">
                         <TranslatedText>{mainFeatured.category}</TranslatedText>
                       </Badge>
                     </div>
@@ -87,7 +89,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
                   <div className="p-6 sm:p-8 space-y-3">
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#C29B57]" />{" "}
+                        <Calendar className="w-3.5 h-3.5 text-hef-gold" />{" "}
                         {mainFeatured.publishedAt}
                       </span>
                       <span>•</span>
@@ -97,7 +99,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors leading-snug">
+                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-foreground group-hover:text-brand-primary-text dark:group-hover:text-hef-gold transition-colors leading-snug">
                       <TranslatedText>{mainFeatured.title}</TranslatedText>
                     </h3>
 
@@ -110,7 +112,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
                 <div className="px-6 pb-6 pt-0">
                   <Link
                     href={`/news/${mainFeatured.slug}`}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#0D4838] dark:text-[#C29B57] group-hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-brand-primary-text dark:text-hef-gold group-hover:underline cursor-pointer"
                   >
                     <span>
                       <UiText>Đọc toàn văn nghiên cứu</UiText>
@@ -127,7 +129,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <UiText>Bài Viết Mới Nhất</UiText>
               </span>
-              <span className="text-[11px] text-[#C29B57] flex items-center gap-1">
+              <span className="text-[11px] text-hef-gold flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 <UiText> Cập nhật liên tục</UiText>
               </span>
@@ -137,7 +139,7 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
               {latestNews.map((article) => (
                 <li key={article.slug}>
                   <Link href={`/news/${article.slug}`} className="block h-full">
-                    <InteractiveCard className="group flex h-full items-center rounded-xl border border-border bg-card p-3 transition-all hover:border-[#C29B57] hover:shadow-md">
+                    <InteractiveCard className="group flex h-full items-center rounded-xl border border-border bg-card p-3 transition-all hover:border-hef-gold hover:shadow-md">
                       <div className="flex w-full items-start gap-4">
                         <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-28">
                           <Image
@@ -152,11 +154,11 @@ export function NewsFeedSection({ featuredNews, latestNews }: NewsFeedSectionPro
                         <div className="space-y-1 overflow-hidden">
                           <Badge
                             variant="secondary"
-                            className="text-[10px] font-semibold text-[#0D4838] dark:text-[#C29B57] px-2 py-0"
+                            className="text-[10px] font-semibold text-brand-primary-text dark:text-hef-gold px-2 py-0"
                           >
                             <TranslatedText>{article.category}</TranslatedText>
                           </Badge>
-                          <h4 className="text-xs sm:text-sm font-serif font-bold text-foreground group-hover:text-[#0D4838] dark:group-hover:text-[#C29B57] transition-colors line-clamp-2 leading-snug">
+                          <h4 className="text-xs sm:text-sm font-serif font-bold text-foreground group-hover:text-brand-primary-text dark:group-hover:text-hef-gold transition-colors line-clamp-2 leading-snug">
                             <TranslatedText>{article.title}</TranslatedText>
                           </h4>
                           <p className="text-[11px] text-muted-foreground line-clamp-1">

@@ -17,9 +17,9 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
       {/* 1 bài nổi bật lớn bên trái (7 cols) */}
       <div className="lg:col-span-7">
         <Link href={`/news/${featured.slug}`} className="group block lg:h-full">
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-[#dfd7c8] bg-white shadow-xs transition-all hover:shadow-md lg:h-full">
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-brand-divider bg-card shadow-xs transition-all hover:shadow-md lg:h-full">
             {/* Ảnh bìa bài nổi bật */}
-            <div className="relative aspect-16/9 w-full shrink-0 overflow-hidden bg-[#dfd7c8]/40">
+            <div className="relative aspect-16/9 w-full shrink-0 overflow-hidden bg-brand-divider/40">
               <Image
                 src={featured.coverImage}
                 alt={featured.title}
@@ -29,7 +29,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
               <div className="absolute top-4 left-4">
-                <Badge className="bg-[#0D4838] text-white font-semibold shadow-xs">
+                <Badge className="bg-hef-jade text-primary-foreground font-semibold shadow-xs">
                   <TranslatedText>{featured.categoryName}</TranslatedText>
                 </Badge>
               </div>
@@ -37,9 +37,9 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
 
             {/* Nội dung bài nổi bật */}
             <div className="flex flex-1 flex-col gap-3.5 p-5 sm:p-6">
-              <div className="flex items-center gap-3 text-xs text-[#5c554b]">
+              <div className="flex items-center gap-3 text-xs text-brand-subtle-text">
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#C29B57]" />
+                  <Calendar className="w-3.5 h-3.5 text-hef-gold" />
                   {formatVietnameseDate(featured.publishedAt)}
                 </span>
                 <span>•</span>
@@ -50,11 +50,11 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                 </span>
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#292929] group-hover:text-[#0D4838] transition-colors leading-snug">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-hef-charcoal group-hover:text-brand-primary-text transition-colors leading-snug">
                 <TranslatedText>{featured.title}</TranslatedText>
               </h2>
 
-              <p className="text-sm text-[#5c554b] line-clamp-3 leading-relaxed">
+              <p className="text-sm text-brand-subtle-text line-clamp-3 leading-relaxed">
                 <TranslatedText>{featured.sapo}</TranslatedText>
               </p>
 
@@ -64,7 +64,7 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                   {featured.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2 py-0.5 rounded-md bg-[#0D4838]/5 text-[#0D4838] text-[11px] font-medium"
+                      className="px-2 py-0.5 rounded-md bg-hef-jade/5 text-brand-primary-text text-[11px] font-medium"
                     >
                       #<TranslatedText>{tag}</TranslatedText>
                     </span>
@@ -73,9 +73,9 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
               )}
 
               {/* Tác giả & Link đọc toàn văn */}
-              <div className="mt-auto flex items-center justify-between border-t border-[#dfd7c8]/70 pt-3.5 text-xs font-semibold text-[#0D4838]">
-                <span className="flex items-center gap-1.5 text-[#5c554b]">
-                  <User className="w-3.5 h-3.5 text-[#C29B57]" />
+              <div className="mt-auto flex items-center justify-between border-t border-brand-divider/70 pt-3.5 text-xs font-semibold text-brand-primary-text">
+                <span className="flex items-center gap-1.5 text-brand-subtle-text">
+                  <User className="w-3.5 h-3.5 text-hef-gold" />
                   <span>
                     <ContributorName>{featured.author.name}</ContributorName>
                   </span>
@@ -98,9 +98,9 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
             href={`/news/${article.slug}`}
             className={`group flex flex-col${topSide.length === 5 ? " lg:grow" : ""}`}
           >
-            <div className="flex flex-1 items-start gap-3.5 rounded-xl border border-[#dfd7c8] bg-white p-3.5 shadow-2xs transition-all hover:border-[#0D4838] hover:shadow-xs lg:items-center lg:py-2.5">
+            <div className="flex flex-1 items-start gap-3.5 rounded-xl border border-brand-divider bg-card p-3.5 shadow-2xs transition-all hover:border-hef-jade hover:shadow-xs lg:items-center lg:py-2.5">
               {/* Ảnh thu nhỏ tỉ lệ 4/3 */}
-              <div className="relative w-24 sm:w-28 aspect-4/3 rounded-lg overflow-hidden shrink-0 bg-[#dfd7c8]/40 border border-[#dfd7c8]/50">
+              <div className="relative w-24 sm:w-28 aspect-4/3 rounded-lg overflow-hidden shrink-0 bg-brand-divider/40 border border-brand-divider/50">
                 <Image
                   src={article.coverImage}
                   alt={article.title}
@@ -115,26 +115,26 @@ export function NewsTopStory({ featured, topSide }: NewsTopStoryProps) {
                 <div className="flex items-center justify-between gap-1">
                   <Badge
                     variant="outline"
-                    className="border-[#C29B57]/60 text-[#0D4838] text-[10px] font-semibold px-2 py-0"
+                    className="border-hef-gold/60 text-brand-primary-text text-[10px] font-semibold px-2 py-0"
                   >
                     <TranslatedText>{article.categoryName}</TranslatedText>
                   </Badge>
-                  <span className="text-[10px] text-[#5c554b] shrink-0">
+                  <span className="text-[10px] text-brand-subtle-text shrink-0">
                     {formatVietnameseDate(article.publishedAt)}
                   </span>
                 </div>
 
-                <h3 className="text-xs sm:text-sm font-serif font-bold text-[#292929] group-hover:text-[#0D4838] transition-colors line-clamp-2 leading-snug">
+                <h3 className="text-xs sm:text-sm font-serif font-bold text-hef-charcoal group-hover:text-brand-primary-text transition-colors line-clamp-2 leading-snug">
                   <TranslatedText>{article.title}</TranslatedText>
                 </h3>
 
                 {article.sapo && (
-                  <p className="text-[11px] text-[#5c554b] line-clamp-1 leading-normal">
+                  <p className="text-[11px] text-brand-subtle-text line-clamp-1 leading-normal">
                     <TranslatedText>{article.sapo}</TranslatedText>
                   </p>
                 )}
 
-                <div className="flex items-center gap-2 text-[10px] text-[#8C6D32] font-medium pt-0.5">
+                <div className="flex items-center gap-2 text-[10px] text-brand-accent-ink font-medium pt-0.5">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" /> {article.readingMinutes}
                     <UiText> phút đọc</UiText>

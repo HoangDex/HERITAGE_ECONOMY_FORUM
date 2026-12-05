@@ -15,11 +15,14 @@ export interface HomeHero {
   vietnameseTitle: string;
   slogan: string;
   description: string;
-  primaryCta: {
+  badgeIcon?: string;
+  primaryCta?: {
+    icon?: string;
     label: string;
     href: string;
   };
-  secondaryCta: {
+  secondaryCta?: {
+    icon?: string;
     label: string;
     href: string;
   };
@@ -38,6 +41,7 @@ export interface QuickIntro {
   badge?: string;
   content: string;
   subContent: string;
+  actionIcon?: string;
 }
 
 export interface Pillar {
@@ -47,6 +51,7 @@ export interface Pillar {
   subtitle: string;
   description: string;
   iconName: string;
+  imageUrl?: string;
 }
 
 export interface EventSpeaker {
@@ -92,6 +97,8 @@ export interface EventHighlight {
   attendeesExpected: number;
   registrationDeadline: string;
   registrationUrl: string;
+  registrationIcon?: string;
+  forumIcon?: string;
 }
 
 export interface AwardShowcase {
@@ -103,6 +110,8 @@ export interface AwardShowcase {
   nominationDeadline: string;
   regulationsUrl: string;
   nominationUrl: string;
+  nominationIcon?: string;
+  regulationsIcon?: string;
   bannerUrl: string;
 }
 
@@ -147,6 +156,7 @@ export interface HomeConversionCtaCard {
   description: string;
   ctaText: string;
   ctaLink: string;
+  icon?: string;
 }
 
 export interface HomeConversionCta {
@@ -162,6 +172,8 @@ export interface HomePageData {
   activeEvent: EventHighlight;
   award: AwardShowcase;
   featuredProjects: FeaturedProject[];
+  projectsIcon?: string;
+  newsIcon?: string;
   featuredNews: NewsArticle[];
   latestNews: NewsArticle[];
   partners: HomePartner[];

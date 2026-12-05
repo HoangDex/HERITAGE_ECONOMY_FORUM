@@ -17,7 +17,7 @@ export function AboutSectionsForm({ type, propsData, onChange }: AboutSectionsFo
         <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#76232D] uppercase tracking-wider">
             <Sparkles className="w-4 h-4 text-[#C29B57]" />
-            <span>Nhóm 1: Tiêu Đề Banner Giới Thiệu</span>
+            <span>Lời giới thiệu đầu trang</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

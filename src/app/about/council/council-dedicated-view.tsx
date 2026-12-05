@@ -6,7 +6,7 @@ import { PersonDetailDialog } from "@/features/about/components/person-detail-di
 import type { Person } from "@/features/about/types/about.types";
 
 interface CouncilDedicatedViewProps {
-  president: Person;
+  president?: Person;
   vicePresidents: Person[];
   councilMembers: Person[];
   scientificAdvisors: Person[];

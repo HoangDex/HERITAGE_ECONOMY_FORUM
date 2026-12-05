@@ -18,11 +18,11 @@ interface AwardsHeroProps {
 }
 
 export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }: AwardsHeroProps) {
-  const primaryAction = actions?.[0] || {
+  const primaryAction = actions ? actions[0] : {
     label: "Nộp Hồ Sơ Đề Cử Trực Tuyến",
     href: "/contact?loai=giai-thuong#contact-form",
   };
-  const secondaryAction = actions?.[1] || {
+  const secondaryAction = actions ? actions[1] : {
     label: "Tải Bản Quy Chế Xét Chọn (PDF)",
     href: "#quy-che",
   };
@@ -37,7 +37,7 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
       </div>
 
       <div className="space-y-2">
-        <p className="font-serif text-xl font-bold text-[#F5E3BC] italic sm:text-2xl">
+        <p className="font-serif text-xl font-bold text-brand-accent-soft italic sm:text-2xl">
           &ldquo;<TranslatedText>{slogan}</TranslatedText>&rdquo;
         </p>
         <p className={pageHeroDescription}>
@@ -46,27 +46,27 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
       </div>
 
       <div className="flex flex-wrap justify-center gap-3 pt-2">
-        <Link
+        {primaryAction && <Link
           href={primaryAction.href}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 bg-[#F5EFE5] px-4 py-2 whitespace-normal text-[#0D4838] hover:bg-white"
+            "h-auto min-h-10 max-w-full gap-2 bg-hef-ivory px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-card"
           )}
         >
-          <HefIcon name="Award" size="sm" aria-hidden="true" />
+          <HefIcon name={primaryAction.icon} fallback="Award" size="sm" aria-hidden="true" />
           <TranslatedText>{primaryAction.label}</TranslatedText>
           <HefIcon name="ArrowRight" size="sm" aria-hidden="true" />
-        </Link>
-        <a
+        </Link>}
+        {secondaryAction && <a
           href={secondaryAction.href}
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-white/10 px-4 py-2 whitespace-normal text-white hover:bg-white/20 hover:text-white"
+            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-card/10 px-4 py-2 whitespace-normal text-white hover:bg-card/20 hover:text-white"
           )}
         >
-          <HefIcon name="Download" size="sm" aria-hidden="true" />
+          <HefIcon name={secondaryAction.icon} fallback="Download" size="sm" aria-hidden="true" />
           <TranslatedText>{secondaryAction.label}</TranslatedText>
-        </a>
+        </a>}
       </div>
     </PageHero>
   );

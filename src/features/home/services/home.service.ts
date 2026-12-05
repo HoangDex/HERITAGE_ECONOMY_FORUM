@@ -3,17 +3,18 @@
  * Xử lý dữ liệu hiển thị trang chủ và xác thực đăng ký nhận bản tin / kỷ yếu
  */
 
+import type { PageEntity } from "@/features/pages/types/page.types";
 import { homeRepository } from "../repositories/home.repository";
 import { newsletterSubscriptionSchema } from "../schemas/home.schema";
 import type { IHomeService, HomePageData, HomePartner } from "../types/home.types";
 
 export class HomeService implements IHomeService {
-  async getHomePageData(): Promise<HomePageData> {
-    return homeRepository.getHomePageData();
+  async getHomePageData(page?: PageEntity): Promise<HomePageData> {
+    return homeRepository.getHomePageData(page);
   }
 
-  async getPartners(): Promise<HomePartner[]> {
-    return homeRepository.getPartners();
+  async getPartners(selection?: Parameters<typeof homeRepository.getPartners>[0]): Promise<HomePartner[]> {
+    return homeRepository.getPartners(selection);
   }
 
   async subscribeNewsletter(

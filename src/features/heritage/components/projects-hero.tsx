@@ -5,47 +5,62 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
+import type { ActionItem } from "@/features/pages/types/page.types";
 
-export function ProjectsHero() {
+const defaultProjectProposal: ActionItem = {
+  label: "Gửi Đề Xuất Dự Án Mới",
+  href: "/contact?loai=du-an#contact-form",
+};
+
+export function ProjectsHero({
+  content,
+  proposal,
+}: {
+  content?: { title?: string; description?: string; badge?: string };
+  proposal?: ActionItem | null;
+}) {
+  const action = proposal === undefined ? defaultProjectProposal : proposal;
   return (
     <PageHero contentClassName="space-y-5">
       <div className="flex flex-wrap justify-center gap-2">
-        <Badge className="bg-[#0D4838] px-3 py-1 text-white">
-          <UiText>Cơ Sở Dữ Liệu Thực Tiễn</UiText>
+        <Badge className="bg-hef-jade px-3 py-1 text-primary-foreground">
+          <TranslatedText>{content?.badge || "Cơ Sở Dữ Liệu Thực Tiễn"}</TranslatedText>
         </Badge>
-        <Badge variant="outline" className="border-white/65 bg-white/10 text-white">
+        <Badge variant="outline" className="border-white/65 bg-card/10 text-white">
           <UiText>Mô Hình Điển Hình</UiText>
         </Badge>
       </div>
 
       <h1 className={pageHeroTitle}>
-        <UiText>Danh Mục Dự Án & Sáng Kiến Kinh Tế Di Sản</UiText>
+        <TranslatedText>
+          {content?.title || "Danh Mục Dự Án & Sáng Kiến Kinh Tế Di Sản"}
+        </TranslatedText>
       </h1>
 
       <p className={pageHeroDescription}>
         <TranslatedText>
-          Khám phá những dự án và mô hình góp phần bảo tồn, làm mới và phát huy nguồn lực di sản
-          thông qua sáng tạo, công nghệ, kinh tế cộng đồng và hợp tác liên ngành.
+          {content?.description ||
+            "Khám phá những dự án và mô hình góp phần bảo tồn, làm mới và phát huy nguồn lực di sản thông qua sáng tạo, công nghệ, kinh tế cộng đồng và hợp tác liên ngành."}
         </TranslatedText>
       </p>
 
       <div className="flex flex-wrap justify-center gap-3 pt-2">
-        <Link
-          href="/contact?loai=du-an#contact-form"
+        {action && <Link
+          href={action.href}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 bg-[#F5EFE5] px-4 py-2 whitespace-normal text-[#0D4838] hover:bg-white"
+            "h-auto min-h-10 max-w-full gap-2 bg-hef-ivory px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-card"
           )}
         >
-          <HefIcon name="PlusCircle" size="sm" aria-hidden="true" />
-          <UiText>Gửi Đề Xuất Dự Án Mới</UiText>
+          <HefIcon name={action.icon} fallback="PlusCircle" size="sm" aria-hidden="true" />
+          <TranslatedText>{action.label}</TranslatedText>
           <HefIcon name="ArrowRight" size="sm" aria-hidden="true" />
-        </Link>
+        </Link>}
         <a
           href="#danh-muc-du-an"
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-white/10 px-4 py-2 whitespace-normal text-white hover:bg-white/20 hover:text-white"
+            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-card/10 px-4 py-2 whitespace-normal text-white hover:bg-card/20 hover:text-white"
           )}
         >
           <HefIcon name="Compass" size="sm" aria-hidden="true" />

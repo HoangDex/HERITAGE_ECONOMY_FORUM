@@ -8,7 +8,9 @@ import type {
   ContactFormConfig,
   IContactRepository,
 } from "../types/contact.types";
+import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
+import { defaultContactRequestOptions } from "../data/contact-request-types";
 
 const DEFAULT_FORM_CONFIG: ContactFormConfig = {
   title: "Biểu Mẫu Tiếp Nhận Chính Thức",
@@ -20,14 +22,7 @@ const DEFAULT_FORM_CONFIG: ContactFormConfig = {
   fields: {
     type: {
       label: "Nhóm Yêu Cầu *",
-      options: [
-        "Đăng ký tham dự Đại biểu",
-        "Hợp tác Chiến lược & Phát triển",
-        "Tài trợ & Đồng hành Diễn đàn",
-        "Đề xuất Dự án / Mô hình Di sản",
-        "Giải thưởng Phát triển Bền vững",
-        "Yêu cầu / Ý kiến khác",
-      ],
+      options: defaultContactRequestOptions,
     },
     fullName: {
       label: "Họ và tên *",
@@ -92,39 +87,33 @@ const MOCK_CONTACT_DATA: ContactPageData = {
 };
 
 export class ContactRepository implements IContactRepository {
-  async getContactPageData(): Promise<ContactPageData> {
+  async getContactPageData(override?: PagePropsMap): Promise<ContactPageData> {
     try {
-      const page = await pageRepository.findBySlug("contact");
-      if (page && page.props) {
-        const heroSec = page.props.hero || page.props.banner || {};
-        const infoSec = page.props.info || {};
-        const faqSec = page.props.faq || {};
-        const formSec = page.props.form || {};
+      const props = override ?? (await pageRepository.findBySlug("contact"))?.props;
+      if (props) {
+        const heroSec = props.hero || props.banner || {};
+        const infoSec = props.info || {};
+        const faqSec = props.faq || {};
+        const formSec = props.form || {};
 
         const infoStats = Array.isArray(infoSec.stats) ? infoSec.stats : [];
-        const rawQuestions = Array.isArray(faqSec.questions)
-          ? faqSec.questions
-          : Array.isArray(faqSec.cards)
-            ? faqSec.cards.map((c) => ({
+        const rawQuestions = Array.isArray(faqSec.cards)
+          ? faqSec.cards.map((c) => ({
                 question: c.title || "",
                 answer: c.description || "",
               }))
+          : Array.isArray(faqSec.questions)
+            ? faqSec.questions
             : Array.isArray(infoSec.cards)
               ? infoSec.cards.map((c) => ({
                   question: c.title || "",
                   answer: c.description || "",
                 }))
-              : [];
+              : MOCK_CONTACT_DATA.faqs;
 
-        const faqs =
-          rawQuestions.length > 0
-            ? rawQuestions
-                .map((q) => ({
-                  question: q.question || "",
-                  answer: q.answer || "",
-                }))
-                .filter((q) => q.question.trim().length > 0)
-            : MOCK_CONTACT_DATA.faqs;
+        const faqs = rawQuestions
+          .map((q) => ({ question: q.question || "", answer: q.answer || "" }))
+          .filter((q) => q.question.trim().length > 0);
 
         const rawFields = (formSec.fields || {}) as Record<string, unknown>;
         const rawTypeField = (rawFields.type || {}) as Record<string, unknown>;

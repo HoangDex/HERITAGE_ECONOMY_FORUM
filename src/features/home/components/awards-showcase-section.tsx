@@ -24,13 +24,13 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
     <div className="grid gap-8 lg:grid-cols-2 xl:gap-10">
       <FadeIn
         direction="up"
-        className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[#C29B57] bg-linear-to-br from-[#0D4838] via-[#073327] to-[#041D16] p-6 text-white shadow-lg sm:p-8"
+        className="flex min-w-0 flex-col gap-5 rounded-2xl border border-hef-gold bg-linear-to-br from-brand-hero-start via-brand-hero-middle to-brand-deep p-6 text-white shadow-lg sm:p-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Badge className="bg-[#C29B57] px-3 py-1 text-xs font-bold tracking-wider text-[#292929] uppercase">
+          <Badge className="bg-hef-gold px-3 py-1 text-xs font-bold tracking-wider text-secondary-foreground uppercase">
             <TranslatedText>{award.badge}</TranslatedText>
           </Badge>
-          <span className="flex items-center gap-1 text-xs font-semibold text-[#E4C788]">
+          <span className="flex items-center gap-1 text-xs font-semibold text-brand-accent-light">
             <HefIcon name="Clock" size="xs" aria-hidden="true" />
             <UiText> Hạn đề cử: </UiText>
             <TranslatedText>{award.nominationDeadline}</TranslatedText>
@@ -38,10 +38,10 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="font-serif text-2xl leading-snug font-bold text-[#F5EFE5] sm:text-3xl">
+          <h2 className="font-serif text-2xl leading-snug font-bold text-hef-ivory sm:text-3xl">
             <TranslatedText>{award.awardName}</TranslatedText>
           </h2>
-          <p className="text-xs font-medium text-[#E4C788] italic sm:text-sm">
+          <p className="text-xs font-medium text-brand-accent-light italic sm:text-sm">
             &ldquo;<TranslatedText>{award.subtitle}</TranslatedText>&rdquo;
           </p>
         </div>
@@ -51,8 +51,8 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
         </p>
 
         {award.criteria.length > 0 && (
-          <div className="space-y-2 rounded-xl border border-white/15 bg-white/5 p-4">
-            <p className="text-[11px] font-bold tracking-wider text-[#E4C788] uppercase">
+          <div className="space-y-2 rounded-xl border border-white/15 bg-card/5 p-4">
+            <p className="text-[11px] font-bold tracking-wider text-brand-accent-light uppercase">
               <UiText>Tiêu chí đánh giá</UiText>
             </p>
             <ul className="space-y-2 text-xs text-white/90">
@@ -79,20 +79,20 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
             href={award.nominationUrl}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "flex-1 gap-2 bg-[#C29B57] font-bold text-[#292929] hover:bg-[#E4C788]"
+              "flex-1 gap-2 bg-hef-gold font-bold text-secondary-foreground hover:bg-brand-accent-light"
             )}
           >
-            <HefIcon name="Send" size="xs" aria-hidden="true" />
+            <HefIcon name={award.nominationIcon} fallback="Send" size="xs" aria-hidden="true" />
             <UiText>Nộp hồ sơ đề cử</UiText>
           </Link>
           <Link
             href={regulationsUrl}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
-              "flex-1 gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              "flex-1 gap-2 border-white/30 bg-card/10 text-white hover:bg-card/20 hover:text-white"
             )}
           >
-            <HefIcon name="FileText" variant="gold" size="xs" aria-hidden="true" />
+            <HefIcon name={award.regulationsIcon} fallback="FileText" variant="gold" size="xs" aria-hidden="true" />
             <UiText>Xem quy chế giải thưởng</UiText>
           </Link>
         </div>
@@ -105,7 +105,7 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
           </h2>
           <Link
             href="/awards#hang-muc"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D4838] hover:underline dark:text-[#C29B57]"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary-text hover:underline dark:text-hef-gold"
           >
             <UiText>Xem tất cả hạng mục</UiText>
             <HefIcon name="ArrowRight" size="xs" aria-hidden="true" />
@@ -118,7 +118,7 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
               key={category.id}
               className="flex gap-3 rounded-xl border border-border bg-card p-4 sm:items-start"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#C29B57]/15">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-hef-gold/15">
                 <HefIcon
                   name={category.iconName as IconName}
                   variant="jade"

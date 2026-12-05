@@ -77,6 +77,7 @@ export const statItemSchema = z.object({
 const stringOrNumberIdSchema = z.union([z.string(), z.number()]);
 
 export const cardItemSchema = z.object({
+  id: z.string().optional(),
   badge: z.string().optional(),
   subBadge: z.string().optional(),
   title: z.string().optional(),
@@ -139,6 +140,7 @@ export const processStepItemSchema = z.object({
 
 export const universalSectionPropsSchema = z
   .object({
+    order: z.number().int().optional(),
     id: stringOrNumberIdSchema.optional(),
     badge: z.string().optional(),
     subBadge: z.string().optional(),
@@ -165,6 +167,8 @@ export const universalSectionPropsSchema = z
     actions: z.array(actionItemSchema).optional(),
     stats: z.array(statItemSchema).optional(),
     cards: z.array(cardItemSchema).optional(),
+    visibleIds: z.array(z.string()).nullish(),
+    awardVisibleIds: z.array(z.string()).nullish(),
     groups: z.array(groupItemSchema).optional(),
     categories: z.array(groupItemSchema).optional(),
     questions: z.array(faqQuestionItemSchema).optional(),
@@ -200,7 +204,7 @@ export const seoPropsSchema = z.object({
   metaDescription: z.string().max(300).optional(),
   keywords: z.array(z.string()).optional(),
   ogImage: z.string().url("Đường dẫn ảnh OG không hợp lệ").optional().or(z.literal("")),
-  canonicalUrl: z.string().optional(),
+  canonicalUrl: z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).optional(),
 });
 
 export const createPageSchema = z.object({
@@ -223,7 +227,10 @@ export const createPageSchema = z.object({
   order: z.number().int().default(0),
 });
 
-export const updatePageSchema = createPageSchema.partial();
+export const updatePageSchema = createPageSchema.partial().extend({
+  isPublished: z.boolean().optional(),
+  order: z.number().int().optional(),
+});
 
 export const addSectionSchema = z.object({
   key: z.string().optional(),
@@ -235,7 +242,10 @@ export const addSectionSchema = z.object({
   props: universalSectionPropsSchema.default({}),
 });
 
-export const updateSectionSchema = addSectionSchema.partial();
+export const updateSectionSchema = addSectionSchema.partial().extend({
+  isVisible: z.boolean().optional(),
+  props: universalSectionPropsSchema.optional(),
+});
 
 export const reorderSectionsSchema = z.object({
   sectionIds: z.array(z.string()).min(1, "Danh sách thứ tự Section không được rỗng"),

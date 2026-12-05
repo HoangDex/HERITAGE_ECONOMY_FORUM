@@ -135,6 +135,8 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   "Các Ủy viên Hội đồng": "Council Members",
   "Ủy viên và Cố vấn Hội đồng": "Council Members and Advisors",
   "04 Phiên Nghị Sự Chuyên Đề": "Four Thematic Sessions",
+  "Phiên Nghị Sự Chuyên Đề": "Thematic Sessions",
+  "Phiên Chuyên Đề": "Thematic Sessions",
   "Ban Điều Hành": "Executive Board",
   "Các Phó Trưởng ban Điều hành": "Deputy Heads of the Executive Board",
   "Cố vấn và Nhân sự chuyên trách": "Advisors and Department Staff",

@@ -1,7 +1,8 @@
-import { Metadata } from "next";
-import { forumService, ForumPageView } from "@/features/forum";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Kỳ Diễn đàn Kinh tế Di sản 2026 | Heritage Economy Forum",
   description:
     "Chương trình chính thức Diễn đàn Kinh tế Di sản 2026: 04 phiên nghị sự, trục thời gian, danh sách diễn giả đầu ngành, thư viện kỷ yếu nghiên cứu và đối tác ban tổ chức.",
@@ -12,8 +13,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ForumPage() {
-  const edition = await forumService.getActiveEdition();
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("forum", defaultMetadata);
+}
 
-  return <ForumPageView edition={edition} />;
+export default async function ForumPage() {
+  const page = await requirePublicPage("forum");
+  return <CmsPageContent page={page} />;
 }

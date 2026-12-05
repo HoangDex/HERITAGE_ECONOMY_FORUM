@@ -1,11 +1,11 @@
-import { Metadata } from "next";
-import { aboutService, AboutPageView } from "@/features/about";
-import { homeService } from "@/features/home";
+import type { Metadata } from "next";
+import { CmsPageContent } from "@/features/pages/components/cms-page-content";
+import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
 // Tối ưu hóa hiệu năng render: Kích hoạt Incremental Static Regeneration (ISR) mỗi 60s
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Giới thiệu – Về Diễn đàn Kinh tế Di sản (HEF)",
   description:
     "Tìm hiểu về tôn chỉ, tầm nhìn, sứ mệnh, Hội đồng Diễn đàn, Ban Điều hành chuyên trách và mạng lưới đối tác đồng hành kiến tạo giá trị kinh tế di sản văn hóa bền vững.",
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AboutPage() {
-  const [data, homePartners] = await Promise.all([
-    aboutService.getAboutPageData(),
-    homeService.getPartners(),
-  ]);
+export async function generateMetadata(): Promise<Metadata> {
+  return getPublicPageMetadata("about", defaultMetadata);
+}
 
-  return <AboutPageView initialData={data} homePartners={homePartners} />;
+export default async function AboutPage() {
+  const page = await requirePublicPage("about");
+  return <CmsPageContent page={page} />;
 }

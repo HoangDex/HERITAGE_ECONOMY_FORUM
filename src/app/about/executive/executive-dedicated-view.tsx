@@ -6,7 +6,7 @@ import { PersonDetailDialog } from "@/features/about/components/person-detail-di
 import type { Person, ExecutiveDepartment } from "@/features/about/types/about.types";
 
 interface ExecutiveDedicatedViewProps {
-  head: Person;
+  head?: Person;
   advisor?: Person;
   deputies: Person[];
   departments: ExecutiveDepartment[];
