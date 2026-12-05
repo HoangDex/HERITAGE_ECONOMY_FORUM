@@ -15,36 +15,30 @@ Vòng đời vận hành toàn bộ hệ thống Diễn đàn Kinh tế Di sản
 
 ```mermaid
 flowchart LR
-    Phase1["Giai Đoạn 1\nĐịnh Danh SSO\n(VNeID / CQNN / Entra)"] --> Phase2["Giai Đoạn 2\nQuản Trị CMS Động\n(Kéo Thả Section JSON)"]
+    Phase1["Giai đoạn 1\nĐăng nhập Admin hoặc Manager"] --> Phase2["Giai đoạn 2\nChỉnh nội dung và xem trước"]
     Phase2 --> Phase3["Giai Đoạn 3\nKiểm Định & Lưu Trữ\n(Prisma 7 Pool + Fallback)"]
     Phase3 --> Phase4["Giai Đoạn 4\nXuất Bản Web Public\n(SSR Dynamic Sections)"]
-    Phase4 -.->|Đại biểu bình chọn & tham luận| Phase2
+    Phase4 -.->|Khách gửi yêu cầu qua form liên hệ| Phase2
 ```
 
 ---
 
-## 2. FLOW 1: ĐỊNH DANH & XÁC THỰC ĐƠN ĐIỂM (SSO AUTHENTICATION FLOW)
+## 2. FLOW 1 – Đăng nhập CMS
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Đại Biểu / Quản Trị Viên
-    participant Web as Login UI (/login)
-    participant IdP as Identity Provider (VNeID / CQNN / Entra)
-    participant AuthGuard as SSO & RBAC Guard
-    participant Session as Session Store (JWT)
+    actor User as Admin hoặc Manager
+    participant Web as Trang đăng nhập
+    participant Auth as Dịch vụ tài khoản CMS
+    participant DB as PostgreSQL
 
-    User->>Web: Truy cập cổng /login
-    Web->>User: Hiển thị 3 cổng SSO (VNeID, Cơ quan Nhà nước, Enterprise)
-    User->>Web: Nhấp chọn "VNeID / Dịch Vụ Công Quốc Gia"
-    Web->>IdP: Redirect tới IdP kèm Client ID, State, Code Challenge (PKCE)
-    User->>IdP: Quét mã QR VNeID / Xác thực sinh trắc học
-    IdP->>Web: Callback về /api/auth/callback với Auth Code & State
-    Web->>AuthGuard: Đổi Code lấy Token (OAuth 2.0 Token Exchange)
-    AuthGuard->>IdP: Verify Signature & Claims (Họ tên, CCCD, Đơn vị, Vai trò)
-    AuthGuard->>Session: Khởi tạo Session Cookie (HttpOnly, Secure, SameSite=Lax)
-    Session-->>Web: Trả về trạng thái xác thực thành công
-    Web->>User: Chuyển hướng vào /admin/dashboard (hoặc trang chuyên đề)
+    User->>Web: Nhập email và mật khẩu tại /login
+    Web->>Auth: Kiểm tra thông tin đăng nhập
+    Auth->>DB: Đọc tài khoản và xác minh mật khẩu
+    Auth->>DB: Lưu phiên có thời hạn
+    Auth-->>Web: Cấp cookie HttpOnly
+    Web->>User: Mở trang quản trị theo quyền
 ```
 
 ---

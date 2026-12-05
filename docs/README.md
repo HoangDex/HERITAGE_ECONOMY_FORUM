@@ -2,6 +2,11 @@
 
 Chào mừng bạn đến với bộ tài liệu kỹ thuật của **Heritage Economy Forum**. Vui lòng tham khảo các tài liệu chuyên đề chi tiết dưới đây:
 
+[CMS website HEF](./CMS.md) hướng dẫn chạy hệ thống, cấp tài khoản quản trị, phân loại dữ liệu và xem mẫu JSON của trang.
+
+- [Triển khai Supabase và Vercel](./DEPLOYMENT.md)
+- [Kế hoạch kiểm thử CMS](./CMS_TEST_PLAN.md)
+
 ---
 
 ### 📚 Danh Mục Tài Liệu Kỹ Thuật
@@ -10,7 +15,7 @@ Chào mừng bạn đến với bộ tài liệu kỹ thuật của **Heritage E
    - Kiến trúc Dynamic Page-to-Section JSON CMS (7 trang chuyên đề, bảng `pages` CSDL).
    - Quy chuẩn 7 Layer và cú pháp Function Signature bắt buộc.
    - Design tokens: Đỏ son (`#76232D`), Vàng đồng (`#C29B57`), Ngà voi (`#F5EFE5`), Đen than (`#292929`).
-   - Icon Component System (`HefIcon`, `BrandLogo`) và Xác thực Đơn điểm SSO (VNeID, Gov IdP, Enterprise).
+   - Icon Component System (`HefIcon`, `BrandLogo`) và xác thực tài khoản CMS.
 
 2. [**Kiến Trúc Phần Mềm & Chuẩn Mực Next.js (Software Engineering Standards)**](./NEXTJS_AND_SOFTWARE_ENGINEERING_STANDARDS.md)
    - Áp dụng nguyên lý SOLID, DRY, KISS, YAGNI trong fullstack TypeScript.
@@ -19,12 +24,12 @@ Chào mừng bạn đến với bộ tài liệu kỹ thuật của **Heritage E
 
 3. [**Kiến Trúc Phân Lớp Sạch & Feature Apps (Clean Architecture)**](./ARCHITECTURE.md)
    - Chi tiết cấu trúc 7 Layer trong mỗi Feature module.
-   - Sơ đồ dòng dữ liệu từ User/Browser đến MySQL Database.
+   - Sơ đồ dòng dữ liệu từ User/Browser đến PostgreSQL Database.
    - Nguyên tắc ranh giới module (Module Boundary) và Barrel Export.
 
-4. [**Cơ Sở Dữ Liệu: Prisma 7 & MySQL Connection Pool**](./PRISMA7_DATABASE.md)
+4. [**Cơ Sở Dữ Liệu: Prisma 7 & PostgreSQL Connection Pool**](./PRISMA7_DATABASE.md)
    - Điểm mới của Prisma 7 (chuyển đổi datasource migrate sang `prisma.config.ts`).
-   - Cấu hình Connection Pool hiệu năng cao với `@prisma/adapter-mariadb`.
+   - Cấu hình Connection Pool hiệu năng cao với `@prisma/adapter-pg`.
    - Danh sách bảng, schema và quy trình migration, seeding.
 
 5. [**Quy Chuẩn Code & Định Dạng Request/Response (Coding Standards)**](./CODING_STANDARDS.md)

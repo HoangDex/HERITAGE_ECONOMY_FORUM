@@ -2,7 +2,7 @@
 ## DIỄN ĐÀN KINH TẾ DI SẢN (HERITAGE ECONOMY FORUM - HEF)
 
 > **Tài liệu kỹ thuật**: Phiên bản 2.0 (Page-Centric Hybrid CMS Architecture)  
-> **Áp dụng cho**: Toàn bộ hệ thống quản trị CMS, REST APIs, Server Actions và CSDL MariaDB / MySQL.
+> **Áp dụng cho**: Toàn bộ hệ thống quản trị CMS, REST APIs, Server Actions và CSDL PostgreSQL.
 
 ---
 
@@ -488,7 +488,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 // ==========================================
@@ -657,7 +657,7 @@ model ArticleContent {
   articleId       String   @unique
   article         Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
   contentJson     Json     // Cây khối JSON xuất từ CKEditor (Headings, Paragraphs, Quotes, Figures)
-  contentHtml     String   @db.LongText // HTML biên dịch sẵn cho SEO
+  contentHtml     String   @db.Text // HTML biên dịch sẵn cho SEO
   tableOfContents Json?    // Mục lục tự động [{ anchor, title, level }]
   footnotes       Json?    // Chú thích cuối bài
   updatedAt       DateTime @updatedAt
@@ -932,14 +932,14 @@ Cấu hình tại `prisma.config.ts` (Prisma 7 tự động quét đệ quy thư
 export default defineConfig({
   schema: "src/prisma",
   datasource: {
-    url: process.env.DATABASE_URL || "mysql://root:root@localhost:3306/heritage_economy_forum_db",
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL,
   },
 });
 ```
 
-Hệ thống cung cấp sẵn lớp dịch vụ kết nối Connection Pool MariaDB / MySQL Adapter tại `src/prisma/prisma.service.ts`:
+Hệ thống dùng chung connection pool PostgreSQL tại `src/lib/prisma.ts`. Các script và trình kiểm tra kết nối truy cập qua `src/prisma/prisma.service.ts`.
 ```ts
-import { prisma, prismaService, mysqlPool } from "@/prisma";
+import { prisma, prismaService, postgresPool } from "@/prisma";
 
 // Kiểm tra sức khỏe kết nối pool
 const health = await prismaService.healthCheck();

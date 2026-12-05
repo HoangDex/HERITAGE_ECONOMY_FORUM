@@ -44,12 +44,12 @@ Hệ thống được tổ chức theo từng domain nghiệp vụ độc lập 
 │                  LAYER 3: DATA ACCESS / REPOSITORY LAYER                      │
 │  - HeritageRepository (Triển khai IHeritageRepository)                        │
 │  - Giao tiếp cơ sở dữ liệu qua Prisma 7 Client                                │
-│  - Tích hợp MySQL Connection Pool (@prisma/adapter-mariadb)                  │
-│  - Graceful Fallback dữ liệu khi chưa bật DB MySQL                            │
+│  - Tích hợp PostgreSQL Connection Pool (@prisma/adapter-pg)                  │
+│  - Graceful Fallback dữ liệu khi chưa bật DB PostgreSQL                            │
 └──────────────────────────────────────┬────────────────────────────────────────┘
                                        ▼
 ┌───────────────────────────────────────────────────────────────────────────────┐
-│                    DATABASE & DRIVER ADAPTER (MySQL Pool)                     │
+│                    DATABASE & DRIVER ADAPTER (PostgreSQL Pool)                     │
 │  - src/lib/prisma.ts (Singleton Connection Pool)                              │
 │  - src/prisma/schema.prisma (Models: User, Post, HeritageProject)             │
 └───────────────────────────────────────────────────────────────────────────────┘
@@ -97,7 +97,7 @@ import { heritageService, HeritageCard, useHeritageProjects } from "@/features/h
 2. Next.js thực thi `src/app/heritage/page.tsx` trên Server.
 3. Server Component gọi trực tiếp `heritageService.getProjects()`.
 4. `heritageService` gọi `heritageRepository.findAll()`.
-5. `heritageRepository` truy vấn MySQL qua Prisma 7 pool adapter.
+5. `heritageRepository` truy vấn PostgreSQL qua Prisma 7 pool adapter.
 6. Dữ liệu được render thành HTML gửi về trình duyệt với **độ trễ 0ms network API**.
 
 ### Luồng 2: Form Mutation tạo Dự án mới (Server Action)
@@ -107,6 +107,6 @@ import { heritageService, HeritageCard, useHeritageProjects } from "@/features/h
 3. Server Action gọi `createHeritageSchema.safeParse(input)`. Nếu sai, trả về lỗi ngay.
 4. Server Action chuyển tiếp dữ liệu hợp lệ cho `heritageService.createProject()`.
 5. `heritageService` tự động sinh slug tiếng Việt không dấu duy nhất.
-6. `heritageRepository.create()` thực thi lệnh INSERT vào MySQL.
+6. `heritageRepository.create()` thực thi lệnh INSERT vào PostgreSQL.
 7. Server Action gọi `revalidatePath("/heritage")` để làm mới cache trang.
 8. Trả về `ApiResponse<HeritageProject>` có gắn nhãn thời gian Việt Nam.

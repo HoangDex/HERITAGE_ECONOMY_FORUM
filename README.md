@@ -11,7 +11,7 @@ Dự án cung cấp bộ tài liệu kỹ thuật chi tiết theo chuẩn công 
 - 📐 [**Chuẩn Mực Kỹ Thuật Phần Mềm & Next.js (SOLID, Clean Code, React 19)**](./docs/NEXTJS_AND_SOFTWARE_ENGINEERING_STANDARDS.md)
 - 🏛️ [**Kiến Trúc Hệ Thống (Clean Architecture 7-Layer & Feature Apps)**](./docs/ARCHITECTURE.md)
 - 🎨 [**Quy Chuẩn Thiết Kế & Hệ Thống UI/UX (Design System Guidelines)**](./DESIGN.md)
-- 🗄️ [**Cơ Sở Dữ Liệu: Prisma 7 & MySQL Pool Adapter**](./docs/PRISMA7_DATABASE.md)
+- 🗄️ [**Cơ Sở Dữ Liệu: Prisma 7 & PostgreSQL Pool Adapter**](./docs/PRISMA7_DATABASE.md)
 - ⏱️ [**Quy Chuẩn Code & Định Dạng Request/Response/Datetime VN**](./docs/CODING_STANDARDS.md)
 - 🤖 [**Bộ Hướng Dẫn AI Dùng Chung Cho Mọi Trợ Lý (Universal AI Coding Rules)**](./AI_INSTRUCTIONS.md)
 
@@ -34,8 +34,8 @@ Thay vì cố định cho một AI duy nhất, dự án thiết kế tài liệu
 ## 🛠️ Công nghệ sử dụng (Tech Stack)
 
 - **Framework**: [Next.js (App Router)](https://nextjs.org/) - Fullstack React Framework
-- **Database & ORM**: [Prisma 7](https://www.prisma.io/) + Driver Adapter MySQL/MariaDB Connection Pool
-- **Driver Adapter**: [`@prisma/adapter-mariadb`](https://www.npmjs.com/package/@prisma/adapter-mariadb) & [`mariadb`](https://www.npmjs.com/package/mariadb)
+- **Database & ORM**: [Prisma 7](https://www.prisma.io/) + Driver Adapter PostgreSQL Connection Pool
+- **Driver Adapter**: [`@prisma/adapter-pg`](https://www.npmjs.com/package/@prisma/adapter-pg) & [`pg`](https://www.npmjs.com/package/pg)
 - **Language**: [TypeScript](https://www.typescriptlang.org/) (Strict type-checking)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
 - **UI Component Library**: [shadcn/ui](https://ui.shadcn.com/)
@@ -55,7 +55,7 @@ HERITAGE_ECONOMY_FORUM/
 ├── docs/                       # 📚 BỘ TÀI LIỆU KIẾN TRÚC & HƯỚNG DẪN
 │   ├── NEXTJS_AND_SOFTWARE_ENGINEERING_STANDARDS.md # Chuẩn mực phần mềm & Next.js
 │   ├── ARCHITECTURE.md         # Phân tầng kiến trúc sạch (Clean Layered Architecture)
-│   ├── PRISMA7_DATABASE.md     # Cấu hình Prisma 7 & MySQL Driver Adapter Pool
+│   ├── PRISMA7_DATABASE.md     # Cấu hình Prisma 7 & PostgreSQL Driver Adapter Pool
 │   └── CODING_STANDARDS.md     # Quy chuẩn cú pháp, API Response, Datetime VN
 │
 ├── AI_INSTRUCTIONS.md          # 🤖 BỘ QUY TẮC AI DÙNG CHUNG CHO MỌI AI ASSISTANT
@@ -79,7 +79,7 @@ HERITAGE_ECONOMY_FORUM/
     │   └── heritage/           # Module: Dự án & Mô hình kinh tế di sản (Mẫu 7 Layer chuẩn)
     │       ├── types/          # Layer 1: Domain Entities & DTOs
     │       ├── schemas/        # Layer 2: Zod Schemas
-    │       ├── repositories/   # Layer 3: Prisma Data Access (MySQL Pool + Fallback)
+    │       ├── repositories/   # Layer 3: Prisma Data Access (PostgreSQL Pool + Fallback)
     │       ├── services/       # Layer 4: Business Rules & Logic
     │       ├── actions/        # Layer 5A: Server Actions
     │       ├── hooks/          # Layer 6A: React Hooks
@@ -101,60 +101,32 @@ HERITAGE_ECONOMY_FORUM/
 
 ---
 
-## 🚀 Hướng dẫn cài đặt & Khởi chạy (Getting Started)
+## 🚀 Chạy dự án trên Windows
 
-### 1. Cài đặt Dependencies
+Dùng Node.js 22, pnpm theo phiên bản trong `package.json` và PostgreSQL đang chạy. Với bản cài mới, tạo database `heritage_economy_forum` theo [hướng dẫn PostgreSQL](./docs/PRISMA7_DATABASE.md).
 
-```bash
-pnpm install
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+pnpm install --frozen-lockfile
 ```
 
-### 2. Cấu hình biến môi trường
+Điền `DATABASE_URL` trong `.env`. Để trống `DIRECT_URL` nếu dùng một kết nối PostgreSQL cục bộ. Sau khi xác nhận đúng database thử hoặc phát triển mới, chạy từng lệnh theo thứ tự.
 
-Sao chép `.env.example` thành `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Cập nhật chuỗi kết nối MySQL:
-
-```env
-DATABASE_URL="mysql://root:password@localhost:3306/heritage_economy_forum"
-```
-
-### 3. Các Lệnh Thao Tác Cơ Sở Dữ Liệu & Code
-
-```bash
-# Tự động format toàn bộ mã nguồn bằng Prettier
-pnpm format
-
-# Sinh mã Prisma Client (từ src/prisma/schema.prisma)
-pnpm prisma:generate
-
-# Kiểm tra cú pháp schema & prisma.config.ts
-pnpm prisma:validate
-
-# Đồng bộ schema lên MySQL
-pnpm prisma:migrate
-
-# Gieo mầm dữ liệu mẫu
+```powershell
+pnpm db:check --migration
+pnpm exec prisma migrate deploy
+pnpm db:check
 pnpm db:seed
-
-# Mở giao diện Prisma Studio
-pnpm prisma:studio
-
-# Kiểm thử độc lập Service & Pool
-pnpm demo:prisma
 ```
 
-### 4. Chạy môi trường phát triển (Dev Server)
+Điền `CMS_ADMIN_EMAIL` và `CMS_ADMIN_PASSWORD` trong `.env` để cấp Admin lần đầu. Mật khẩu cần ít nhất 14 ký tự.
 
-```bash
+```powershell
+pnpm cms:provision-admin
 pnpm dev
 ```
 
-Mở trình duyệt tại [http://localhost:3000](http://localhost:3000).
+Mở [website](http://localhost:3000), [trang đăng nhập CMS](http://localhost:3000/login) hoặc [điểm kiểm tra kết nối](http://localhost:3000/api/health). Xem [hướng dẫn Supabase và Vercel](./docs/DEPLOYMENT.md) để cấu hình PostgreSQL online.
 
 ---
 

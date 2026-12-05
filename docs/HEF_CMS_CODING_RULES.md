@@ -20,8 +20,8 @@
 3. [Quy Chuẩn 7 Layer & Cú Pháp Function Signature Nghiêm Ngặt](#3-quy-chuẩn-7-layer--cú-pháp-function-signature-nghiêm-ngặt)
 4. [Hệ Thống Nhận Diện UI, Màu Sắc, Typography & Viền](#4-hệ-thống-nhận-diện-ui-màu-sắc-typography--viền)
 5. [Chuẩn Hóa Icon Component System (`HefIcon` & `BrandLogo`)](#5-chuẩn-hóa-icon-component-system-heficon--brandlogo)
-6. [Kiến Trúc Xác Thực Đơn Điểm SSO (Single Sign-On) & RBAC](#6-kiến-trúc-xác-thực-đơn-điểm-sso-single-sign-on--rbac)
-7. [Chuẩn Hóa CSDL Prisma 7, MariaDB Pool & Graceful Fallback](#7-chuẩn-hóa-csdl-prisma-7-mariadb-pool--graceful-fallback)
+6. [Tài khoản CMS và phân quyền](#6-tài-khoản-cms-và-phân-quyền)
+7. [Chuẩn Hóa CSDL Prisma 7, PostgreSQL Pool & Graceful Fallback](#7-chuẩn-hóa-csdl-prisma-7-postgresql-pool--graceful-fallback)
 8. [Chuẩn Hóa Request/Response & Datetime Việt Nam (GMT+7)](#8-chuẩn-hóa-requestresponse--datetime-việt-nam-gmt7)
 9. [Checklist Kiểm Định Chất Lượng Bắt Buộc](#9-checklist-kiểm-định-chất-lượng-bắt-buộc)
 
@@ -56,8 +56,8 @@ Website Diễn đàn Kinh tế Di sản (HEF) là cổng thông tin đối ngo�
 flowchart TD
     Admin[Admin CMS Dashboard] -->|Thêm/Sửa/Sắp xếp Sections| Service[PageService]
     Service -->|Zod Validate & Sanitize| Repo[PageRepository]
-    Repo -->|Prisma 7 Driver Adapter| MariaDB[(MariaDB / MySQL)]
-    MariaDB -->|Lưu JSON Schema| PageTable["Table: pages (slug, name, seoProps, sections JSON)"]
+    Repo -->|Prisma 7 Driver Adapter| PostgreSQL[(PostgreSQL / PostgreSQL)]
+    PostgreSQL -->|Lưu JSON Schema| PageTable["Table: pages (slug, name, seoProps, sections JSON)"]
     PageTable -->|Fetch Server Component| PublicWeb[Public Web UI Renderer]
     PublicWeb -->|Render tương ứng| Sec1[Hero Section]
     PublicWeb -->|Render tương ứng| Sec2[5 Pillars Section]
@@ -243,26 +243,14 @@ import { HefIcon } from "@/components/icons/hef-icon";
 
 ---
 
-## 6. KIẾN TRÚC XÁC THỰC ĐƠN ĐIỂM SSO (SINGLE SIGN-ON) & RBAC
+## 6. Tài khoản CMS và phân quyền
 
-Căn cứ tính chất cấp quốc gia của Diễn đàn, hệ thống triển khai kiến trúc SSO mở, sẵn sàng tích hợp với các hệ thống định danh nhà nước và doanh nghiệp:
+Biên tập viên đăng nhập bằng email và mật khẩu đã cấp. CMS băm mật khẩu, lưu phiên có thời hạn trong PostgreSQL và sử dụng cookie HttpOnly.
 
-### 6.1. Các Nhà Cung Cấp Định Danh SSO (Identity Providers):
+- `ADMIN` quản trị nội dung, cấu hình, tài khoản và hộp thư.
+- `MANAGER` chỉnh sửa nội dung, danh mục và nhận diện website. Quyền quản lý tài khoản, hộp thư và cấu trúc trang thuộc Admin.
 
-1. **VNeID & Cổng Dịch Vụ Công Quốc Gia**: Định danh công dân, đại biểu và cán bộ quản lý di sản.
-2. **Cổng SSO Cơ Quan Nhà Nước (Gov IdP)**: Giao thức OpenID Connect (OIDC) hoặc SAML 2.0 liên kết liên ngành.
-3. **Enterprise SSO (Microsoft Entra ID / Google Workspace)**: Dành cho các tập đoàn kinh tế tài trợ và các chuyên gia quốc tế.
-4. **Local CMS Credentials**: Fallback mật khẩu băm bcrypt dành cho ban quản trị nội bộ trong giai đoạn setup.
-
-### 6.2. Phân Quyền Vai Trò (RBAC Roles):
-
-- `SUPER_ADMIN`: Toàn quyền hệ thống, phân quyền, cấu hình CMS.
-- `CONTENT_ADMIN`: Toàn quyền tạo, duyệt và xóa 7 trang chuyên đề và sections.
-- `EDITOR`: Soạn thảo nội dung các section, tạo bản nháp.
-- `PUBLISHER`: Quyền xuất bản bản nháp lên website công khai.
-- `EVENT_MANAGER`: Quản lý diễn đàn tọa đàm, phiên thảo luận, đại biểu.
-- `AWARD_MANAGER`: Quản trị cổng bình chọn và hồ sơ giải thưởng.
-- `PROJECT_MANAGER`: Quản trị danh mục dự án đầu tư di sản và đối tác PPP.
+Máy chủ kiểm tra quyền tại API và Server Actions. Xem [cách cấp tài khoản](DEPLOYMENT.md#2-chạy-migration-và-chuẩn-bị-dữ-liệu).
 
 ---
 
@@ -272,7 +260,7 @@ Căn cứ tính chất cấp quốc gia của Diễn đàn, hệ thống triển
 
 - Vị trí schema: `src/prisma/schema.prisma`.
 - Cấm sử dụng directive `url = env(...)` trong `schema.prisma`. Datasource URL được cấu hình tại `prisma.config.ts`.
-- Singleton connection pool: `src/lib/prisma.ts` sử dụng `@prisma/adapter-mariadb` kết hợp `mariadb.createPool()`.
+- Singleton connection pool: `src/lib/prisma.ts` sử dụng `@prisma/adapter-pg` kết hợp `new Pool() từ pg`.
 
 ### 7.2. Graceful In-Memory Fallback:
 

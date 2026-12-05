@@ -24,13 +24,13 @@ Mỗi lớp, hàm, và module chỉ đảm nhiệm duy nhất một lý do để
 Hệ thống mở để mở rộng tính năng mới nhưng đóng kín trước việc sửa đổi các module cốt lõi đã chạy ổn định:
 
 - Sử dụng Interface Contracts (`IHeritageRepository`, `IHeritageService`).
-- Khi cần thay đổi cơ chế lưu trữ (ví dụ từ MySQL sang PostgreSQL hoặc MongoDB), chỉ cần viết một Repository mới triển khai cùng Interface mà không cần sửa một dòng code nào trong `HeritageService`.
+- Khi cần thay đổi cơ chế lưu trữ (ví dụ từ PostgreSQL sang PostgreSQL hoặc MongoDB), chỉ cần viết một Repository mới triển khai cùng Interface mà không cần sửa một dòng code nào trong `HeritageService`.
 
 #### L - Liskov Substitution Principle (Thay Thế Liskov)
 
 Các triển khai cụ thể của một Interface phải có khả năng thay thế lẫn nhau mà không làm hỏng tính đúng đắn của chương trình:
 
-- `HeritageRepository` (sử dụng Prisma MySQL) và `MockHeritageRepository` (dùng trong Unit Test) đều triển khai `IHeritageRepository` và có hành vi hợp đồng giống hệt nhau.
+- `HeritageRepository` (sử dụng Prisma PostgreSQL) và `MockHeritageRepository` (dùng trong Unit Test) đều triển khai `IHeritageRepository` và có hành vi hợp đồng giống hệt nhau.
 
 #### I - Interface Segregation Principle (Phân Tách Interface)
 
@@ -188,14 +188,14 @@ export default async function DetailPage({ params }: PageProps) {
 ## PHẦN III: QUY CHUẨN CƠ SỞ DỮ LIỆU & PRISMA 7
 
 1. **Kiến trúc Datasource Prisma 7**:
-   - File `src/prisma/schema.prisma` chỉ khai báo `provider = "mysql"`, **KHÔNG** chứa `url`.
+   - File `src/prisma/schema.prisma` chỉ khai báo `provider = "postgresql"`, **KHÔNG** chứa `url`.
    - File `prisma.config.ts` chịu trách nhiệm cấu hình URL migrate và seed CLI.
 2. **Quản lý Connection Pool**:
-   - Sử dụng Driver Adapter `@prisma/adapter-mariadb` kết nối thư viện `mariadb`.
+   - Sử dụng Driver Adapter `@prisma/adapter-pg` kết nối thư viện `pg`.
    - Giữ singleton instance trong `src/lib/prisma.ts` trên biến `globalThis` để tránh rò rỉ connection khi reload dev server.
 3. **Graceful Fallback**:
    - Mọi thao tác Database trong Repository phải có khối `try/catch`.
-   - Khi MySQL chưa được bật trên máy lập trình viên, tự động fallback dữ liệu mẫu thay vì làm sập trang web.
+   - Khi PostgreSQL chưa được bật trên máy lập trình viên, tự động fallback dữ liệu mẫu thay vì làm sập trang web.
 
 ---
 
