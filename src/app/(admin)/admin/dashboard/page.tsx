@@ -1,13 +1,17 @@
-import React from "react";
-import { pageService, AdminOverviewDashboard } from "@/features/pages";
+import { AdminOverviewDashboard } from "@/features/pages/components/admin-overview-dashboard";
+import { getAdminPageOverview } from "@/features/pages/services/admin-page-navigation.service";
+import { getCmsUser } from "@/features/auth/services/cms-session";
+import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Bảng Điều Khiển Tổng Quan CMS | HEF Admin CMS",
-  description:
-    "Trung tâm điều hành và quản trị cấu trúc 7 trang chuyên đề Diễn đàn Kinh tế Di sản",
+  title: "Tổng quan | Quản trị HEF",
+  description: "Theo dõi và biên tập nội dung website Diễn đàn Kinh tế Di sản",
 };
 
 export default async function AdminDashboardPage() {
-  const pages = await pageService.getAllPages();
-  return <AdminOverviewDashboard pages={pages} />;
+  const user = await getCmsUser();
+  if (!user) redirect("/login");
+
+  const pages = await getAdminPageOverview();
+  return <AdminOverviewDashboard name={user.name} isAdmin={user.role === "ADMIN"} pages={pages} />;
 }
